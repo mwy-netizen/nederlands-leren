@@ -568,7 +568,7 @@ function route() {
   const dd = $('#nav details'); dd.ontoggle = () => { st.moreOpen = dd.open; };
   flowBar(); syncRate();
   stopVoice(); $('#pop').hidden = true;
-  V[view](); side(); asideH(); main.focus && window.scrollTo(0, 0);
+  V[view](); try { addStepClips(); } catch (e) { } side(); asideH(); main.focus && window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', () => { if (location.hash.slice(1) !== routed) route(); });
 
@@ -674,7 +674,7 @@ V.home = () => {
     return `<details class="unitd" id="u-${u.id}" ${u.id === open ? 'open' : ''}><summary><span class="tag lv">Unit ${unum(u)}</span> ${lockedBy(u) ? '🔒 ' : (S.boss || {})[u.id] ? '⚔️ ' : ''}<b>${esc(u.title)}</b> <span class="muted small">${esc(u.en)}</span><span class="small muted" style="margin-left:auto">${n === steps.length ? '✓ done' : `${n}/${steps.length}`}</span></summary>
     <p class="small muted" style="margin:8px 0 4px">You will be able to: ${esc(u.goal)}</p>
     <ol class="path">${steps.map((x, i) => `<li class="${s.done[x.k] ? 'done' : u === R.u && x.k === R.k ? 'cur' : ''}"><span class="dot">${s.done[x.k] ? '✓' : i + 1}</span><span class="t">${esc(x.n)}: <span class="muted">${esc(x.t)}</span></span><button class="${u === R.u && x.k === R.k ? 'pri' : 'ghost'} sm back" data-a="ugo" data-u="${u.id}" data-k="${x.k}">${s.done[x.k] ? '↺ Again' : 'Open'}</button></li>`).join('')}</ol>
-    <p class="small" style="margin:10px 0 0"><b>Culture:</b> <span class="muted">${esc(u.culture)}</span></p></details>`; };
+    <p class="small" style="margin:10px 0 0"><b>Culture:</b> <span class="muted">${esc(u.culture)}</span></p>${(() => { const n = unitClipsAll(u).length; return n ? `<p class="small row" style="margin:8px 0 0;gap:10px"><span>📺 <b>Videos:</b> <span class="muted">${n} real Dutch videos on this topic, also shown inside the Listen, Read and Speak steps</span></span><button class="ghost sm" data-a="unitclips" data-id="${u.id}">Watch →</button></p>` : ''; })()}</details>`; };
   main.innerHTML = `<div class="calm">
   <h1 style="margin:0">Je cursus</h1>
   <div class="next"><span class="tag">${started ? 'Continue where you left off' : 'Start here'}</span><h2>Unit ${unum(R.u)} · ${esc(R.u.title)}</h2>
@@ -1045,6 +1045,7 @@ function renderLesson() {
   main.innerHTML = `${backUnit()}<p><button class="ghost sm" data-a="glist">← All lessons</button></p>
   <div class="lesson"><span class="tag lv">${l.level}</span><h1 style="margin-top:10px">${esc(l.title)}</h1><p class="big" style="font:600 19px Archivo">Goal: ${esc(l.goal)}</p>
   <p class="small muted">Tap any blue Dutch example to hear it.</p>${l.body}
+  ${(() => { const gc = gramClips(l); return gc.length ? `<h3 style="margin-top:22px">📺 Video explanations of this grammar</h3><p class="small muted" style="margin:0 0 10px">Optional: the same rule explained by Dutch teachers on YouTube.</p><div class="grid2">${gc.map(clipCard).join('')}</div>` : ''; })()}
   <div class="card" style="margin-top:20px;border:2px solid var(--blue)"><b>Your path through this lesson</b><ol class="small" style="margin:6px 0 10px"><li>Practice: ${l.ex.filter(e => e[0] !== 't').length} exercises</li><li>Translate: ${lessonTrans(l).length} English sentences into Dutch, using this grammar</li><li>Score 80% or more, then on to the next step</li></ol>
   <div class="row"><button class="pri" data-a="practice" data-id="${l.id}">Start →</button>${g.best != null ? `<span class="muted small">Best score ${g.best}%</span>` : ''}${reportBtn('Grammar lesson: ' + l.title)}</div></div>
   <details style="margin-top:18px"><summary class="small muted">Extra (optional): write your own sentences, ask the tutor</summary><div class="row needs-ai" style="margin-top:10px"><button class="ghost" data-a="pfree" data-id="${l.id}">Write your own sentence</button></div>
@@ -1692,12 +1693,27 @@ function clipOfDay() {
   const lv = myLv(), ok = ['jj', 'ed', 'st', 'kh', 'dd', 'll', 'ls'], pool = clipList().filter(c => ok.includes(c.s) && lvlN(c.lv) <= lvlN(lv) + 1 && c.d <= 600);
   return pool.length ? pool[(dnum() * 7919) % pool.length] : null;
 }
-function unitClips(u, n = 4) {
-  const L = clipList(), lv = lvlN(u.level), fit = c => c.tags.includes(u.id) && lvlN(c.lv) <= lv + 1;
-  const pick = [...L.filter(c => fit(c) && ['ed', 'dd', 'll', 'ls', 'st', 'me', 'so'].includes(c.s)), ...L.filter(c => fit(c) && ['jj', 'kh'].includes(c.s))];
-  const seed = u.id.length * 31 + unum(u); const out = [];
-  for (let i = 0; i < pick.length && out.length < n; i++) { const c = pick[(i * 13 + seed) % pick.length]; if (!out.includes(c)) out.push(c); }
-  return out;
+let CQIDS = null;
+const hasCQ = id => { if (!CQIDS) CQIDS = new Set((NLc.cqIds || '').split(',')); return CQIDS.has(id); };
+const GOODK = ['lesson', 'dialogue', 'story', 'street', 'listen', 'speak'];
+function rankClips(list, lv, seed) {
+  const sc = c => (hasCQ(c.id) ? 4 : 0) + (GOODK.includes((CSRC[c.s] || {}).kind) ? 2 : 0) + (lvlN(c.lv) === lv ? 1 : 0) + (lvlN(c.lv) > lv ? -2 : 0) + (c.d > 1200 ? -1 : 0);
+  const h = c => { let x = seed; for (const ch of c.id) x = (x * 31 + ch.charCodeAt(0)) % 9973; return x; };
+  return list.map(c => [sc(c), h(c), c]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
+}
+function unitClipsAll(u) { const lv = lvlN(u.level); return rankClips(clipList().filter(c => c.tags.includes(u.id) && lvlN(c.lv) <= lv + 1), lv, unum(u)); }
+function unitClips(u, n = 6) { return unitClipsAll(u).slice(0, n); }
+function gramClips(l, n = 3) { const lv = lvlN(l.level); return rankClips(clipList().filter(c => c.tags.includes(l.id) && lvlN(c.lv) <= lv + 1 && !['news', 'native'].includes((CSRC[c.s] || {}).kind)), lv, l.id.length).slice(0, n); }
+function addStepClips() { if (!inUnit() || !['listen', 'read', 'speak'].includes(st.uk) || view !== ({ speak: 'ladder' }[st.uk] || st.uk) && !(st.uk === 'speak' && view === 'speak') || document.getElementById('stepclips')) return; const h = stepClipsHTML(); if (h) main.insertAdjacentHTML('beforeend', h); }
+function stepClipsHTML() {
+  if (!inUnit()) return '';
+  const u = units.find(x => x.id === st.unit); if (!u) return '';
+  let cl = [], h = '';
+  if (st.uk === 'listen') { cl = unitClipsAll(u).filter(c => ['dialogue', 'street', 'listen', 'story', 'lesson'].includes((CSRC[c.s] || {}).kind)).slice(0, 3); h = '📺 Now hear real Dutch about this topic'; }
+  else if (st.uk === 'read') { cl = unitClipsAll(u).filter(c => ['news', 'native', 'story', 'vlog'].includes((CSRC[c.s] || {}).kind)).slice(0, 2); h = '📺 Watch: the same topic in real life'; }
+  else if (st.uk === 'speak') { cl = unitClipsAll(u).filter(c => ['speak', 'dialogue', 'street'].includes((CSRC[c.s] || {}).kind)).slice(0, 3); h = '📺 Copy real speakers: shadow one of these'; }
+  if (!cl.length) return '';
+  return `<div id="stepclips" style="margin-top:26px"><h3 style="margin-bottom:4px">${h}</h3><p class="small muted" style="margin:0 0 10px">Optional. Each video has its own listening tasks.</p><div class="grid2">${cl.map(clipCard).join('')}</div></div>`;
 }
 const clipCard = c => { const lg = (S.clipLog || {})[c.id], src = CSRC[c.s] || {}; return `<div class="card click" data-a="clipopen" data-id="${esc(c.id)}" tabindex="0" role="button"><div class="row" style="justify-content:space-between"><span class="tag lv">${c.lv}</span><span class="small muted">${mmss(c.d)}</span>${lg ? `<span class="tag ok">✓ ${lg.pct != null ? lg.pct + '%' : 'seen'}</span>` : ''}</div><h3 style="margin:8px 0 4px;font-size:16px">${esc(c.t)}</h3><div class="small muted">${esc(src.name || c.s)} · ${esc(KIND[src.kind] || '')}</div></div>`; };
 
@@ -1730,7 +1746,7 @@ function renderClip() {
   const src = CSRC[c.s] || {}, lg = (S.clipLog || {})[c.id] || {}, more = clipList().filter(x => x.s === c.s && x.lv === c.lv && x.id !== c.id);
   const sugg = []; for (let i = 0; i < 3 && more.length; i++) sugg.push(more[(dnum() + i * 37 + c.id.charCodeAt(0)) % more.length]);
   const said = C.said;
-  main.innerHTML = `<p><button class="ghost sm" data-a="clipback">← All clips</button></p>
+  main.innerHTML = `<p><button class="ghost sm" data-a="clipback">${st.c.ret ? "← Back to the lesson" : "← All clips"}</button></p>
   <span class="tag lv">${c.lv}</span> <span class="tag">${esc(KIND[src.kind] || '')}</span><h1 style="margin-top:8px">${esc(c.t)}</h1>
   <p class="muted" style="margin-top:0">Source: <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a> · ${mmss(c.d)} · ${esc(src.note || '')}</p>
   ${WEB ? `<div class="ytwrap"><iframe id="ytp" src="https://www.youtube-nocookie.com/embed/${esc(c.id)}?enablejsapi=1&rel=0&cc_load_policy=1&cc_lang_pref=nl&hl=nl" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : ''}<div class="row" style="gap:10px;margin:10px 0 18px">${WEB ? '' : ytLink(c)}${reportBtn('Clip: ' + c.t + ' (' + c.id + ')')}</div>
@@ -2071,7 +2087,7 @@ function unitExtra(u) {
   const ep = unitEp(u), cl = unitClips(u), boss = (S.boss || {})[u.id];
   return `${ep ? `<div class="card" style="margin:0 0 14px"><b>📖 Story: ${esc(SER.title)}, episode ${ep.ep}</b><div class="small muted">${esc(ep.title)} · what happens next on the Kastanjelaan?</div><div class="row" style="margin-top:8px"><button class="sm blue" data-a="sopen" data-id="${ep.id}">Read episode ${ep.ep}</button></div></div>` : ''}
   ${transfers[u.id] ? `<div class="card" style="margin:0 0 14px"><b>${BOSS[u.id] || '👾'} Boss battle</b> ${boss ? `<span class="tag ok">✓ beaten ${esc(boss.d)}</span>` : ''}<div class="small muted">A timed real-life scene that gets harder each round. Beat it to unlock the next unit.</div><div class="row" style="margin-top:8px"><button class="sm ${boss ? 'ghost' : 'blue'}" data-a="bossgo" data-u="${u.id}">⚔️ ${boss ? 'Fight again' : 'Fight the boss'}</button></div></div>` : ''}
-  ${cl.length ? `<h3>📺 Real Dutch about this topic</h3><div class="grid2" style="margin-bottom:18px">${cl.map(clipCard).join('')}</div>` : ''}`;
+  ${cl.length ? `<h3>📺 Real Dutch about this topic</h3><div class="grid2" style="margin-bottom:8px">${cl.map(clipCard).join('')}</div>${unitClipsAll(u).length > cl.length ? `<p style="margin:0 0 18px"><button class="ghost sm" data-a="unitclips" data-id="${u.id}">See all ${unitClipsAll(u).length} videos for this unit →</button></p>` : ''}` : ''}`;
 }
 function afterTextRender(t) {
   const h = document.querySelector('#main h1'); if (!h) return;
@@ -2125,8 +2141,9 @@ async function startTrans(id) {
 
 /* ----- actions ----- */
 Object.assign(A, {
-  clipopen: b => { Object.assign(st.c, { open: b.dataset.id, pred: null, fb: null, sh: '', said: null }); go('clips'); window.scrollTo(0, 0); },
-  clipback: () => { st.c.open = null; V.clips(); },
+  clipopen: b => { st.c.ret = view === 'clips' ? null : { v: view, u: st.unit, k: st.uk, l: view === 'grammar' ? st.g.lesson : null }; Object.assign(st.c, { open: b.dataset.id, pred: null, fb: null, sh: '', said: null }); go('clips'); window.scrollTo(0, 0); },
+  clipback: () => { const r = st.c.ret; st.c.open = null; st.c.ret = null; if (r && r.l) return A.lesson({ dataset: { id: r.l } }); if (r && r.u && r.k) return A.ugo({ dataset: { u: r.u, k: r.k } }); if (r && r.v && r.v !== 'clips') return go(r.v); V.clips(); },
+  unitclips: b => { Object.assign(st.c, { tag: b.dataset.id, lv: '', src: '', kind: '', q: '', open: null, ret: null }); go('clips'); window.scrollTo(0, 0); },
   cmore: () => { st.c.n += 30; V.clips(); },
   cfresh: b => { st.c.fresh = b.checked; V.clips(); },
   clippct: b => { logClip(st.c.open, { pct: +b.dataset.p }); const c = clipById(st.c.open); if (+b.dataset.p >= 75 && c && ['jj', 'kh', 'st', 'za'].includes(c.s) && !(S.ach || {}).nosub) { (S.ach = S.ach || {}).nosub = dkey(); save(); try { checkAch(); } catch (e) { } } renderClip(); },
