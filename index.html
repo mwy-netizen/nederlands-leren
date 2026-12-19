@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A complete Dutch language course app: spaced-repetition vocabulary with de/het colour coding, twenty grammar lessons with exercises, dictation and dialogue listening, pronunciation and shadowing practice, graded reading with tap-to-translate, and writing and conversation practice with an AI tutor. Soft, warm paper-toned design with muted slate-blue accents and a canal-house illustration. Similar to a language-learning app or Dutch NT2 course.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f5e8d4,#221b19);--panel:light-dark(#efdec4,#2c2320);--panel2:light-dark(#e8d2b2,#3a2e29);--ink:light-dark(#1f2d4a,#f6ede2);--mute:light-dark(#655d58,#bfb2a6);--line:light-dark(#dfc6a3,#4a3b34);
@@ -180,6 +180,55 @@ nav details.more{margin:0;border:0;padding:0;position:relative;flex:none}nav det
 #hovtip{position:fixed;z-index:9999;max-width:min(340px,calc(100vw - 24px));background:var(--ink,#222);color:var(--bg,#fff);font-size:13px;font-weight:500;line-height:1.4;padding:7px 10px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}
 .cqpara input.gapin{display:inline-block!important;width:auto!important;min-width:3em;max-width:14em;height:auto!important;min-height:0!important;padding:1px 6px!important;margin:0 2px!important;border:0!important;border-bottom:2px solid var(--or)!important;border-radius:4px!important;background:rgba(0,0,0,.05)!important;font:inherit!important;line-height:1.4!important;vertical-align:baseline;box-shadow:none!important}.gapok{color:var(--ok,#2a7a3b)}.gapbad s{opacity:.6}.gapbad b{color:var(--bad,#b3261e)}.cqi{padding:8px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}.chips button.bad{background:var(--badbg,#f6d5d5);color:var(--bad,#a33)}
 .ytwrap{position:relative;width:100%;aspect-ratio:16/9;margin:10px 0 4px;border-radius:12px;overflow:hidden;background:#000}.ytwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* ===== Professional skin (2026-12-19) ===== */
+:root{--bg:light-dark(#f6f3ee,#121419);--panel:light-dark(#ffffff,#1b1f27);--panel2:light-dark(#f1ece5,#262b35);--ink:light-dark(#15213b,#eef1f6);--mute:light-dark(#5f6675,#a3aab8);--line:light-dark(#e6e0d7,#2e3440);
+--side:light-dark(#ffffff,#161a21);--sideink:light-dark(#15213b,#e8ecf3);--blue:light-dark(#1f4aa8,#8fb2ff);--bluebg:light-dark(#1f4aa8,#3a63c4);--or:light-dark(#d9480f,#ff9a5a);--orbg:light-dark(#e8590c,#f07b2f);--onacc:#fff;
+--okbg:light-dark(#e7f5ec,#18291f);--badbg:light-dark(#fdecee,#33202a);--tulipbg:light-dark(#fde8ee,#35222c);--r:16px;--sh:0 1px 2px rgba(16,24,40,.05),0 6px 20px rgba(16,24,40,.05)}
+body{font:16.5px/1.6 Inter,"Atkinson Hyperlegible",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand,#streak,.flash .word,.hero .big{font-family:"Plus Jakarta Sans",Archivo,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4vw,44px);font-weight:800}h2{font-size:clamp(22px,2.6vw,28px);font-weight:700}h3{font-size:18px;font-weight:700}
+aside{background:var(--side);border-right:1px solid var(--line);padding:24px 14px}
+.brand{font-size:20px;font-weight:800}
+nav a{font-weight:600;padding:10px 12px;border-radius:12px;font-size:15.5px}
+nav a:hover{background:var(--panel2)}
+nav a.on{background:light-dark(#fff1e8,#2d2219);color:var(--or);box-shadow:none}
+nav a.on small{color:var(--or);opacity:.85}
+nav details.more summary{font-weight:600;font-size:15px}
+.navh{font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--mute);border:0;margin:18px 12px 4px}
+#topbar{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px)}
+button{border-radius:12px;font-weight:600;transition:background .15s,box-shadow .15s,transform .05s}
+button:active{transform:translateY(1px)}
+button.pri{background:var(--orbg);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.1),0 4px 12px light-dark(rgba(232,89,12,.25),rgba(0,0,0,.3))}
+button.pri:hover{filter:none;background:light-dark(#d9480f,#ff8a43)}
+button.blue{background:var(--bluebg);color:#fff}
+button.ghost{background:var(--panel);border:1px solid var(--line)}
+button.ghost:hover{background:var(--panel2);filter:none}
+input[type=text],textarea,select{background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:16px;transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px light-dark(rgba(31,74,168,.12),rgba(143,178,255,.18))}
+.card,.quiz,.flash,.calm .next,.unitd,.plan li{background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh)}
+.card{border-radius:var(--r);padding:20px 22px}
+.card.click{border:1px solid var(--line)}.card.click:hover{border-color:var(--blue);box-shadow:0 1px 2px rgba(16,24,40,.06),0 10px 28px rgba(16,24,40,.08)}
+.calm .next{border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,light-dark(#fff,#1d222b),light-dark(#fff6ef,#231e1b))}
+.quiz{border-radius:20px;padding:26px}
+.flash{border-radius:24px}
+.tag{font-weight:600;font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--panel2)}
+.tag.lv{background:light-dark(#e8eefc,#212a40)}
+.opts button{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:12px 16px}
+.opts button:hover{border-color:var(--blue);filter:none}
+.ex{background:var(--panel2)}
+.lesson th{background:var(--panel2);font-weight:600}
+.lesson table{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;border-collapse:separate;border-spacing:0}
+.lesson td,.lesson th{border-bottom:1px solid var(--line)}.lesson tr:last-child td{border-bottom:0}
+.hero{background:linear-gradient(135deg,light-dark(#fff4ec,#231d1a),light-dark(#eaf0fd,#1a2133));border:1px solid var(--line)}
+.play{background:light-dark(#e8eefc,#212a40)}
+.bar{background:var(--panel2)}.bar i{background:linear-gradient(90deg,var(--orbg),light-dark(#f59f00,#ffb347))}
+.path li{border-bottom:1px solid var(--line)}
+.path li.cur .dot{background:light-dark(#fff1e8,#2d2219);border-color:var(--or);color:var(--or)}
+.res{border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 25%,transparent)}
+b.hl{color:var(--or)}
+.me button{background:var(--panel2)}
+#hovtip{font-family:Inter,system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -2210,7 +2259,7 @@ function homeExtra() {
   const wk = Math.floor(dnum() / 7), m = missions[wk % missions.length], mDone = (S.missions || {})[wk];
   return `<div class="grid2" style="margin-bottom:14px">
     <div class="card"><b>⚡ 5-minute snack</b><div class="small muted">10 cards, 1 grammar item, 1 sentence out loud, 1 joke. For busy days.</div><div class="row" style="margin-top:8px"><button class="${snackDone ? 'ghost' : 'blue'} sm" data-a="snack">${snackDone ? '✓ Done today · again' : 'Start'}</button></div></div>
-    ${cod ? `<div class="card"><b>📺 Clip of the day</b><div class="small">${esc(cod.t)}</div><div class="small muted">${esc((CSRC[cod.s] || {}).name)} · ${cod.lv} · ${mmss(cod.d)}</div><div class="row" style="margin-top:8px"><button class="blue sm" data-a="clipopen" data-id="${esc(cod.id)}">Watch with tasks</button><button class="ghost sm" data-a="nav" data-v="clips">All ${clipList().length.toLocaleString()} clips</button></div></div>` : ''}
+    ${cod ? `<div class="card"><b>📺 Clip of the day</b><div class="small">${esc(cod.t)}</div><div class="small muted">${esc((CSRC[cod.s] || {}).name)} · ${cod.lv} · ${mmss(cod.d)}</div><div class="row" style="margin-top:8px"><button class="blue sm" data-a="clipopen" data-id="${esc(cod.id)}">Watch with tasks</button><button class="ghost sm" data-a="nav" data-v="clips">Extra video's</button></div></div>` : ''}
     <div class="card needs-ai"><b>👵 Buurvrouw Ria</b><div class="small muted">${T.next.length ? `Ria wants to ask you something…` : 'Your chatty neighbour. She remembers what you tell her.'}</div><div class="row" style="margin-top:8px"><button class="blue sm" data-a="ria">Chat with Ria</button></div></div>
     <div class="card"><b>🗺️ This week's mission</b><div class="small">${esc(m.t)}</div><div class="row" style="margin-top:8px"><button class="${mDone ? 'ghost' : 'blue'} sm" data-a="xgo" data-t="mission">${mDone ? '✓ Done · see map' : 'Open'}</button></div></div>
     ${nbDue ? `<div class="card"><b>📓 Error notebook</b><div class="small muted">${errs} mistakes saved. Time for this week's review.</div><div class="row" style="margin-top:8px"><button class="blue sm" data-a="nbreview">Review</button></div></div>` : ''}
