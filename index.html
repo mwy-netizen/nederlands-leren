@@ -10,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fff8ef,#221b19);--panel:light-dark(#fdeedd,#2c2320);--panel2:light-dark(#f9e3cc,#3a2e29);--ink:light-dark(#1f2d4a,#f6ede2);--mute:light-dark(#6d6873,#bfb2a6);--line:light-dark(#f0dcc4,#4a3b34);
---blue:light-dark(#21468b,#9fbcf2);--bluebg:light-dark(#21468b,#33589e);--side:light-dark(#fdeedd,#2a211e);--sideink:light-dark(#1f2d4a,#f4ece1);--or:light-dark(#c2410c,#ffa35c);--orbg:light-dark(#dd5f0c,#f28c3e);--onacc:light-dark(#fff,#221b19);
+--bg:light-dark(#f5e8d4,#221b19);--panel:light-dark(#efdec4,#2c2320);--panel2:light-dark(#e8d2b2,#3a2e29);--ink:light-dark(#1f2d4a,#f6ede2);--mute:light-dark(#655d58,#bfb2a6);--line:light-dark(#dfc6a3,#4a3b34);
+--blue:light-dark(#21468b,#9fbcf2);--bluebg:light-dark(#21468b,#33589e);--side:light-dark(#eedcc0,#2a211e);--sideink:light-dark(#1f2d4a,#f4ece1);--or:light-dark(#c2410c,#ffa35c);--orbg:light-dark(#dd5f0c,#f28c3e);--onacc:light-dark(#fff,#221b19);
 --ok:light-dark(#3f7d4d,#8fcf9f);--okbg:light-dark(#e4f1e2,#203026);--bad:light-dark(#b03a48,#f0a0a8);--badbg:light-dark(#fce3e6,#3a2229);--warn:light-dark(#9a6a12,#e8c070);
 --de:light-dark(#21468b,#a3bdf0);--het:light-dark(#c2410c,#ffa35c);--tulip:light-dark(#c0365a,#f59ab3);--tulipbg:light-dark(#fde2e8,#3d2533);--r:14px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -185,7 +185,7 @@ nav details.more{margin:0;border:0;padding:0;position:relative;flex:none}nav det
 <body>
 <div class="app">
 <aside>
-  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#21468b"/><path d="M7 28V14l4-4 3 3 3-6 3 6 3-3 4 4v14z" fill="#fff8ef"/><rect x="15" y="20" width="4" height="8" fill="#dd5f0c"/></svg><div>Nederlands<small>leren</small></div></div>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#21468b"/><path d="M7 28V14l4-4 3 3 3-6 3 6 3-3 4 4v14z" fill="#f5e8d4"/><rect x="15" y="20" width="4" height="8" fill="#dd5f0c"/></svg><div>Nederlands<small>leren</small></div></div>
   <nav id="nav"></nav>
   <div class="me">
     <div id="streak">0 dagen</div>
@@ -682,8 +682,6 @@ V.home = () => {
   <div class="next"><span class="tag">${started ? 'Continue where you left off' : 'Start here'}</span><h2>Unit ${unum(R.u)} · ${esc(R.u.title)}</h2>
     <p class="muted" style="margin:0">Step ${ri + 1} of ${rs.length}: <b>${esc(rs[ri].n)}</b> — ${esc(rs[ri].t)}</p>
     <button class="pri" data-a="ugo" data-u="${R.u.id}" data-k="${R.k}">${started ? 'Continue →' : 'Start →'}</button></div>
-  ${S.placement ? `<div class="card row" style="justify-content:space-between;margin-bottom:12px"><div><b>Placement test: ${thetaLabel(S.placement.avg)}</b><div class="small muted">${[...PSK, { id: 'pw', title: 'Writing' }].filter(k => S.placement.th[k.id] != null).map(k => `${k.title} ${thetaLabel(S.placement.th[k.id])}`).join(' · ')} · ${esc(S.placement.d)}</div></div><button class="ghost" data-a="place">Take again</button></div>`
-    : `<div class="card row" style="justify-content:space-between;margin-bottom:12px"><div><b>Not sure where to start?</b><div class="small muted">Take the placement test: about 28 questions, 10 minutes. It starts with A1 and adapts to you, and ends with a short writing task.</div></div><button class="blue" data-a="place">Placement test</button></div>`}
   ${todayHTML()}${homeExtra()}
   <div class="card row" style="justify-content:space-between;margin-bottom:22px"><div><b>Daily review</b><div class="small muted">${due.length + nn ? `${due.length} to review · ${nn} new` : 'No words due right now ✓'}${grammar.some(l => (S.gram[l.id] || {}).done) && S.dailyG !== dkey() ? ' · then 4 grammar items' : ''} · ≈ ${L.known} words known (${L.label})</div></div>
     <button class="${due.length + nn ? 'blue' : 'ghost'}" data-a="daily" ${due.length + nn || (grammar.some(l => (S.gram[l.id] || {}).done) && S.dailyG !== dkey()) ? '' : 'disabled'}>Start review</button></div>
@@ -2972,7 +2970,7 @@ if (WEB) {
 function drawIcon() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
   x.fillStyle = '#21468b'; x.fillRect(0, 0, 256, 256);
-  x.fillStyle = '#fff8ef'; x.beginPath(); x.moveTo(52, 214); x.lineTo(52, 104); x.lineTo(84, 104); x.lineTo(84, 76); x.lineTo(110, 76); x.lineTo(110, 48); x.lineTo(146, 48); x.lineTo(146, 76); x.lineTo(172, 76); x.lineTo(172, 104); x.lineTo(204, 104); x.lineTo(204, 214); x.closePath(); x.fill();
+  x.fillStyle = '#f5e8d4'; x.beginPath(); x.moveTo(52, 214); x.lineTo(52, 104); x.lineTo(84, 104); x.lineTo(84, 76); x.lineTo(110, 76); x.lineTo(110, 48); x.lineTo(146, 48); x.lineTo(146, 76); x.lineTo(172, 76); x.lineTo(172, 104); x.lineTo(204, 104); x.lineTo(204, 214); x.closePath(); x.fill();
   x.fillStyle = '#21468b'; for (const [a, b] of [[76, 126], [116, 126], [156, 126], [76, 166], [156, 166]]) x.fillRect(a, b, 24, 26);
   x.fillStyle = '#dd5f0c'; x.fillRect(114, 162, 28, 52); x.fillRect(0, 214, 256, 42);
   return c.toDataURL('image/png');
