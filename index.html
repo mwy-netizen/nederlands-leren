@@ -10,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fff8ef,#1d1a24);--panel:light-dark(#fdeedd,#262231);--panel2:light-dark(#f9e3cc,#322b3e);--ink:light-dark(#1f2d4a,#f4ece1);--mute:light-dark(#6d6873,#b5aba3);--line:light-dark(#f0dcc4,#3e3749);
---blue:light-dark(#21468b,#a3bdf0);--side:light-dark(#fdeedd,#221e2b);--sideink:light-dark(#1f2d4a,#f4ece1);--or:light-dark(#c2410c,#ffa35c);--orbg:light-dark(#dd5f0c,#f28c3e);--onacc:light-dark(#fff,#1d1a24);
+--bg:light-dark(#fff8ef,#221b19);--panel:light-dark(#fdeedd,#2c2320);--panel2:light-dark(#f9e3cc,#3a2e29);--ink:light-dark(#1f2d4a,#f6ede2);--mute:light-dark(#6d6873,#bfb2a6);--line:light-dark(#f0dcc4,#4a3b34);
+--blue:light-dark(#21468b,#9fbcf2);--bluebg:light-dark(#21468b,#33589e);--side:light-dark(#fdeedd,#2a211e);--sideink:light-dark(#1f2d4a,#f4ece1);--or:light-dark(#c2410c,#ffa35c);--orbg:light-dark(#dd5f0c,#f28c3e);--onacc:light-dark(#fff,#221b19);
 --ok:light-dark(#3f7d4d,#8fcf9f);--okbg:light-dark(#e4f1e2,#203026);--bad:light-dark(#b03a48,#f0a0a8);--badbg:light-dark(#fce3e6,#3a2229);--warn:light-dark(#9a6a12,#e8c070);
 --de:light-dark(#21468b,#a3bdf0);--het:light-dark(#c2410c,#ffa35c);--tulip:light-dark(#c0365a,#f59ab3);--tulipbg:light-dark(#fde2e8,#3d2533);--r:14px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -25,7 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--panel2);font-weight:700}
 button:hover{filter:brightness(.96)}button:disabled{opacity:.5;cursor:default}
 button svg{width:18px;height:18px;vertical-align:-3px;flex:none}
-button.pri{background:var(--orbg);color:var(--onacc)}button.blue{background:var(--blue);color:var(--onacc)}
+button.pri{background:var(--orbg);color:var(--onacc)}button.blue{background:var(--bluebg);color:#fff}
 button.ghost{background:none;border:1.5px solid var(--line)}button.sm{min-height:36px;padding:6px 12px;font-size:15px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 input[type=text],textarea,select{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;width:100%}
@@ -44,7 +44,7 @@ nav details.more summary::after{content:'▾';margin-left:6px}nav details.more[o
 nav details.more .short{display:none}
 nav details.more summary small{font-weight:400;font-size:12px;margin-left:auto;margin-right:6px}
 .calm{max-width:720px;margin:0 auto}
-.calm .next{background:var(--panel);border-radius:22px;padding:28px;margin:18px 0 26px;border:2px solid var(--blue)}
+.calm .next{background:var(--panel);border-radius:22px;padding:28px;margin:18px 0 26px;border:2px solid var(--bluebg)}
 .calm .next h2{margin:8px 0 6px;font-size:28px}.calm .next .pri{font-size:19px;padding:14px 30px;margin-top:14px}
 .path{list-style:none;padding:0;margin:0}.path li{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);color:var(--mute)}
 .path li .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;flex:none}
@@ -87,7 +87,7 @@ main{padding:28px clamp(16px,3.5vw,56px) 64px;width:100%;min-width:0}
 .card.click{cursor:pointer;border:2px solid transparent}.card.click:hover{border-color:var(--blue)}
 .muted{color:var(--mute)}.small{font-size:14px}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--panel2);color:var(--mute)}
-.tag.lv{background:light-dark(#e2e9f7,#2a3152);color:var(--blue)}.tag.new{background:var(--tulipbg);color:var(--tulip)}.calm .next .tag{background:var(--tulipbg);color:var(--tulip)}.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.lv{background:light-dark(#e2e9f7,#33304a);color:var(--blue)}.tag.new{background:var(--tulipbg);color:var(--tulip)}.calm .next .tag{background:var(--tulipbg);color:var(--tulip)}.tag.ok{background:var(--okbg);color:var(--ok)}
 .de{color:var(--de);font-weight:700}.het{color:var(--het);font-weight:700}
 .plan{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .plan li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 14px}
@@ -102,11 +102,11 @@ main{padding:28px clamp(16px,3.5vw,56px) 64px;width:100%;min-width:0}
 .ex{background:var(--bg);border-radius:12px;padding:12px 14px;margin:14px 0;text-align:start}
 .grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
 .grades button{display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:8px 4px}.grades small{font-weight:400;font-size:13px;opacity:.8}
-.g1{background:var(--badbg);color:var(--bad)}.g2{background:light-dark(#f3ead8,#332c1e);color:var(--warn)}.g3{background:var(--okbg);color:var(--ok)}.g4{background:light-dark(#e2e9f7,#2a3152);color:var(--blue)}
+.g1{background:var(--badbg);color:var(--bad)}.g2{background:light-dark(#f3ead8,#332c1e);color:var(--warn)}.g3{background:var(--okbg);color:var(--ok)}.g4{background:light-dark(#e2e9f7,#33304a);color:var(--blue)}
 .grades .sug{outline:3px solid currentColor;outline-offset:1px}
 .res{border-radius:12px;padding:12px 14px;margin:12px 0;text-align:start}.res.ok{background:var(--okbg);color:var(--ok)}.res.bad{background:var(--badbg);color:var(--bad)}.res.mid{background:light-dark(#f3ead8,#332c1e);color:var(--warn)}
 .res .muted{color:inherit;opacity:.85}
-.play{width:44px;height:44px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:light-dark(#e2e9f7,#2a3152);color:var(--blue);flex:none;vertical-align:middle}
+.play{width:44px;height:44px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:light-dark(#e2e9f7,#33304a);color:var(--blue);flex:none;vertical-align:middle}
 .play.sm{width:34px;height:34px;min-height:34px}
 .play svg{width:18px;height:18px}
 .mic{background:var(--panel2)}.mic.rec{background:var(--bad);color:var(--onacc);animation:pulse 1.2s infinite}
@@ -128,7 +128,7 @@ body.has-ai .no-ai{display:none!important}
 .opts button.right{border-color:var(--ok);background:var(--okbg)}.opts button.wrong{border-color:var(--bad);background:var(--badbg)}
 .tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border-radius:12px}
 .tiles.ans{background:var(--bg);border:2px dashed var(--line);margin-bottom:10px}
-.tiles button{background:light-dark(#e2e9f7,#2a3152);color:var(--blue);font-weight:700}
+.tiles button{background:light-dark(#e2e9f7,#33304a);color:var(--blue);font-weight:700}
 .tiles.ans button{background:var(--blue);color:var(--onacc)}
 .diff span{padding:1px 3px;border-radius:4px}.diff .hit{background:var(--okbg);color:var(--ok)}.diff .miss{background:var(--badbg);color:var(--bad);text-decoration:underline}.diff .extra{color:var(--mute);text-decoration:line-through}
 .reader{font-size:20px;line-height:1.8;max-width:860px}
@@ -143,12 +143,12 @@ mark{background:light-dark(#fde2e8,#3d2533);color:var(--or);border-radius:5px;pa
 .chat{display:flex;flex-direction:column;gap:10px;max-width:min(960px,100%);margin:16px 0}
 .msg{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-wrap}
 .msg.ai{background:var(--panel);align-self:flex-start;border-bottom-left-radius:4px}
-.msg.me{background:light-dark(#e2e9f7,#2a3152);color:var(--ink);align-self:flex-end;border-bottom-right-radius:4px}
+.msg.me{background:light-dark(#e2e9f7,#33304a);color:var(--ink);align-self:flex-end;border-bottom-right-radius:4px}
 .msg .fb{margin-top:8px;font-size:15px;background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px}
 .msg .tr{font-size:15px;color:var(--mute);margin-top:4px}
 .compose{display:flex;gap:8px;max-width:min(960px,100%);align-items:flex-end}.compose textarea{min-height:52px;height:52px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--bg);border:1.5px solid var(--line);font-weight:700}
-a.btn{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;text-decoration:none}a.btn.blue{background:var(--blue);color:var(--onacc)}
+a.btn{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;text-decoration:none}a.btn.blue{background:var(--bluebg);color:#fff}
 .chips button.on{background:var(--blue);color:var(--onacc);border-color:var(--blue)}
 table.list{width:100%;border-collapse:collapse;font-size:16px}table.list td,table.list th{padding:8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
 .scroll{overflow-x:auto}
@@ -1460,6 +1460,7 @@ function settingsHTML(first) {
     return `<div class="pref"><label for="sV1">Main voice (texts, words, first speaker)</label><div class="row" style="flex-wrap:nowrap"><select id="sV1">${opts(sysVoice)}</select><button class="sm ghost" data-a="vtest" data-v="sV1">Test</button></div></div>
     <div class="pref"><label for="sV2">Second speaker in dialogues</label><div class="row" style="flex-wrap:nowrap"><select id="sV2"><option value="">Same voice, lower pitch</option>${opts(altVoice)}</select><button class="sm ghost" data-a="vtest" data-v="sV2">Test</button></div>
     <span class="small muted">Tip: pick "Netherlands" voices; "Belgium" ones speak Flemish. Voices with "Online" or "Natural" in the name sound the most human (Microsoft Edge has the best ones).</span></div>`; })()}
+  <div class="pref"><label for="sTheme">Colours</label><select id="sTheme">${[['auto', 'Automatic (follow Windows / phone)'], ['light', 'Light: cream and orange'], ['dark', 'Dark: warm evening']].map(([v, n]) => `<option value="${v}" ${(s.theme || 'auto') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
   <div class="pref"><label for="sRate">Speaking speed: <span id="rateV">${s.rate}</span>×</label><input type="range" id="sRate" min="0.7" max="1.2" step="0.05" value="${s.rate}"><button class="sm ghost" data-a="say" data-t="Hallo! Welkom bij je Nederlandse les." data-r="1" style="justify-self:start">Test voice</button></div>
   ${first ? '' : settingsExtra()}
   ${webKeyHTML()}
@@ -1515,6 +1516,7 @@ const A = {
   vtest: b => { const n = $('#' + b.dataset.v).value, x = nlVoices().find(v => v.name === n) || sysVoice; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(b.dataset.v === 'sV2' ? 'Hoi! Ik ben Tom. Leuk je te ontmoeten.' : 'Hallo! Ik ben Els. Ik woon hiernaast.'); u.lang = 'nl-NL'; if (x) u.voice = x; if (!n) u.pitch = .78; u.rate = clamp(+$('#sRate').value, .5, 1.6); speechSynthesis.speak(u); } catch (e) { } },
   saveset: () => {
     webKeySave();
+    if ($('#sTheme')) { S.settings.theme = $('#sTheme').value; applyTheme(); }
     const s = S.settings, oldLvl = s.level;
     s.level = $('#sLevel').value; s.goal = +$('#sGoal').value; s.newPerDay = +$('#sNew').value; if ($('#sTyped')) s.typed = $('#sTyped').value === '1'; s.voice = $('#sVoice').value; s.rate = +$('#sRate').value;
     if ($('#sV1')) { const a = $('#sV1').value, b = $('#sV2').value; if (a !== s.v1 || b !== (s.v2 || '')) { s.v1 = a; s.v2 = b; } pickVoices(); if (!$('#sV2').value) altVoice = null; }
@@ -3006,7 +3008,9 @@ if (window.claude && claude.use) {
   }).catch(() => { });
 }
 
+function applyTheme() { const t = (S.settings || {}).theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
 /* ---------- start ---------- */
+applyTheme();
 indexWords();
 try { dailyChecks(); } catch (e) { console.warn(e); }
 route();
