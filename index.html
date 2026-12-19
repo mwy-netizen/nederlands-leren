@@ -607,15 +607,18 @@ function uSteps(u) {
   const d = uDlg(u), t = uText(u), w = writing[u.write], rp = roleplays.find(r => r.id === u.rp);
   const met = u.words.filter(x => wordLearned(x.nl)).length;
   const ui = units.indexOf(u), pu = ui > 0 ? units[ui - 1] : null;
+  const gl = u.gram.map(g => grammar.find(x => x.id === g)), gs = i => gl[i] ? [{ k: 'g' + (i + 1), n: ['Grammar', 'Grammar 2', 'Grammar 3'][i], t: gl[i].title, d: ['Explained with sentences from the text you just read, then teacher videos one by one, practice and translation.', 'Explained with sentences from the dialogue you just heard, then teacher videos one by one, practice and translation.', 'One more pattern from this unit, then videos, practice and translation.'][i] }] : [];
   return [
     ...(pu ? [{ k: 'recap', n: 'Recap', t: `3-minute check of Unit ${unum(pu)}: ${pu.title}`, d: 'A few words and grammar points from the last unit, so nothing slips away.' }] : []),
-    { k: 'read', n: 'Read', t: `Text: ${t.title}`, d: 'Start here: 5 key words, then the text and two short videos. You meet the words and grammar in print before you hear the dialogue.' },
-    { k: 'listen', n: 'Listen', t: `Dialogue: ${d.title}`, d: 'Now hear the words you just read: answer the questions, then check the transcript.' },
-    { k: 'words', n: 'Words', t: `${u.words.length} key words from the dialogue and text`, d: `You'll see each word in the sentence where you met it, first to recognise it, then to produce it yourself. ${met}/${u.words.length} recognised and produced.` },
-    { k: 'grammar', n: 'Grammar', t: u.gram.map(g => grammar.find(x => x.id === g).title).join(' · '), d: 'The patterns you just saw in the dialogue and text, explained and practised.' },
-    { k: 'speak', n: 'Speak', t: `Speaking ladder: repeat → shadow → answer → role-play (${rp.title}) → speak for a minute`, d: `Five steps from copying to speaking freely. ${ladderDone(u.id)}/5 done.` },
-    { k: 'write', n: 'Write', t: w.title, d: w.prompt },
-    { k: 'transfer', n: 'Real life', t: (transfers[u.id] || {}).title || 'Use it in a new situation', d: 'Use what you learned in a new situation, with a change of plan halfway. No notes.' },
+    { k: 'read', n: 'Read', t: `Key words + text: ${t.title}`, d: 'Learn the key words first, then read the text and answer the questions.' },
+    ...gs(0),
+    { k: 'listen', n: 'Listen', t: `Key words + dialogue: ${d.title}`, d: 'Learn the new words from the dialogue, then listen and answer the questions.' },
+    ...gs(1),
+    { k: 'build', n: 'Write sentences', t: 'Build sentences with the words and grammar of this unit', d: 'English sentences into Dutch, one at a time, with an explanation of every mistake. Pass with 70%.' },
+    { k: 'speak', n: 'Speak', t: `Sounds, repeat → shadow → answer → role-play (${rp.title}) → speak for a minute, then speaking videos`, d: `From copying to speaking freely. ${ladderDone(u.id)}/5 done.` },
+    ...gs(2),
+    { k: 'write', n: 'Real life: write', t: w.title, d: w.prompt },
+    { k: 'transfer', n: 'Real life: speak', t: (transfers[u.id] || {}).title || 'Use it in a new situation', d: 'Use what you learned in a real situation, with a change of plan halfway. No notes.' },
     { k: 'test', n: 'Test', t: `Unit test: words, grammar, listening and reading${(S.tests || {})[u.id] != null ? ` · best ${S.tests[u.id]}%` : ''}`, d: '15 questions: word meanings and spelling, grammar, listening (write the word you hear) and reading (the text is on screen). Pass with 70%.' }];
 }
 function markUnit(pred, step) {
@@ -630,7 +633,7 @@ function markUnit(pred, step) {
 const wordLearned = nl => { const r = S.cards[nl + '|r'], p = S.cards[nl + '|p']; return !!(r && r.reps >= 1 && p && p.reps >= 1); };
 function checkUnitWords() { markUnit(u => unitState(u.id).started && u.words.every(x => wordLearned(x.nl)), 'words'); }
 function unitGapQueue(u) { return u.words.map(w => WMAP.get(w.nl.toLowerCase()) || w).flatMap(w => { const r = S.cards[w.nl + '|r'], p = S.cards[w.nl + '|p']; if (!(r && r.reps >= 1)) return [{ w, k: 'r', nu: !r }]; if (w.ex && !(p && p.reps >= 1)) return [{ w, k: 'p', first: !p }]; return []; }); }
-function checkUnitGrammar() { markUnit(u => u.gram.every(g => (S.gram[g] || {}).done), 'grammar'); }
+function checkUnitGrammar() { for (const u of units) u.gram.forEach((g, i) => { if ((S.gram[g] || {}).done && !unitState(u.id).done['g' + (i + 1)]) markUnit(x => x === u, 'g' + (i + 1)); }); }
 const curUnit = () => units.find(u => !uSteps(u).every(x => (S.units[u.id] || { done: {} }).done[x.k])) || units[units.length - 1];
 function startUnit(id) { const s = unitState(id); if (!s.started) { s.started = true; if (S.settings.decks && !S.settings.decks.includes(id)) S.settings.decks.push(id); save(); } }
 // Shown when an activity is finished: the score and a clear next step.
@@ -678,7 +681,7 @@ V.home = () => {
     return `<details class="unitd" id="u-${u.id}" ${u.id === open ? 'open' : ''}><summary><span class="tag lv">Unit ${unum(u)}</span> ${lockedBy(u) ? '🔒 ' : (S.boss || {})[u.id] ? '⚔️ ' : ''}<b>${esc(u.title)}</b> <span class="muted small">${esc(u.en)}</span><span class="small muted" style="margin-left:auto">${n === steps.length ? '✓ done' : `${n}/${steps.length}`}</span></summary>
     <p class="small muted" style="margin:8px 0 4px">You will be able to: ${esc(u.goal)}</p>
     <ol class="path">${steps.map((x, i) => `<li class="${stepDone(u, x.k) ? 'done' : u === R.u && x.k === R.k ? 'cur' : ''}"><span class="dot">${stepDone(u, x.k) ? '✓' : i + 1}</span><span class="t">${esc(x.n)}: <span class="muted">${esc(x.t)}</span></span><button class="${u === R.u && x.k === R.k ? 'pri' : 'ghost'} sm back" data-a="ugo" data-u="${u.id}" data-k="${x.k}">${stepDone(u, x.k) ? '↺ Again' : 'Open'}</button></li>`).join('')}</ol>
-    <p class="small" style="margin:10px 0 0"><b>Culture:</b> <span class="muted">${esc(u.culture)}</span></p>${(() => { const n = ['read', 'listen', 'speak', 'grammar'].reduce((a, k) => a + stepVids(u, k).length, 0); return n ? `<p class="small" style="margin:8px 0 0">📺 <b>Videos:</b> <span class="muted">${n} videos, built into the Read, Listen, Grammar and Speak steps</span></p>` : ''; })()}</details>`; };
+    <p class="small" style="margin:10px 0 0"><b>Culture:</b> <span class="muted">${esc(u.culture)}</span></p>${(() => { const n = ['speak', 'g1', 'g2', 'g3'].reduce((a, k) => a + stepVids(u, k).length, 0); return n ? `<p class="small" style="margin:8px 0 0">📺 <b>Videos:</b> <span class="muted">${n} videos, built into the Grammar and Speak steps</span></p>` : ''; })()}</details>`; };
   main.innerHTML = `<div class="calm">
   <h1 style="margin:0">Je cursus</h1>
   <div class="next"><span class="tag">${started ? 'Continue where you left off' : 'Start here'}</span><h2>Unit ${unum(R.u)} · ${esc(R.u.title)}</h2>
@@ -1071,6 +1074,7 @@ V.grammar = () => {
 };
 function renderLesson() {
   const l = grammar.find(x => x.id === st.g.lesson), g = S.gram[l.id] || {};
+  if (inUnit() && /^g\d$/.test(st.uk || '')) return renderUnitLesson(l, g);
   main.innerHTML = `${backUnit()}<p><button class="ghost sm" data-a="glist">← All lessons</button></p>
   <div class="lesson"><span class="tag lv">${l.level}</span><h1 style="margin-top:10px">${esc(l.title)}</h1><p class="big" style="font:600 19px Archivo">Goal: ${esc(l.goal)}</p>
   <p class="small muted">Tap any blue Dutch example to hear it.</p>${l.body}
@@ -1080,6 +1084,40 @@ function renderLesson() {
   <details style="margin-top:18px"><summary class="small muted">Extra (optional): write your own sentences, ask the tutor</summary><div class="row needs-ai" style="margin-top:10px"><button class="ghost" data-a="pfree" data-id="${l.id}">Write your own sentence</button></div>
   <div class="card needs-ai" style="margin-top:26px"><h3>Ask the tutor about this topic</h3><p class="small muted">E.g. "Why is it 'het meisje' if it's a girl?" or "Give me five more examples".</p>
   <form data-f="askg"><textarea id="gq" style="min-height:70px" placeholder="Your question…"></textarea><div class="row" style="margin-top:8px"><button class="blue">Ask</button></div></form><div id="gout"></div></div></details></div>`;
+}
+function lessonExamples(u, l, which) {
+  const T = lessonTargets(l.id); if (!T.size) return [];
+  const sents = src => src === 'text' ? String((uText(u) || {}).text || '').split(/(?<=[.!?])\s+|\n+/) : ((uDlg(u) || {}).lines || []).flatMap(x => String(x[1]).split(/(?<=[.!?])\s+/));
+  const hits = src => sents(src).map(x => x.trim()).filter(x => x && x.split(/[A-Za-zÀ-ÿ']+/).length > 3 && x.split(/([A-Za-zÀ-ÿ']+)/).some((w, i) => i % 2 && T.has(cqNorm(w))));
+  let L = hits(which), from = which; if (L.length < 2) { const o = which === 'text' ? 'dlg' : 'text', M = hits(o); if (M.length > L.length) { L = M; from = o; } }
+  return { from, list: L.slice(0, 4).map(x => x.split(/([A-Za-zÀ-ÿ']+)/).map((w, i) => i % 2 && T.has(cqNorm(w)) ? `<b class="hl">${esc(w)}</b>` : esc(w)).join('')) };
+}
+function renderUnitLesson(l, g) {
+  const u = units.find(x => x.id === st.unit), gi = u.gram.indexOf(l.id), ex = lessonExamples(u, l, gi === 1 ? 'dlg' : 'text');
+  const vids = gramClips(l), left = vids.filter(c => !clipDone(c.id)).length, nPr = l.ex.filter(e => e[0] !== 't').length, nTr = lessonTrans(l).length;
+  const next = left ? `<button class="pri" data-a="gvid" data-id="${l.id}">Next: video ${vids.length - left + 1} of ${vids.length} →</button>` : g.done ? `${nextBtn()}<button class="ghost" data-a="practice" data-id="${l.id}">Practise again</button>` : `<button class="pri" data-a="practice" data-id="${l.id}">Next: practice →</button>`;
+  main.innerHTML = `<div class="lesson"><span class="tag lv">${l.level}</span><h1 style="margin-top:10px">${esc(l.title)}</h1><p class="big" style="font:600 19px Archivo">Goal: ${esc(l.goal)}</p>
+  ${ex.list && ex.list.length ? `<div class="card" style="margin:0 0 16px"><b>${ex.from === 'text' ? 'You read this in the text' : 'You heard this in the dialogue'}</b><ul style="margin:6px 0 0">${ex.list.map(x => `<li>${x}</li>`).join('')}</ul><p class="small muted" style="margin:6px 0 0">The words in bold are what this lesson is about.</p></div>` : ''}
+  <p class="small muted">Tap any blue Dutch example to hear it.</p>${l.body}
+  <div class="row" style="margin-top:22px;gap:10px;align-items:center">${next}${reportBtn('Grammar lesson: ' + l.title)}</div>
+  <p class="small muted" style="margin-top:8px">This lesson: explanation → ${vids.length ? `${vids.length} teacher videos, one at a time → ` : ''}${nPr} practice exercises → ${nTr} translations. Pass with 80%.</p></div>`;
+}
+function startBuild(u) {
+  const ws = shuffle(u.words.filter(w => w.ex && w.exEn && w.ex.split(' ').length >= 3 && w.ex.split(' ').length <= 12)).slice(0, 8);
+  const pl = { id: 'build-' + u.id, title: 'Sentences: ' + u.title, ex: [] };
+  const items = ws.map(w => ({ e: ['t', w.exEn, w.ex, `Use: ${w.nl} (${w.en})`], l: pl, part: 2, nbKey: 'bd:' + w.nl }));
+  const rev = shuffle(u.gram.flatMap(g => ((NLc.transBank || {})[g] || []).map(([en, nl]) => ({ e: ['t', en, nl, 'Grammar: ' + (grammar.find(x => x.id === g) || {}).title], l: pl, part: 2, nbKey: 'bd:' + en })))).slice(0, 2);
+  startQuiz(shuffle([...items, ...rev]), 'Write sentences · ' + u.title, null); st.g.quiz.build = u.id; V.grammar();
+}
+function kwScreen(k) {
+  const u = units.find(x => x.id === st.unit), src = k === 'read' ? String((uText(u) || {}).text || '') : ((uDlg(u) || {}).lines || []).map(x => x[1]).join(' '), N = cqNorm(src);
+  const inSrc = w => { const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')); return a && N.includes(a.split(' ')[0].slice(0, Math.max(4, a.split(' ')[0].length - 2))); };
+  let L = u.words.filter(inSrc); const other = k === 'read' ? [] : u.words.filter(w => { const T = cqNorm(String((uText(u) || {}).text || '')); const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')).split(' ')[0]; return T.includes(a.slice(0, Math.max(4, a.length - 2))); });
+  if (k === 'listen') { const o = new Set(other.map(w => w.nl)); const nw = L.filter(w => !o.has(w.nl)); if (nw.length >= 4) L = nw; }
+  if (L.length < 4) L = k === 'read' ? u.words.slice(0, Math.ceil(u.words.length / 2)) : u.words.slice(Math.ceil(u.words.length / 2));
+  main.innerHTML = `<div class="lesson"><span class="tag">${k === 'read' ? 'Before you read' : 'Before you listen'}</span><h1 style="margin-top:10px">Key words</h1><p class="muted">${L.length} words you'll ${k === 'read' ? 'read in the text' : 'hear in the dialogue'}. Tap a word to hear it, and say it after the voice.</p>
+  <div class="grid2" style="margin-top:12px">${L.map(w => `<div class="card"><b class="say" data-a="say" data-t="${esc(w.nl)}" style="cursor:pointer;color:var(--blue);font-size:19px">${esc(w.nl)}</b> <span class="muted">· ${esc(w.en)}</span>${w.ex ? `<div class="small" style="margin-top:4px"><span class="say" data-a="say" data-t="${esc(w.ex)}" style="cursor:pointer">${esc(w.ex)}</span>${w.exEn ? `<div class="muted">${esc(w.exEn)}</div>` : ''}</div>` : ''}</div>`).join('')}</div>
+  <div class="row" style="margin-top:20px"><button class="pri" data-a="kwnext" data-id="${u.id}:${k}">Next: ${k === 'read' ? 'read the text' : 'listen to the dialogue'} →</button></div></div>`;
 }
 function lessonTrans(l) { const own = l.ex.filter(e => e[0] === 't'), bank = ((NLc.transBank || {})[l.id] || []).map(([en, nl]) => ['t', en, nl, 'Translate using: ' + l.title]); const seen = new Set(); return [...bank, ...own].filter(e => { const k = norm(e[1]); if (seen.has(k)) return false; seen.add(k); return true; }); }
 function startQuiz(items, title, lessonId) { st.g.quiz = { items, i: 0, title, lessonId, score: 0, ans: null, tiles: null, per: {} }; V.grammar(); }
@@ -1173,12 +1211,14 @@ function finishQuiz() {
     }
   }
   if (Q.lessonId) { today().lesson++; gain(10, null); checkUnitGrammar(); if (pct >= 80) mysteryDrop('lesson'); } else save();
+  if (Q.build && pct >= 70) { const bu = units.find(x => x.id === Q.build); markUnit(x => x === bu, 'build'); }
   if (afterQuiz(Q, pct)) { st.g.quiz = null; return; }
   main.innerHTML = `<div class="flash"><h1>${pct >= 80 ? 'Uitstekend!' : pct >= 50 ? 'Goed bezig!' : 'Blijf oefenen!'}</h1><p class="big">${Q.score} / ${Q.items.length} (${pct}%)</p>
   <p class="muted">${pct >= 80 ? (Q.lessonId ? 'Mastered: 80% or more. ' : '') + 'This topic will come back for a quick review later.' : (Q.lessonId ? `Not mastered yet: you need 80% to complete this lesson. ` : '') + 'This topic will come back tomorrow. Re-read the key rule, then try again — struggling now makes it stick later.'}</p>
   <div class="row" style="justify-content:center">${(() => { const u = st.unit && units.find(x => x.id === st.unit), more = u && u.gram.find(g => !(S.gram[g] || {}).done);
+    if (Q.build) return pct >= 70 ? nextBtn() : `<button class="pri" data-a="ustep" data-k="build">Try again →</button>`;
     if (Q.lessonId && pct < 80) return `<button class="pri" data-a="practice" data-id="${Q.lessonId}">Try again →</button>`;
-    if (u) return more ? `<button class="pri" data-a="ustep" data-k="grammar">Next grammar lesson →</button>` : nextBtn();
+    if (u) return nextBtn();
     if (Q.lessonId) { const i = grammar.findIndex(g => g.id === Q.lessonId), nx = grammar[i + 1]; return nx ? `<button class="pri" data-a="lesson" data-id="${nx.id}">Next lesson: ${esc(nx.title)} →</button>` : `<button class="pri" data-a="glist">All lessons</button>`; }
     return `<button class="pri" data-a="glist">All lessons</button>`; })()}</div>
   ${Q.lessonId && pct < 80 ? `<p class="small muted" style="text-align:center;margin-top:10px">${st.unit ? '<a href="#" data-a="unext">or move on anyway</a>' : ''}</p>` : ''}</div>`;
@@ -1490,6 +1530,8 @@ const A = {
     else if (k === 'listen') { Object.assign(st.l, { tab: 'dlg', dlg: u.dlg, show: false, qa: {} }); go('listen'); }
     else if (k === 'read') { Object.assign(st.r, { open: u.text, qa: {} }); go('read'); }
     else if (k === 'words') { if (startStudy(0, u.id)) go('words'); else { checkUnitWords(); const gq = unitGapQueue(u); if (gq.length) { Object.assign(st.w, { q: shuffle(gq), i: 0, shown: false, res: null, done: 0, ok: 0, spoke: false, practice: false }); go('words'); } else if (!practiseUnit(u)) { toast('All words from this unit are learned.'); go('home'); } else go('words'); } }
+    else if (/^g\d$/.test(k)) { const id = u.gram[+k[1] - 1]; Object.assign(st.g, { lesson: id, quiz: null }); go('grammar'); }
+    else if (k === 'build') { go('grammar'); startBuild(u); }
     else if (k === 'grammar') { const id = u.gram.find(g => !(S.gram[g] || {}).done) || u.gram[0]; Object.assign(st.g, { lesson: id, quiz: null }); go('grammar'); }
     else if (k === 'speak' && !st.shadowOnly) { st.ld = { u: u.id }; go('ladder'); }
     else if (k === 'speak') { st.shadowOnly = false; const sh = prevR && prevR.uid === u.id && prevR.k === 'speak' && !unitState(u.id).done.speak ? prevR.sh || 0 : 0; S.resume.sh = sh; Object.assign(st.s, { tab: 'shadow', src: u.dlg, sh, said: '', stage: null, rp: null, chat: [] }); go('speak'); }
@@ -1744,21 +1786,21 @@ function stepVids(u, k) {
   const all = unitClipsAll(u), w = warmClip(u), kind = c => (CSRC[c.s] || {}).kind, used = new Set(w ? [w.id] : []);
   const pick = (ok, n) => { const r = all.filter(c => !used.has(c.id) && ok(kind(c))).slice(0, n); r.forEach(c => used.add(c.id)); return r; };
   const L = pick(x => ['dialogue', 'street', 'listen', 'story', 'lesson'].includes(x), 3), R = pick(x => ['news', 'native', 'story', 'vlog', 'street'].includes(x), 2), P = pick(x => ['speak', 'dialogue', 'street'].includes(x), 3);
-  if (k === 'listen') return L; if (k === 'read') return w ? [w, ...R] : R; if (k === 'speak') return P;
-  if (k === 'grammar') return u.gram.flatMap(g => gramClips(grammar.find(x => x.id === g)));
+  if (k === 'speak') return P;
+  const gm = /^g(\d)$/.exec(k); if (gm) { const l = grammar.find(x => x.id === u.gram[+gm[1] - 1]); return l ? gramClips(l) : []; }
   return [];
 }
-let UVSET = null; function unitVidSet() { if (UVSET) return UVSET; UVSET = new Set(); for (const u of units) for (const k of ['read', 'listen', 'speak', 'grammar']) for (const c of stepVids(u, k)) UVSET.add(c.id); return UVSET; }
+let UVSET = null; function unitVidSet() { if (UVSET) return UVSET; UVSET = new Set(); for (const u of units) for (const k of ['speak', 'g1', 'g2', 'g3']) for (const c of stepVids(u, k)) UVSET.add(c.id); return UVSET; }
 const stepVidsLeft = (u, k) => stepVids(u, k).filter(c => !clipDone(c.id)).length;
 function stepDone(u, k) { return !!(S.units[u.id] || { done: {} }).done[k] && !stepVidsLeft(u, k); }
 function vidReqHTML(list, h, note) {
   if (!list.length) return '';
-  const n = list.filter(c => clipDone(c.id)).length;
-  return `<div id="stepclips" style="margin-top:26px"><h3 style="margin-bottom:4px">${h} <span class="tag ${n === list.length ? 'ok' : ''}">${n === list.length ? '✓ ' : ''}${n} of ${list.length} done</span></h3><p class="small muted" style="margin:0 0 10px">${note || 'Part of this step. Watch each video, then rate how much you understood or do its quiz: +10 XP each.'}</p><div class="grid2">${list.map(clipCard).join('')}</div></div>`;
+  const n = list.filter(c => clipDone(c.id)).length, ni = list.findIndex(c => !clipDone(c.id)), nx = list[ni < 0 ? 0 : ni];
+  return `<div id="stepclips" class="card" data-list="${esc(list.map(c => c.id).join(','))}" style="margin-top:26px"><h3 style="margin:0 0 4px">${h} <span class="tag ${n === list.length ? 'ok' : ''}">${n === list.length ? '✓ ' : ''}${n} of ${list.length} done</span></h3><p class="small muted" style="margin:0 0 8px">${note || 'Part of this step. One video at a time, each with its own exercises: +10 XP each.'}</p><ol class="small" style="margin:0 0 12px">${list.map(c => `<li>${clipDone(c.id) ? '✓ ' : ''}${esc(c.t)}</li>`).join('')}</ol><button class="pri" data-a="clipopen" data-id="${esc(nx.id)}">${n === list.length ? 'Watch again' : `Start video ${ni + 1} of ${list.length}`} →</button></div>`;
 }
 function addStepClips() {
   if (!inUnit() || document.getElementById('stepclips')) return;
-  const vmap = { listen: 'listen', read: 'read', speak: 'ladder' }; if (vmap[st.uk] !== view && !(st.uk === 'speak' && view === 'speak')) return;
+  const vmap = { speak: 'ladder' }; if (vmap[st.uk] !== view && !(st.uk === 'speak' && view === 'speak')) return;
   const h = stepClipsHTML(); if (h) main.insertAdjacentHTML('beforeend', h);
   if (st.uk === 'read' && !document.getElementById('kwprev')) { const u = units.find(x => x.id === st.unit), h1 = main.querySelector('h1'); if (u && h1) h1.insertAdjacentHTML('beforebegin', `<div id="kwprev" class="card" style="margin:0 0 16px"><b>Before you read: 5 key words</b> <span class="small muted">Tap to hear them. ${esc(u.goal)}</span><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${u.words.slice(0, 5).map(x => `<button class="ghost sm" data-a="say" data-t="${esc(x.nl)}" title="${esc(x.en)}"><b>${esc(x.nl)}</b> · <span class="muted">${esc(x.en)}</span></button>`).join('')}</div></div>`); }
 }
@@ -1830,8 +1872,8 @@ function renderClip() {
   const src = CSRC[c.s] || {}, lg = (S.clipLog || {})[c.id] || {}, more = clipList().filter(x => x.s === c.s && x.lv === c.lv && x.id !== c.id);
   const sugg = []; for (let i = 0; i < 3 && more.length; i++) sugg.push(more[(dnum() + i * 37 + c.id.charCodeAt(0)) % more.length]);
   const said = C.said;
-  const RL = st.c.ret && st.c.ret.list, ri = RL ? RL.indexOf(c.id) : -1, nextId = RL ? (RL.slice(ri + 1).find(id => !clipDone(id)) || RL.slice(0, ri).find(id => !clipDone(id)) || null) : null;
-  const navBtn = RL ? (nextId ? `<button class="pri" data-a="clipnext" data-id="${esc(nextId)}">Next video →</button>` : `<button class="pri" data-a="clipback">${RL.every(id => clipDone(id) || id === c.id) ? '✓ Videos done: continue the lesson →' : 'Back to the lesson →'}</button>`) : '';
+  const RL = st.c.ret && st.c.ret.list, ri = RL ? RL.indexOf(c.id) : -1, nextId = RL ? (RL[ri + 1] || null) : null;
+  const navBtn = RL ? (nextId ? `<button class="pri" data-a="clipnext" data-id="${esc(nextId)}">Next video →</button>` : st.c.ret.after === 'practice' ? `<button class="pri" data-a="clippractice">Next: practice →</button>` : `<button class="pri" data-a="clipback">${RL.every(id => clipDone(id) || id === c.id) ? '✓ Videos done: continue the lesson →' : 'Back to the lesson →'}</button>`) : '';
   setClipHTML(c.id, `<p class="row" style="gap:10px;align-items:center"><button class="ghost sm" data-a="clipback">${st.c.ret ? "← Back to the lesson" : "← All clips"}</button>${RL ? `<span class="small muted">Video ${ri + 1} of ${RL.length}</span>` : ''}</p>
   <span class="tag lv">${c.lv}</span> <span class="tag">${esc(KIND[src.kind] || '')}</span><h1 style="margin-top:8px">${esc(c.t)}</h1>
   <p class="muted" style="margin-top:0">Source: <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a> · ${mmss(c.d)} · ${esc(src.note || '')}</p>
@@ -2231,11 +2273,14 @@ async function startTrans(id) {
 
 /* ----- actions ----- */
 Object.assign(A, {
-  clipopen: b => { const box = b.closest && b.closest('#stepclips'); st.c.ret = view === 'clips' ? (st.c.ret && st.c.ret.list && st.c.ret.list.includes(b.dataset.id) ? st.c.ret : null) : { v: view, u: st.unit, k: st.uk, l: view === 'grammar' ? st.g.lesson : null, list: box ? [...new Set([...box.querySelectorAll('[data-a=clipopen]')].map(x => x.dataset.id))] : null }; Object.assign(st.c, { open: b.dataset.id, pred: null, fb: null, sh: '', said: null }); go('clips'); window.scrollTo(0, 0); },
+  clipopen: b => { const box = b.closest && b.closest('#stepclips'); st.c.ret = view === 'clips' ? (st.c.ret && st.c.ret.list && st.c.ret.list.includes(b.dataset.id) ? st.c.ret : null) : { v: view, u: st.unit, k: st.uk, l: view === 'grammar' ? st.g.lesson : null, list: box ? (box.dataset.list ? box.dataset.list.split(',') : [...new Set([...box.querySelectorAll('[data-a=clipopen]')].map(x => x.dataset.id))]) : null }; Object.assign(st.c, { open: b.dataset.id, pred: null, fb: null, sh: '', said: null }); go('clips'); window.scrollTo(0, 0); },
   warmdone: () => { const u = units.find(x => x.id === st.unit); markUnit(x => x === u, 'warm'); const left = stepVidsLeft(u, 'warm'); if (left) { toast('Watch the short video first, then rate it.'); return document.getElementById('stepclips').scrollIntoView({ behavior: 'smooth' }); } A.unext(); },
-  tovids: () => { const el = document.getElementById('stepclips'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (view === 'grammar' && st.unit) { const u = units.find(x => x.id === st.unit), g = u.gram.find(id => gramClips(grammar.find(x => x.id === id)).some(c => !clipDone(c.id))); if (g) A.lesson({ dataset: { id: g } }); } },
+  tovids: () => { const el = document.getElementById('stepclips'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (view === 'grammar' && st.g.lesson) A.gvid({ dataset: { id: st.g.lesson } }); },
   sounddrill: () => { st.s.tab = 'sounds'; st.shadowOnly = false; go('speak'); },
   repairgo: b => { const u = units.find(x => x.id === b.dataset.u), R = S.repair[u.id], it = R.items.find(x => x.id === b.dataset.id); R.done = R.done || {}; if (it.k === 'step') { R.done[it.id] = true; save(); A.ugo({ dataset: { u: u.id, k: it.step } }); } else { st.unit = u.id; st.uk = 'grammar'; A.lesson({ dataset: { id: it.g } }); } },
+  clippractice: () => { const r = st.c.ret; st.c.open = null; st.c.ret = null; Object.assign(st.g, { lesson: r.l, quiz: null }); go('grammar'); A.practice({ dataset: { id: r.l } }); window.scrollTo(0, 0); },
+  gvid: b => { const l = grammar.find(x => x.id === b.dataset.id), list = gramClips(l).map(c => c.id), nx = list.find(id => !clipDone(id)) || list[0]; st.c.ret = { v: 'grammar', u: st.unit, k: st.uk, l: l.id, list, after: 'practice' }; Object.assign(st.c, { open: nx, pred: null, fb: null, sh: '', said: null }); go('clips'); window.scrollTo(0, 0); },
+  kwnext: b => { st.kwseen = st.kwseen || {}; st.kwseen[b.dataset.id] = 1; route(); window.scrollTo(0, 0); },
   clipnext: b => { Object.assign(st.c, { open: b.dataset.id, pred: null, fb: null, sh: '', said: null }); V.clips(); window.scrollTo(0, 0); },
   clipback: () => { const r = st.c.ret; st.c.open = null; st.c.ret = null; if (r && r.l) return A.lesson({ dataset: { id: r.l } }); if (r && r.u && r.k) return A.ugo({ dataset: { u: r.u, k: r.k } }); if (r && r.v && r.v !== 'clips') return go(r.v); V.clips(); },
   unitclips: b => { Object.assign(st.c, { tag: b.dataset.id, lv: '', src: '', kind: '', q: '', open: null, ret: null }); go('clips'); window.scrollTo(0, 0); },
@@ -3106,6 +3151,8 @@ function applyTheme() { const t = (S.settings || {}).theme; if (t === 'light' ||
 applyTheme();
 indexWords();
 try { dailyChecks(); } catch (e) { console.warn(e); }
+{ const _r = V.read, _l = V.listen; V.read = () => { if (inUnit() && st.uk === 'read' && !(st.kwseen || {})[st.unit + ':read']) return kwScreen('read'); _r(); }; V.listen = () => { if (inUnit() && st.uk === 'listen' && !(st.kwseen || {})[st.unit + ':listen']) return kwScreen('listen'); _l(); }; }
+checkUnitGrammar();
 route();
 if (!S.settings.onboarded) openSettings(true);
 }
