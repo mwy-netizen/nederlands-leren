@@ -527,7 +527,7 @@ function a2HTML() {
 }
 function side() {
   { const P = a2Progress(), f = $('#lvlfill'); if (f) { f.style.width = P.pct + '%'; $('#lvlpct').textContent = P.pct + '%'; $('#lvlbar').title = `A1 → A2: ${P.pct}%. Click for details.`; } }
-  const all = units.reduce((n, u) => n + uSteps(u).length, 0), done = units.reduce((n, u) => n + uSteps(u).filter(x => (S.units[u.id] || { done: {} }).done[x.k]).length, 0), cu = curUnit();
+  const all = units.reduce((n, u) => n + uSteps(u).length, 0), done = units.reduce((n, u) => n + uSteps(u).filter(x => stepDone(u, x.k)).length, 0), cu = curUnit();
   $('#streak').textContent = `Unit ${unum(cu)} of ${units.length}`;
   $('#xpbar').style.width = (done / all * 100) + '%';
   $('#xptxt').textContent = `${done} of ${all} course steps done`;
@@ -539,7 +539,7 @@ const inUnit = () => !!(st.unit && st.uk);
 function unitNext() {
   const u = units.find(x => x.id === st.unit), steps = uSteps(u), i = steps.findIndex(x => x.k === st.uk);
   if (i < steps.length - 1) return { u, k: steps[i + 1].k, label: `Next: ${steps[i + 1].n} →` };
-  const nu = units[units.indexOf(u) + 1]; return nu ? { u: nu, k: 'listen', label: `Next unit: ${nu.title} →` } : null;
+  const nu = units[units.indexOf(u) + 1]; return nu ? { u: nu, k: uSteps(nu)[0].k, label: `Next unit: ${nu.title} →` } : null;
 }
 function nextBtn(cls = 'pri') {
   if (!inUnit()) return `<button class="${cls}" data-a="nav" data-v="home">Back to the course →</button>`;
@@ -549,12 +549,12 @@ function flowBar() {
   const fb = $('#flowbar'); if (!fb) return;
   document.body.classList.remove('inflow');
   if (!inUnit() || view === 'home') { fb.hidden = true; return; }
-  const u = units.find(x => x.id === st.unit), steps = uSteps(u), i = steps.findIndex(x => x.k === st.uk), cur = steps[i], done = unitState(u.id).done[cur.k];
+  const u = units.find(x => x.id === st.unit), steps = uSteps(u), i = steps.findIndex(x => x.k === st.uk), cur = steps[i], done = stepDone(u, cur.k), ownDone = !!unitState(u.id).done[cur.k], left = ownDone && !done ? stepVidsLeft(u, cur.k) : 0;
   const prev = i > 0 ? `<button class="ghost sm" data-a="ugo" data-u="${u.id}" data-k="${steps[i - 1].k}">← Back: ${esc(steps[i - 1].n)}</button>` : `<button class="ghost sm" data-a="unit" data-id="${u.id}">← Back: unit overview</button>`;
   const n = unitNext();
   fb.hidden = false; document.body.classList.add('inflow');
   fb.innerHTML = `<span><span class="muted">Unit ${unum(u)} · ${esc(u.title)} — step ${i + 1} of ${steps.length}:</span> <b>${done ? '✓ ' : ''}${esc(cur.n)}</b></span>
-  <span class="row" style="gap:8px;flex-wrap:nowrap">${prev}<button class="ghost sm" data-a="nav" data-v="home">Course</button>${n ? `<button class="${done ? 'pri' : 'ghost'} sm" data-a="unext">${done ? esc(n.label) : 'Skip →'}</button>` : ''}</span>`;
+  <span class="row" style="gap:8px;flex-wrap:nowrap">${prev}<button class="ghost sm" data-a="nav" data-v="home">Course</button>${left ? `<button class="blue sm" data-a="tovids">📺 ${left} video${left > 1 ? 's' : ''} left</button>` : ''}${n ? `<button class="${done ? 'pri' : 'ghost'} sm" data-a="unext">${done ? esc(n.label) : 'Skip →'}</button>` : ''}</span>`;
 }
 function asideH() { const a = document.querySelector('aside'); if (a) document.documentElement.style.setProperty('--asideh', a.offsetHeight + 'px'); }
 window.addEventListener('resize', asideH);
@@ -605,9 +605,11 @@ const uDlg = u => dialogues.find(x => x.id === u.dlg), uText = u => texts.find(x
 function uSteps(u) {
   const d = uDlg(u), t = uText(u), w = writing[u.write], rp = roleplays.find(r => r.id === u.rp);
   const met = u.words.filter(x => wordLearned(x.nl)).length;
+  const ui = units.indexOf(u), pu = ui > 0 ? units[ui - 1] : null;
   return [
-    { k: 'listen', n: 'Listen', t: `Dialogue: ${d.title}`, d: 'Listen without reading first, answer the questions, then check the transcript.' },
-    { k: 'read', n: 'Read', t: `Text: ${t.title}`, d: 'Read for the gist, then tap words you don\'t know. Key words for this unit are underlined.' },
+    ...(pu ? [{ k: 'recap', n: 'Recap', t: `3-minute check of Unit ${unum(pu)}: ${pu.title}`, d: 'A few words and grammar points from the last unit, so nothing slips away.' }] : []),
+    { k: 'read', n: 'Read', t: `Text: ${t.title}`, d: 'Start here: 5 key words, then the text and two short videos. You meet the words and grammar in print before you hear the dialogue.' },
+    { k: 'listen', n: 'Listen', t: `Dialogue: ${d.title}`, d: 'Now hear the words you just read: answer the questions, then check the transcript.' },
     { k: 'words', n: 'Words', t: `${u.words.length} key words from the dialogue and text`, d: `You'll see each word in the sentence where you met it, first to recognise it, then to produce it yourself. ${met}/${u.words.length} recognised and produced.` },
     { k: 'grammar', n: 'Grammar', t: u.gram.map(g => grammar.find(x => x.id === g).title).join(' · '), d: 'The patterns you just saw in the dialogue and text, explained and practised.' },
     { k: 'speak', n: 'Speak', t: `Speaking ladder: repeat → shadow → answer → role-play (${rp.title}) → speak for a minute`, d: `Five steps from copying to speaking freely. ${ladderDone(u.id)}/5 done.` },
@@ -619,7 +621,7 @@ function markUnit(pred, step) {
   for (const u of units) if (pred(u)) {
     const s = unitState(u.id); if (s.done[step]) continue;
     s.done[step] = true; today().unit = (today().unit || 0) + 1; (today().usteps = today().usteps || []).push({ uid: u.id, k: step }); today().uk = step; today().uid = u.id; today().ustep = `Unit ${unum(u)} · ${u.title}: ${(uSteps(u).find(x => x.k === step) || {}).n || ''}`; gain(5, null);
-    if (uSteps(u).every(x => s.done[x.k])) toast(`Unit ${unum(u)} complete. Goed gedaan!`);
+    if (uSteps(u).every(x => stepDone(u, x.k))) toast(`Unit ${unum(u)} complete. Goed gedaan!`);
   }
 }
 // A word counts as learned for its unit only after it was recognised AND later produced without help.
@@ -644,17 +646,17 @@ V.course = () => {
   const cu = curUnit();
   main.innerHTML = `<div class="head"><div><h1>Cursus</h1><p class="muted">Each unit is one situation. You hear it, read it, learn its words in context, see its grammar, then speak and write it yourself.</p></div>
   <button class="pri" data-a="unit" data-id="${cu.id}">Continue: Unit ${unum(cu)} · ${esc(cu.title)}</button></div>
-  ${['A1', 'A2', 'B1'].map(lv => `<h2 style="margin-top:18px">${lv}</h2><div class="grid3">${units.filter(u => u.level === lv).map(u => { const s = S.units[u.id] || { done: {} }, n = uSteps(u).filter(x => s.done[x.k]).length; return `<div class="card click" data-a="unit" data-id="${u.id}" tabindex="0" role="button"><div class="row" style="justify-content:space-between"><span class="tag lv">Unit ${unum(u)}</span>${n === 6 ? '<span class="tag ok">done</span>' : n ? `<span class="tag">${n}/6</span>` : ''}</div><h3 style="margin-top:10px">${esc(u.title)}</h3><p class="small muted">${esc(u.en)} — ${esc(u.goal)}</p><div class="bar"><i style="width:${n / 6 * 100}%"></i></div></div>`; }).join('')}</div>`).join('')}`;
+  ${['A1', 'A2', 'B1'].map(lv => `<h2 style="margin-top:18px">${lv}</h2><div class="grid3">${units.filter(u => u.level === lv).map(u => { const s = S.units[u.id] || { done: {} }, n = uSteps(u).filter(x => stepDone(u, x.k)).length; return `<div class="card click" data-a="unit" data-id="${u.id}" tabindex="0" role="button"><div class="row" style="justify-content:space-between"><span class="tag lv">Unit ${unum(u)}</span>${n === 6 ? '<span class="tag ok">done</span>' : n ? `<span class="tag">${n}/6</span>` : ''}</div><h3 style="margin-top:10px">${esc(u.title)}</h3><p class="small muted">${esc(u.en)} — ${esc(u.goal)}</p><div class="bar"><i style="width:${n / 6 * 100}%"></i></div></div>`; }).join('')}</div>`).join('')}`;
 };
 function renderUnit() {
   const u = units.find(x => x.id === st.unit); startUnit(u.id);
-  const s = unitState(u.id), steps = uSteps(u), nx = steps.find(x => !s.done[x.k]);
+  const s = unitState(u.id), steps = uSteps(u), nx = steps.find(x => !stepDone(u, x.k));
   main.innerHTML = `<p><button class="ghost sm" data-a="courselist">← All units</button></p>
   <span class="tag lv">Unit ${unum(u)} · ${u.level}</span><h1 style="margin-top:10px">${esc(u.title)}</h1>
   <p class="big" style="font:600 20px Archivo">You will be able to: ${esc(u.goal)}</p>
   <div class="card" style="margin:14px 0 22px"><b>Culture</b><div class="small">${esc(u.culture)}</div></div>
   ${unitExtra(u)}
-  <ul class="plan">${steps.map((x, i) => `<li class="${s.done[x.k] ? 'done' : ''}"><span class="chk">${s.done[x.k] ? '✓' : i + 1}</span><div><b>${x.n}: ${esc(x.t)}</b><div class="small muted">${esc(x.d)}</div></div><div class="row" style="flex-wrap:nowrap">${x.k === 'write' ? (s.done[x.k] ? '' : `<button class="sm ghost" data-a="ustepdone" data-k="${x.k}" title="Mark as done">✓</button>`) : ''}<button class="sm ${s.done[x.k] ? 'ghost' : nx === x ? 'pri' : 'blue'}" data-a="ustep" data-k="${x.k}">${s.done[x.k] ? 'Again' : 'Start'}</button></div></li>`).join('')}</ul>
+  <ul class="plan">${steps.map((x, i) => `<li class="${stepDone(u, x.k) ? 'done' : ''}"><span class="chk">${stepDone(u, x.k) ? '✓' : i + 1}</span><div><b>${x.n}: ${esc(x.t)}</b><div class="small muted">${esc(x.d)}</div></div><div class="row" style="flex-wrap:nowrap">${x.k === 'write' ? (stepDone(u, x.k) ? '' : `<button class="sm ghost" data-a="ustepdone" data-k="${x.k}" title="Mark as done">✓</button>`) : ''}<button class="sm ${stepDone(u, x.k) ? 'ghost' : nx === x ? 'pri' : 'blue'}" data-a="ustep" data-k="${x.k}">${stepDone(u, x.k) ? 'Again' : 'Start'}</button></div></li>`).join('')}</ul>
   <p class="small muted" style="margin-top:14px">Why this order? Hearing and reading the language first gives you a context, so the words and grammar you study afterwards stick to something real. Then you use them yourself.</p>`;
 }
 
@@ -662,19 +664,19 @@ function nextLesson() { const cu = curUnit(); const id = cu.gram.find(g => !(S.g
 // Where to pick up: the step you last opened (or the next one if it's finished), else the first unfinished step.
 function resumePoint() {
   const r = S.resume, u = r && units.find(x => x.id === r.uid);
-  if (u) { const st_ = unitState(u.id), steps = uSteps(u); if (!st_.done[r.k]) return { u, k: r.k }; const i = steps.findIndex(x => x.k === r.k), nx = steps.slice(i + 1).find(x => !st_.done[x.k]); if (nx) return { u, k: nx.k }; }
-  const cu = curUnit(), nx = uSteps(cu).find(x => !unitState(cu.id).done[x.k]);
-  return { u: cu, k: nx ? nx.k : 'listen' };
+  if (u) { const steps = uSteps(u); if (steps.some(x => x.k === r.k) && !stepDone(u, r.k)) return { u, k: r.k }; const i = steps.findIndex(x => x.k === r.k), nx = steps.slice(i + 1).find(x => !stepDone(u, x.k)); if (nx) return { u, k: nx.k }; }
+  const cu = curUnit(), nx = uSteps(cu).find(x => !stepDone(cu, x.k));
+  return { u: cu, k: nx ? nx.k : uSteps(cu)[0].k };
 }
 V.home = () => {
   const R = resumePoint(), rs = uSteps(R.u), ri = rs.findIndex(x => x.k === R.k), started = !!S.resume;
   const { due, nu } = dueItems(), nn = Math.min(Math.max(0, S.settings.newPerDay - today().nw), nu.length), L = levelEstimate();
   const open = st.open || R.u.id;
-  const unitHTML = u => { const s = S.units[u.id] || { done: {} }, steps = uSteps(u), n = steps.filter(x => s.done[x.k]).length;
+  const unitHTML = u => { const steps = uSteps(u), n = steps.filter(x => stepDone(u, x.k)).length;
     return `<details class="unitd" id="u-${u.id}" ${u.id === open ? 'open' : ''}><summary><span class="tag lv">Unit ${unum(u)}</span> ${lockedBy(u) ? '🔒 ' : (S.boss || {})[u.id] ? '⚔️ ' : ''}<b>${esc(u.title)}</b> <span class="muted small">${esc(u.en)}</span><span class="small muted" style="margin-left:auto">${n === steps.length ? '✓ done' : `${n}/${steps.length}`}</span></summary>
     <p class="small muted" style="margin:8px 0 4px">You will be able to: ${esc(u.goal)}</p>
-    <ol class="path">${steps.map((x, i) => `<li class="${s.done[x.k] ? 'done' : u === R.u && x.k === R.k ? 'cur' : ''}"><span class="dot">${s.done[x.k] ? '✓' : i + 1}</span><span class="t">${esc(x.n)}: <span class="muted">${esc(x.t)}</span></span><button class="${u === R.u && x.k === R.k ? 'pri' : 'ghost'} sm back" data-a="ugo" data-u="${u.id}" data-k="${x.k}">${s.done[x.k] ? '↺ Again' : 'Open'}</button></li>`).join('')}</ol>
-    <p class="small" style="margin:10px 0 0"><b>Culture:</b> <span class="muted">${esc(u.culture)}</span></p>${(() => { const n = unitClipsAll(u).length; return n ? `<p class="small row" style="margin:8px 0 0;gap:10px"><span>📺 <b>Videos:</b> <span class="muted">${n} real Dutch videos on this topic, also shown inside the Listen, Read and Speak steps</span></span><button class="ghost sm" data-a="unitclips" data-id="${u.id}">Watch →</button></p>` : ''; })()}</details>`; };
+    <ol class="path">${steps.map((x, i) => `<li class="${stepDone(u, x.k) ? 'done' : u === R.u && x.k === R.k ? 'cur' : ''}"><span class="dot">${stepDone(u, x.k) ? '✓' : i + 1}</span><span class="t">${esc(x.n)}: <span class="muted">${esc(x.t)}</span></span><button class="${u === R.u && x.k === R.k ? 'pri' : 'ghost'} sm back" data-a="ugo" data-u="${u.id}" data-k="${x.k}">${stepDone(u, x.k) ? '↺ Again' : 'Open'}</button></li>`).join('')}</ol>
+    <p class="small" style="margin:10px 0 0"><b>Culture:</b> <span class="muted">${esc(u.culture)}</span></p>${(() => { const n = unitClipsAll(u).length; return n ? `<p class="small row" style="margin:8px 0 0;gap:10px"><span>📺 <b>Videos:</b> <span class="muted">${n} real Dutch videos on this topic, the required ones are inside the steps</span></span><button class="ghost sm" data-a="unitclips" data-id="${u.id}">Watch →</button></p>` : ''; })()}</details>`; };
   main.innerHTML = `<div class="calm">
   <h1 style="margin:0">Je cursus</h1>
   <div class="next"><span class="tag">${started ? 'Continue where you left off' : 'Start here'}</span><h2>Unit ${unum(R.u)} · ${esc(R.u.title)}</h2>
@@ -686,7 +688,7 @@ V.home = () => {
   <div class="card row" style="justify-content:space-between;margin-bottom:22px"><div><b>Daily review</b><div class="small muted">${due.length + nn ? `${due.length} to review · ${nn} new` : 'No words due right now ✓'}${grammar.some(l => (S.gram[l.id] || {}).done) && S.dailyG !== dkey() ? ' · then 4 grammar items' : ''} · ≈ ${L.known} words known (${L.label})</div></div>
     <button class="${due.length + nn ? 'blue' : 'ghost'}" data-a="daily" ${due.length + nn || (grammar.some(l => (S.gram[l.id] || {}).done) && S.dailyG !== dkey()) ? '' : 'disabled'}>Start review</button></div>
   <h3 style="margin:0 0 6px">The course</h3>
-  <p class="small muted" style="margin:0 0 10px">Eight steps per unit: listen → read → words → grammar → speak → write → real life → test. Open any step, any time. Your place is saved, so stop whenever you like.</p>
+  <p class="small muted" style="margin:0 0 10px">Steps per unit: recap → read → listen → words → grammar → speak → write → real life → test. Videos inside a step are part of it. Your place is saved, so stop whenever you like.</p>
   ${['A1', 'A2', 'B1'].map(lv => { const us = units.filter(u => u.level === lv), b = (S.tests || {})['level' + lv];
     return `<h4 style="margin:16px 0 6px">${lv} · ${us.length} units</h4>${us.map(unitHTML).join('')}
     <div class="card row" style="justify-content:space-between;margin:8px 0 4px"><div><b>${lv} final test</b><div class="small muted">30 questions from all ${lv} units: words and spelling, grammar, listening, dictation, reading, and a writing task.${b != null ? ` Best: ${b}%${b >= 70 ? ' ✓' : ''}` : ' Take it when you have finished the units.'}</div></div><button class="${b != null && b >= 70 ? 'ghost' : 'blue'}" data-a="ltest" data-l="${lv}">${b != null ? 'Take again' : 'Take the test'}</button></div>`; }).join('')}
@@ -788,10 +790,36 @@ function startTest(us, title, id, n) {
   const items = id.startsWith('level') ? levelTestItems(id.slice(5)) : unitTestItems(us[0], n);
   startQuiz(items, title, null); st.g.quiz.test = id; st.g.quiz.tunits = us.map(u => u.id); go('grammar');
 }
+function finishRecap(Q, pct) {
+  const u = units.find(x => x.id === Q.recap); markUnit(x => x === u, 'recap'); gain(5, null); save();
+  const miss = Q.items.filter((it, i) => (Q.res || {})[i] === false).length;
+  main.innerHTML = `<div class="flash"><h1>${pct >= 80 ? 'Still there!' : 'Good to refresh.'} ${pct}%</h1><p class="muted">${pct >= 80 ? 'You remember the last unit well.' : 'The items you missed go into your mistake trainer and daily review.'}</p><div class="row" style="justify-content:center">${nextBtn()}</div></div>`;
+  st.g.quiz = null; window.scrollTo(0, 0);
+}
+function repairPlan(u) {
+  const R = (S.repair || {})[u.id]; if (!R) return null;
+  return R.items.map(it => ({ ...it, done: it.k === 'gram' ? ((S.gram[it.g] || {}).passAt || 0) >= R.at : !!(R.done || {})[it.id] }));
+}
+function repairHTML(u) {
+  const P = repairPlan(u); if (!P) return '';
+  const all = P.every(x => x.done);
+  return `<div class="card" style="max-width:560px;margin:16px auto;text-align:left;border:2px solid var(--or)"><b>🔧 Repair plan before the retake</b><ol class="small" style="margin:8px 0">${P.map(x => `<li style="margin:6px 0">${x.done ? '✓ ' : ''}${esc(x.label)} <button class="ghost sm" data-a="repairgo" data-u="${u.id}" data-id="${x.id}">${x.done ? 'Again' : 'Go →'}</button></li>`).join('')}</ol>
+  <button class="${all ? 'pri' : 'ghost'}" data-a="ugo" data-u="${u.id}" data-k="test" ${all ? '' : 'disabled'}>${all ? 'Retake the test →' : 'Retake unlocks when the plan is done'}</button></div>`;
+}
 function finishTest(Q, pct) {
   const id = Q.test, unit = units.find(u => u.id === id), SK = skillScores(Q), weakSkill = SK.filter(x => x.pct < 60), pass = pct >= 70 && !weakSkill.length;
   S.tests = S.tests || {}; S.tests[id] = Math.max(S.tests[id] || 0, pct);
-  if (unit && pass) markUnit(x => x === unit, 'test'); save();
+  if (unit && pass) { markUnit(x => x === unit, 'test'); if (S.repair) delete S.repair[unit.id]; }
+  if (unit && !pass) {
+    const per = Q.per, ratio = k => per[k] ? per[k][0] / per[k][1] : 1, items = [];
+    if (ratio('tw') < 0.7) items.push({ id: 'w', k: 'step', step: 'words', label: 'Practise the unit words again' });
+    for (const g of unit.gram) if (ratio(g) < 0.7) items.push({ id: 'g-' + g, k: 'gram', g, label: `Grammar: ${grammar.find(x => x.id === g).title} (80% again)` });
+    if (ratio('tl') < 0.7) items.push({ id: 'l', k: 'step', step: 'listen', label: 'Listen to the dialogue again' });
+    if (ratio('tr') < 0.7) items.push({ id: 'r', k: 'step', step: 'read', label: 'Read the text again' });
+    if (!items.length) for (const g of unit.gram) items.push({ id: 'g-' + g, k: 'gram', g, label: `Grammar: ${grammar.find(x => x.id === g).title} (80% again)` });
+    S.repair = S.repair || {}; S.repair[unit.id] = { at: Date.now(), items, done: {} };
+  }
+  save();
   const weak = Object.entries(Q.per).filter(([, [r, n]]) => r / n < 0.7).map(([k]) => k);
   const tips = weak.map(k => k === 'tw' ? `<button class="ghost sm" data-a="review">Review words</button>` : k === 'tl' ? (unit ? `<button class="ghost sm" data-a="ugo" data-u="${unit.id}" data-k="listen">Listen to the dialogue again</button>` : '') : k === 'tr' ? (unit ? `<button class="ghost sm" data-a="ugo" data-u="${unit.id}" data-k="read">Read the text again</button>` : '') : (grammar.find(l => l.id === k) ? `<button class="ghost sm" data-a="lesson" data-id="${k}">${esc(grammar.find(l => l.id === k).title)}</button>` : '')).filter(Boolean);
   const nx = unit && units[units.indexOf(unit) + 1];
@@ -799,8 +827,9 @@ function finishTest(Q, pct) {
   <p class="muted">${pass ? (unit ? 'You passed this unit test.' : 'You passed. You are ready for the next level.') : pct >= 70 ? `Your total is high enough, but every skill needs at least 60%: ${weakSkill.map(x => x.name).join(', ')} not yet.` : 'You need 70% overall and at least 60% in every skill. Review the parts below, then try again: the questions change each time.'}</p>
   <div class="scroll" style="max-width:560px;margin:0 auto"><table class="list">${SK.map(x => `<tr><td>${esc(x.name)}</td><td>${x.r}/${x.n}</td><td><b style="color:var(--${x.pct >= 60 ? 'ok' : 'bad'})">${x.pct}%</b></td></tr>`).join('')}</table></div>
   ${tips.length ? `<p><b>${pass ? 'Could be stronger:' : 'Review:'}</b></p><div class="row" style="justify-content:center">${tips.join('')}</div>` : ''}
-  <div class="row" style="justify-content:center;margin-top:14px">${!pass ? `<button class="blue" data-a="${unit ? 'ugo' : 'ltest'}" ${unit ? `data-u="${unit.id}" data-k="test"` : `data-l="${esc(id.slice(5))}"`}>Try again</button>` : ''}
-  ${pass && nx ? `<button class="pri" data-a="ugo" data-u="${nx.id}" data-k="listen">Next: Unit ${unum(nx)} · ${esc(nx.title)} →</button>` : ''}<button class="ghost" data-a="nav" data-v="home">Back to the course</button></div></div>`;
+  ${unit && !pass ? repairHTML(unit) : ''}
+  <div class="row" style="justify-content:center;margin-top:14px">${!pass && !unit ? `<button class="blue" data-a="${unit ? 'ugo' : 'ltest'}" ${unit ? `data-u="${unit.id}" data-k="test"` : `data-l="${esc(id.slice(5))}"`}>Try again</button>` : ''}
+  ${pass && nx ? `<button class="pri" data-a="ugo" data-u="${nx.id}" data-k="${uSteps(nx)[0].k}">Next: Unit ${unum(nx)} · ${esc(nx.title)} →</button>` : ''}<button class="ghost" data-a="nav" data-v="home">Back to the course</button></div></div>`;
   st.g.quiz = null; st.unit = null; st.uk = null; window.scrollTo(0, 0);
 }
 /* ----- adaptive placement test: 7 questions per skill, starting at A1 ----- */
@@ -1045,7 +1074,7 @@ function renderLesson() {
   main.innerHTML = `${backUnit()}<p><button class="ghost sm" data-a="glist">← All lessons</button></p>
   <div class="lesson"><span class="tag lv">${l.level}</span><h1 style="margin-top:10px">${esc(l.title)}</h1><p class="big" style="font:600 19px Archivo">Goal: ${esc(l.goal)}</p>
   <p class="small muted">Tap any blue Dutch example to hear it.</p>${l.body}
-  ${(() => { const gc = gramClips(l); return gc.length ? `<h3 style="margin-top:22px">📺 Video explanations of this grammar</h3><p class="small muted" style="margin:0 0 10px">Optional: the same rule explained by Dutch teachers on YouTube.</p><div class="grid2">${gc.map(clipCard).join('')}</div>` : ''; })()}
+  ${vidReqHTML(gramClips(l), '📺 Video explanations of this grammar', 'Part of this lesson: the same rule explained by Dutch teachers. Watch each, then rate how much you understood or do its quiz: +10 XP each.')}
   <div class="card" style="margin-top:20px;border:2px solid var(--blue)"><b>Your path through this lesson</b><ol class="small" style="margin:6px 0 10px"><li>Practice: ${l.ex.filter(e => e[0] !== 't').length} exercises</li><li>Translate: ${lessonTrans(l).length} English sentences into Dutch, using this grammar</li><li>Score 80% or more, then on to the next step</li></ol>
   <div class="row"><button class="pri" data-a="practice" data-id="${l.id}">Start →</button>${g.best != null ? `<span class="muted small">Best score ${g.best}%</span>` : ''}${reportBtn('Grammar lesson: ' + l.title)}</div></div>
   <details style="margin-top:18px"><summary class="small muted">Extra (optional): write your own sentences, ask the tutor</summary><div class="row needs-ai" style="margin-top:10px"><button class="ghost" data-a="pfree" data-id="${l.id}">Write your own sentence</button></div>
@@ -1131,12 +1160,13 @@ function finishQuiz() {
   if (Q.check) return finishCheck(Q, pct);
   if (Q.test) return finishTest(Q, pct);
   if (Q.place) return finishPlace(Q);
+  if (Q.recap) return finishRecap(Q, pct);
   for (const [id, [r, n]] of Object.entries(Q.per)) {
     const g = S.gram[id] || {}, acc = Math.round(r / n * 100);
     if (Q.lessonId || g.done || g.tried) {
       const score = Q.lessonId ? pct : acc, wasIvl = g.ivl || 0;
       g.best = Math.max(g.best || 0, score); g.tried = true; g.last = t;
-      if (score >= 80) { if (wasIvl >= 30 && g.done) g.m = true; g.done = true; } // mastery needs 80%; a review after 30+ days = mastered
+      if (score >= 80) { if (wasIvl >= 30 && g.done) g.m = true; g.done = true; g.passAt = Date.now(); } // mastery needs 80%; a review after 30+ days = mastered
       g.lvl = score >= 80 ? Math.min(GIVL.length - 1, (g.lvl == null ? -1 : g.lvl) + 1) : score >= 60 ? Math.max(0, g.lvl || 0) : 0;
       g.ivl = GIVL[g.lvl]; g.due = t + g.ivl;
       S.gram[id] = g;
@@ -1453,7 +1483,10 @@ const A = {
   ustep: b => {
     const u = units.find(x => x.id === st.unit), k = b.dataset.k; startUnit(u.id);
     const prevR = S.resume; st.uk = k; S.resume = { uid: u.id, k }; save();
-    if (k === 'listen') { Object.assign(st.l, { tab: 'dlg', dlg: u.dlg, show: false, qa: {} }); go('listen'); }
+    if (k === 'test' && repairPlan(u) && !repairPlan(u).every(x => x.done)) { main.innerHTML = `<div class="flash"><h1>Repair first</h1><p class="muted">Last time some parts were below the pass mark. Fix them, then retake.</p>${repairHTML(u)}</div>`; return; }
+    if (k === 'warm') { go('warm'); }
+    else if (k === 'recap') { startRecap(u); }
+    else if (k === 'listen') { Object.assign(st.l, { tab: 'dlg', dlg: u.dlg, show: false, qa: {} }); go('listen'); }
     else if (k === 'read') { Object.assign(st.r, { open: u.text, qa: {} }); go('read'); }
     else if (k === 'words') { if (startStudy(0, u.id)) go('words'); else { checkUnitWords(); const gq = unitGapQueue(u); if (gq.length) { Object.assign(st.w, { q: shuffle(gq), i: 0, shown: false, res: null, done: 0, ok: 0, spoke: false, practice: false }); go('words'); } else if (!practiseUnit(u)) { toast('All words from this unit are learned.'); go('home'); } else go('words'); } }
     else if (k === 'grammar') { const id = u.gram.find(g => !(S.gram[g] || {}).done) || u.gram[0]; Object.assign(st.g, { lesson: id, quiz: null }); go('grammar'); }
@@ -1704,16 +1737,51 @@ function rankClips(list, lv, seed) {
 function unitClipsAll(u) { const lv = lvlN(u.level); return rankClips(clipList().filter(c => c.tags.includes(u.id) && lvlN(c.lv) <= lv + 1), lv, unum(u)); }
 function unitClips(u, n = 6) { return unitClipsAll(u).slice(0, n); }
 function gramClips(l, n = 3) { const lv = lvlN(l.level); return rankClips(clipList().filter(c => c.tags.includes(l.id) && lvlN(c.lv) <= lv + 1 && !['news', 'native'].includes((CSRC[c.s] || {}).kind)), lv, l.id.length).slice(0, n); }
-function addStepClips() { if (!inUnit() || !['listen', 'read', 'speak'].includes(st.uk) || view !== ({ speak: 'ladder' }[st.uk] || st.uk) && !(st.uk === 'speak' && view === 'speak') || document.getElementById('stepclips')) return; const h = stepClipsHTML(); if (h) main.insertAdjacentHTML('beforeend', h); }
+function warmClip(u) { const all = unitClipsAll(u), short = all.filter(c => c.d <= 360 && GOODK.includes((CSRC[c.s] || {}).kind)); return short[0] || all[0] || null; }
+function stepVids(u, k) {
+  const all = unitClipsAll(u), w = warmClip(u), kind = c => (CSRC[c.s] || {}).kind, used = new Set(w ? [w.id] : []);
+  const pick = (ok, n) => { const r = all.filter(c => !used.has(c.id) && ok(kind(c))).slice(0, n); r.forEach(c => used.add(c.id)); return r; };
+  const L = pick(x => ['dialogue', 'street', 'listen', 'story', 'lesson'].includes(x), 3), R = pick(x => ['news', 'native', 'story', 'vlog', 'street'].includes(x), 2), P = pick(x => ['speak', 'dialogue', 'street'].includes(x), 3);
+  if (k === 'listen') return L; if (k === 'read') return w ? [w, ...R] : R; if (k === 'speak') return P;
+  if (k === 'grammar') return u.gram.flatMap(g => gramClips(grammar.find(x => x.id === g)));
+  return [];
+}
+const stepVidsLeft = (u, k) => stepVids(u, k).filter(c => !clipDone(c.id)).length;
+function stepDone(u, k) { return !!(S.units[u.id] || { done: {} }).done[k] && !stepVidsLeft(u, k); }
+function vidReqHTML(list, h, note) {
+  if (!list.length) return '';
+  const n = list.filter(c => clipDone(c.id)).length;
+  return `<div id="stepclips" style="margin-top:26px"><h3 style="margin-bottom:4px">${h} <span class="tag ${n === list.length ? 'ok' : ''}">${n === list.length ? '✓ ' : ''}${n} of ${list.length} done</span></h3><p class="small muted" style="margin:0 0 10px">${note || 'Part of this step. Watch each video, then rate how much you understood or do its quiz: +10 XP each.'}</p><div class="grid2">${list.map(clipCard).join('')}</div></div>`;
+}
+function addStepClips() {
+  if (!inUnit() || document.getElementById('stepclips')) return;
+  const vmap = { listen: 'listen', read: 'read', speak: 'ladder' }; if (vmap[st.uk] !== view && !(st.uk === 'speak' && view === 'speak')) return;
+  const h = stepClipsHTML(); if (h) main.insertAdjacentHTML('beforeend', h);
+  if (st.uk === 'read' && !document.getElementById('kwprev')) { const u = units.find(x => x.id === st.unit), h1 = main.querySelector('h1'); if (u && h1) h1.insertAdjacentHTML('beforebegin', `<div id="kwprev" class="card" style="margin:0 0 16px"><b>Before you read: 5 key words</b> <span class="small muted">Tap to hear them. ${esc(u.goal)}</span><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${u.words.slice(0, 5).map(x => `<button class="ghost sm" data-a="say" data-t="${esc(x.nl)}" title="${esc(x.en)}"><b>${esc(x.nl)}</b> · <span class="muted">${esc(x.en)}</span></button>`).join('')}</div></div>`); }
+}
 function stepClipsHTML() {
   if (!inUnit()) return '';
   const u = units.find(x => x.id === st.unit); if (!u) return '';
-  let cl = [], h = '';
-  if (st.uk === 'listen') { cl = unitClipsAll(u).filter(c => ['dialogue', 'street', 'listen', 'story', 'lesson'].includes((CSRC[c.s] || {}).kind)).slice(0, 3); h = '📺 Now hear real Dutch about this topic'; }
-  else if (st.uk === 'read') { cl = unitClipsAll(u).filter(c => ['news', 'native', 'story', 'vlog'].includes((CSRC[c.s] || {}).kind)).slice(0, 2); h = '📺 Watch: the same topic in real life'; }
-  else if (st.uk === 'speak') { cl = unitClipsAll(u).filter(c => ['speak', 'dialogue', 'street'].includes((CSRC[c.s] || {}).kind)).slice(0, 3); h = '📺 Copy real speakers: shadow one of these'; }
-  if (!cl.length) return '';
-  return `<div id="stepclips" style="margin-top:26px"><h3 style="margin-bottom:4px">${h}</h3><p class="small muted" style="margin:0 0 10px">Optional. Each video has its own listening tasks.</p><div class="grid2">${cl.map(clipCard).join('')}</div></div>`;
+  const head = { listen: '📺 Now hear real Dutch about this topic', read: '📺 Watch: the topic in real life, before the dialogue', speak: '📺 Copy real speakers: shadow these' }[st.uk];
+  let extra = '';
+  if (st.uk === 'speak' && u.id === 'u1') extra = `<div class="card" style="margin-top:14px"><b>🔊 Pronunciation drill: one vowel or two</b><div class="small muted">Long and short vowels (man / maan, bus / buur). This replaces the spelling lesson in Unit 1.</div><div class="row" style="margin-top:8px"><button class="sm blue" data-a="sounddrill">Practise the sounds →</button></div></div>`;
+  return vidReqHTML(stepVids(u, st.uk), head) + extra;
+}
+V.warm = () => {
+  const u = units.find(x => x.id === st.unit) || curUnit(), w = warmClip(u), words = u.words.slice(0, 5);
+  main.innerHTML = `<span class="tag lv">Unit ${unum(u)} · Warm-up</span><h1 style="margin-top:10px">${esc(u.title)}: what's coming?</h1>
+  <p class="muted">Before the dialogue: meet 5 words you will hear, then watch one short video. Tap a word to hear it.</p>
+  <div class="grid2" style="margin:14px 0">${words.map(x => `<div class="card click" data-a="say" data-t="${esc(x.nl)}" tabindex="0" role="button"><b class="nl">${esc(x.nl)}</b><div class="small muted">${esc(x.en)}</div><div class="small" style="margin-top:4px"><i>${esc(x.ex)}</i></div></div>`).join('')}</div>
+  <p><b>Think:</b> <span class="muted">${esc(u.goal)} Which of these words would you use?</span></p>
+  ${w ? vidReqHTML([w], '📺 One short video on the topic', 'Watch it, then rate how much you understood. Don\'t worry if it is not much yet.') : ''}
+  <div class="row" style="margin-top:18px"><button class="pri" data-a="warmdone">I'm ready: start listening →</button></div>`;
+};
+function startRecap(u) {
+  const pu = units[units.indexOf(u) - 1]; if (!pu) return A.unext();
+  const WL = { id: 'tw', title: 'Words of Unit ' + unum(pu), level: pu.level };
+  const ws = shuffle(pu.words.filter(testable)).slice(0, 4).map(w => ({ e: ['t', w.en, w.nl, `Word from Unit ${unum(pu)}`], l: WL }));
+  const gs = pu.gram.flatMap(g => { const l = grammar.find(x => x.id === g); return [...shuffle(l.ex.filter(e => e[0] !== 't')).slice(0, 1), ...shuffle(lessonTrans(l).slice()).slice(0, 1)].map(e => ({ e, l })); });
+  startQuiz([...ws, ...gs], `Recap: Unit ${unum(pu)} · ${pu.title}`, null); st.g.quiz.recap = u.id; go('grammar');
 }
 const clipCard = c => { const lg = (S.clipLog || {})[c.id], src = CSRC[c.s] || {}; return `<div class="card click" data-a="clipopen" data-id="${esc(c.id)}" tabindex="0" role="button"><div class="row" style="justify-content:space-between"><span class="tag lv">${c.lv}</span><span class="small muted">${mmss(c.d)}</span>${lg ? `<span class="tag ok">✓ ${lg.pct != null ? lg.pct + '%' : 'seen'}</span>` : ''}</div><h3 style="margin:8px 0 4px;font-size:16px">${esc(c.t)}</h3><div class="small muted">${esc(src.name || c.s)} · ${esc(KIND[src.kind] || '')}</div></div>`; };
 
@@ -1770,7 +1838,8 @@ function renderClip() {
   clipQuizMount();
 }
 const fbHTML = fb => `<div class="res ${fb.ok ? 'ok' : 'mid'}" style="margin-top:10px">${fb.ok ? '<b>Goed geschreven!</b>' : `<b>Better:</b> ${esc(fb.corrected || '')}`}${fb.tip ? `<div class="small" style="margin-top:6px">💡 ${esc(fb.tip)}</div>` : ''}${fb.reply ? `<div style="margin-top:8px">${playBtn(fb.reply, 'sm')} ${esc(fb.reply)}</div>` : ''}</div>`;
-function logClip(id, patch) { S.clipLog = S.clipLog || {}; const was = S.clipLog[id]; S.clipLog[id] = { d: dkey(), ...(was || {}), ...patch }; if (!was) gain(5, null); save(); }
+function logClip(id, patch) { S.clipLog = S.clipLog || {}; const was = S.clipLog[id], wasDone = clipDone(id); S.clipLog[id] = { d: dkey(), ...(was || {}), ...patch }; if (!was) gain(5, null); if (!wasDone && clipDone(id)) { gain(10, 'listen'); toast('📺 Video done: +10 XP'); } save(); }
+const clipDone = id => { const g = (S.clipLog || {})[id]; return !!g && (g.pct != null || g.quiz != null); };
 // One-correction feedback on a piece of the learner's Dutch.
 async function oneFix(text, ctx) {
   return askJSON(`You are a kind, precise Dutch teacher. The learner is at ${lvlDesc()} level. Context: ${ctx}
@@ -2142,6 +2211,10 @@ async function startTrans(id) {
 /* ----- actions ----- */
 Object.assign(A, {
   clipopen: b => { st.c.ret = view === 'clips' ? null : { v: view, u: st.unit, k: st.uk, l: view === 'grammar' ? st.g.lesson : null }; Object.assign(st.c, { open: b.dataset.id, pred: null, fb: null, sh: '', said: null }); go('clips'); window.scrollTo(0, 0); },
+  warmdone: () => { const u = units.find(x => x.id === st.unit); markUnit(x => x === u, 'warm'); const left = stepVidsLeft(u, 'warm'); if (left) { toast('Watch the short video first, then rate it.'); return document.getElementById('stepclips').scrollIntoView({ behavior: 'smooth' }); } A.unext(); },
+  tovids: () => { const el = document.getElementById('stepclips'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (view === 'grammar' && st.unit) { const u = units.find(x => x.id === st.unit), g = u.gram.find(id => gramClips(grammar.find(x => x.id === id)).some(c => !clipDone(c.id))); if (g) A.lesson({ dataset: { id: g } }); } },
+  sounddrill: () => { st.s.tab = 'sounds'; st.shadowOnly = false; go('speak'); },
+  repairgo: b => { const u = units.find(x => x.id === b.dataset.u), R = S.repair[u.id], it = R.items.find(x => x.id === b.dataset.id); R.done = R.done || {}; if (it.k === 'step') { R.done[it.id] = true; save(); A.ugo({ dataset: { u: u.id, k: it.step } }); } else { st.unit = u.id; st.uk = 'grammar'; A.lesson({ dataset: { id: it.g } }); } },
   clipback: () => { const r = st.c.ret; st.c.open = null; st.c.ret = null; if (r && r.l) return A.lesson({ dataset: { id: r.l } }); if (r && r.u && r.k) return A.ugo({ dataset: { u: r.u, k: r.k } }); if (r && r.v && r.v !== 'clips') return go(r.v); V.clips(); },
   unitclips: b => { Object.assign(st.c, { tag: b.dataset.id, lv: '', src: '', kind: '', q: '', open: null, ret: null }); go('clips'); window.scrollTo(0, 0); },
   cmore: () => { st.c.n += 30; V.clips(); },

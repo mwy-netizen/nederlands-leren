@@ -905,7 +905,7 @@ const resources = [
 const U = (id, level, title, en, goal, dlg, text, gram, rp, write, culture, src) => ({ id, level, title, en, goal, dlg, text, gram, rp, write, culture,
   words: src.trim().split('\n').map(l => word(l, { deck: id })) });
 const units = [
-U('u1', 'A1', 'Kennismaken', 'Meeting people', 'Introduce yourself, say where you live and work, and ask others the same.', 'kennis', 'buurvrouw', ['spell', 'zijn', 'present'], 'kennis', 0,
+U('u1', 'A1', 'Kennismaken', 'Meeting people', 'Introduce yourself, say where you live and work, and ask others the same.', 'kennis', 'buurvrouw', ['zijn', 'present'], 'kennis', 0,
 'Dutch people shake hands and say their first name when they meet. Friends and family may give three kisses on the cheek, but many people now just say hoi or hug. When in doubt, shake hands.', `
 hiernaast|next door|Ik woon [hiernaast].|I live next door.
 leuk je te ontmoeten|nice to meet you|Hoi Els, ik ben Tom. [Leuk je te ontmoeten]!|Hi Els, I'm Tom. Nice to meet you!
