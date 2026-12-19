@@ -1073,7 +1073,7 @@ function renderLesson() {
   main.innerHTML = `${backUnit()}<p><button class="ghost sm" data-a="glist">← All lessons</button></p>
   <div class="lesson"><span class="tag lv">${l.level}</span><h1 style="margin-top:10px">${esc(l.title)}</h1><p class="big" style="font:600 19px Archivo">Goal: ${esc(l.goal)}</p>
   <p class="small muted">Tap any blue Dutch example to hear it.</p>${l.body}
-  ${vidReqHTML(gramClips(l), '📺 Video explanations of this grammar', 'Part of this lesson: the same rule explained by Dutch teachers. Watch each, then rate how much you understood or do its quiz: +10 XP each.')}
+  ${vidReqHTML(gramClips(l), '📺 Video explanations of this grammar', 'Part of this lesson: the same rule explained by Dutch teachers. Watch each and do its quiz (or rate how much you understood if it has none): +10 XP each.')}
   <div class="card" style="margin-top:20px;border:2px solid var(--blue)"><b>Your path through this lesson</b><ol class="small" style="margin:6px 0 10px"><li>Practice: ${l.ex.filter(e => e[0] !== 't').length} exercises</li><li>Translate: ${lessonTrans(l).length} English sentences into Dutch, using this grammar</li><li>Score 80% or more, then on to the next step</li></ol>
   <div class="row"><button class="pri" data-a="practice" data-id="${l.id}">Start →</button>${g.best != null ? `<span class="muted small">Best score ${g.best}%</span>` : ''}${reportBtn('Grammar lesson: ' + l.title)}</div></div>
   <details style="margin-top:18px"><summary class="small muted">Extra (optional): write your own sentences, ask the tutor</summary><div class="row needs-ai" style="margin-top:10px"><button class="ghost" data-a="pfree" data-id="${l.id}">Write your own sentence</button></div>
@@ -1774,7 +1774,7 @@ V.warm = () => {
   <p class="muted">Before the dialogue: meet 5 words you will hear, then watch one short video. Tap a word to hear it.</p>
   <div class="grid2" style="margin:14px 0">${words.map(x => `<div class="card click" data-a="say" data-t="${esc(x.nl)}" tabindex="0" role="button"><b class="nl">${esc(x.nl)}</b><div class="small muted">${esc(x.en)}</div><div class="small" style="margin-top:4px"><i>${esc(x.ex)}</i></div></div>`).join('')}</div>
   <p><b>Think:</b> <span class="muted">${esc(u.goal)} Which of these words would you use?</span></p>
-  ${w ? vidReqHTML([w], '📺 One short video on the topic', 'Watch it, then rate how much you understood. Don\'t worry if it is not much yet.') : ''}
+  ${w ? vidReqHTML([w], '📺 One short video on the topic', 'Watch it and do its quiz. Don\'t worry if you don\'t get everything yet.') : ''}
   <div class="row" style="margin-top:18px"><button class="pri" data-a="warmdone">I'm ready: start listening →</button></div>`;
 };
 function startRecap(u) {
@@ -1835,8 +1835,10 @@ function renderClip() {
   <div style="max-width:min(960px,100%)">
   <div class="card"><b>1 · Before you watch</b><p class="small muted" style="margin:4px 0 8px">Read the title. What words do you expect? Say 3 of them out loud.</p>
     <div class="needs-ai">${C.pred ? `<div class="chips">${C.pred.map(w => `<button data-a="say" data-t="${esc(w.nl)}" title="${esc(w.en)}">${esc(w.nl)} <small class="muted">${esc(w.en)}</small></button>`).join('')}</div><p class="small muted">Guessed from the title only; they may not all come up.</p>` : `<button class="sm blue" data-a="clippred" ${C.busy ? 'disabled' : ''}>${C.busy ? 'Thinking…' : 'Suggest words I might hear'}</button>`}</div></div>
-  <div class="card" style="margin-top:12px"><b>2 · Watch</b><p class="small muted" style="margin:4px 0 8px">Watch once without pausing. Then again with Dutch subtitles. How much did you understand the first time?</p>
-    <div class="chips">${[10, 25, 50, 75, 90].map(p => `<button class="${lg.pct === p ? 'on' : ''}" data-a="clippct" data-p="${p}">${p}%</button>`).join('')}</div>${lg.pct != null ? `<p class="small muted">Saved. Your progress page tracks how this number grows.</p>` : ''}</div>
+  ${clipHasQuiz(c.id) ? `<div class="card" style="margin-top:12px"><b>2 · Watch</b><p class="small muted" style="margin:4px 0 0">Watch the video, then do the quiz below. Finishing the quiz completes this video.</p></div>
+` : `<div class="card" style="margin-top:12px"><b>2 · Watch</b><p class="small muted" style="margin:4px 0 8px">Watch once without pausing. Then again with Dutch subtitles. How much did you understand the first time?</p>
+    <div class="chips">${[10, 25, 50, 75, 90].map(p => `<button class="${lg.pct === p ? 'on' : ''}" data-a="clippct" data-p="${p}">${p}%</button>`).join('')}</div>${lg.pct != null ? `<p class="small muted">Saved. Your progress page tracks how this number grows.</p>` : ''}</div>`}
+
   <div class="card" style="margin-top:12px"><b>3 · Retell it in Dutch</b><p class="small muted" style="margin:4px 0 8px">Write 2–4 sentences: what is it about, and what did you find interesting? ${AI ? ((S.clipT || {})[st.c.open] ? 'Your tutor corrects your Dutch and checks it against the transcript.' : 'Your tutor corrects your Dutch (it has not seen the video itself).') : ''}</p>
     <form data-f="xclipsum"><textarea id="csum" style="min-height:90px" placeholder="Het filmpje gaat over…">${esc(lg.sum || '')}</textarea>
     <div class="row" style="margin-top:8px;gap:8px"><button class="blue" ${C.busy ? 'disabled' : ''}>${AI ? (C.busy ? 'Checking…' : 'Check my Dutch') : 'Save'}</button><button type="button" class="mic needs-mic" data-a="clipmic">${MIC} Say it instead</button></div></form>
@@ -1853,7 +1855,8 @@ function renderClip() {
 }
 const fbHTML = fb => `<div class="res ${fb.ok ? 'ok' : 'mid'}" style="margin-top:10px">${fb.ok ? '<b>Goed geschreven!</b>' : `<b>Better:</b> ${esc(fb.corrected || '')}`}${fb.tip ? `<div class="small" style="margin-top:6px">💡 ${esc(fb.tip)}</div>` : ''}${fb.reply ? `<div style="margin-top:8px">${playBtn(fb.reply, 'sm')} ${esc(fb.reply)}</div>` : ''}</div>`;
 function logClip(id, patch) { S.clipLog = S.clipLog || {}; const was = S.clipLog[id], wasDone = clipDone(id); S.clipLog[id] = { d: dkey(), ...(was || {}), ...patch }; if (!was) gain(5, null); if (!wasDone && clipDone(id)) { gain(10, 'listen'); toast('📺 Video done: +10 XP'); } save(); }
-const clipDone = id => { const g = (S.clipLog || {})[id]; return !!g && (g.pct != null || g.quiz != null); };
+const clipHasQuiz = id => hasCQ(id) || !!(S.clipQ || {})[id];
+const clipDone = id => { const g = (S.clipLog || {})[id]; return !!g && (g.quiz != null || (g.pct != null && !clipHasQuiz(id))); };
 // One-correction feedback on a piece of the learner's Dutch.
 async function oneFix(text, ctx) {
   return askJSON(`You are a kind, precise Dutch teacher. The learner is at ${lvlDesc()} level. Context: ${ctx}
