@@ -177,7 +177,7 @@ nav details.more{margin:0;border:0;padding:0;position:relative;flex:none}nav det
 .grades{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hov{border-bottom:1px dotted var(--mute);cursor:help;position:relative;outline:none}
 .hov:hover,.hov:focus{background:var(--panel2);border-radius:4px}
-.hov:hover::after,.hov:focus::after{content:attr(data-en);position:absolute;left:0;top:100%;margin-top:4px;z-index:20;width:max-content;max-width:min(340px,80vw);background:var(--ink,#222);color:var(--bg,#fff);font-size:13px;font-weight:500;line-height:1.35;padding:6px 9px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:normal}
+#hovtip{position:fixed;z-index:9999;max-width:min(340px,calc(100vw - 24px));background:var(--ink,#222);color:var(--bg,#fff);font-size:13px;font-weight:500;line-height:1.4;padding:7px 10px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}
 .cqpara input.gapin{display:inline-block!important;width:auto!important;min-width:3em;max-width:14em;height:auto!important;min-height:0!important;padding:1px 6px!important;margin:0 2px!important;border:0!important;border-bottom:2px solid var(--or)!important;border-radius:4px!important;background:rgba(0,0,0,.05)!important;font:inherit!important;line-height:1.4!important;vertical-align:baseline;box-shadow:none!important}.gapok{color:var(--ok,#2a7a3b)}.gapbad s{opacity:.6}.gapbad b{color:var(--bad,#b3261e)}.cqi{padding:8px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}.chips button.bad{background:var(--badbg,#f6d5d5);color:var(--bad,#a33)}
 .ytwrap{position:relative;width:100%;aspect-ratio:16/9;margin:10px 0 4px;border-radius:12px;overflow:hidden;background:#000}.ytwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style>
@@ -1780,13 +1780,15 @@ function rankClips(list, lv, seed) {
 }
 function unitClipsAll(u) { const lv = lvlN(u.level); return rankClips(clipList().filter(c => c.tags.includes(u.id) && lvlN(c.lv) <= lv + 1), lv, unum(u)); }
 function unitClips(u, n = 6) { return unitClipsAll(u).slice(0, n); }
-function gramClips(l, n = 3) { const lv = lvlN(l.level); return rankClips(clipList().filter(c => c.tags.includes(l.id) && lvlN(c.lv) <= lv + 1 && !['news', 'native'].includes((CSRC[c.s] || {}).kind)), lv, l.id.length).slice(0, n); }
+const GVID = {zijn: '35qyPfFZh70 UQ0HRxcR-qI hR9qHBek8y8', present: 'UFLrX3cyioc XYl9nLzMtGc uDN_wKhkr4U', spell: '8NBgRzOyX3k 5UOkah1KYmo 5u3PnPfS4AA', dehet: '2Za8N7Klz1U JVlvCZv2Kjs PXYKLWdSMvI', plural: 'P2MNo_18DXk qdRawPmlv_U WR03sGxnV-4', v2: 'G2gvsYNbPnk WbJaXHis7GY 8WwLiy2HIyI', neg: 'GvSlC_ZhPxs 8eLPusKMBtU a2eVzxn8X-4', modal: 'Y3g2xfcrYUg dOJLcTC33Bw RxMH5Om10gY', sep1: 'UBPbf7Ln8J8 kjH8SEPh4S4 ko4LDthj4Eo', bezit: 'LtB-z6vpLLc Ppx5DYLe1aU EXIQXMMBP_c', vraag: 'BBe9vCH0T7o G2NQcv8-vv8 h-Gog4k2QB8', eris: 'llsJtRu5stI vdzvZo5n4IU c5bxpFYKsW8', conj: 'X0jG2LY5dbM 4xOwMq39h-A kI9IN7NOk6U', demo: 'P9hSZMTGD80 2MVG2Fy6cZs Ppx5DYLe1aU', getal: 'rXXHBhkhoqA kMqE3SU_NSM R4AFyh9-1AI', klok: 'I1eUmisbLOQ KvnENXykVz4 PWY5vV7uGXc', tijd: 'q-3BFW7ZXLQ JmAO3RNu8vA jSfJtTOogSQ', imp: '_1a3Ve0Xgn8 d6UUKOMfRXw SrAJ1XT1yxk', adje: 'oYbYiVq2QF0 Sklc2KugrzY zpTLjeFRw2Y', graag: '9U2PaIqqvF4 sDpTQvkZgE0 XlKx1KdEtr4', objpron1: 'F6SHgB7Ya-U hR9qHBek8y8 OrTNFwzpgiM', tmp: 'r00iIe_2x_w 6m6Sw6AO6dY WbJaXHis7GY', formeel: 'lFMkB6uBMuY rYpty7_AVyY plCOfcb-yyY', refl1: 'TwFXOzIaioQ OW2hS1s7GEA SrAJ1XT1yxk', perf1: 'sMhv6eBLhYQ TzBO3tUU8Kg jzrWlX9n1xM', zullen: 'bRuc7IxblZQ wjXtFr62DC4 UjI-5Qdcigk', sep: 'kjH8SEPh4S4 irhaiQn076U ko4LDthj4Eo', pron: 'F6SHgB7Ya-U OW2hS1s7GEA TwFXOzIaioQ', perf: 'vVm_njBsu_I cK-pzSKGO4Y BfH63jEHejY', fut: 'biN7Q9_WL30 wjXtFr62DC4 s1BelEpMSsw', dim: 'LMIjkaXBqbs J5oxz3Ce2lk WBSKudiuG9w', comp: 'aGHsDnebiIk ZDwrY1ZFhAc c_B3gm_5uQU', sub: 'UADuvpA2Aco eAeci1LdQWI FlKS2kjAMCk', omte: 'I8A2kS4VMG4 AsvUMEuqYNE Q8EAPwY4GBA', imperf: 'Ol2x2xY55eg v4TqFzjJKbY wVO94eFk0S4', er: '4xShA5lwdV8 OBPPonnxNHQ KCs_099ClPA', rel: 'g85AFRO95E0 8I3Cph-IW5k ymj4UIlEJ0g'};
+const SPVID = { u18: 'farMZTWOBYk' };
+function gramClips(l, n = 3) { if (GVID[l.id]) return GVID[l.id].split(' ').map(clipById).filter(Boolean).slice(0, n); const lv = lvlN(l.level); return rankClips(clipList().filter(c => c.tags.includes(l.id) && lvlN(c.lv) <= lv + 1 && !['news', 'native'].includes((CSRC[c.s] || {}).kind)), lv, l.id.length).slice(0, n); }
 function warmClip(u) { const all = unitClipsAll(u), short = all.filter(c => c.d <= 360 && GOODK.includes((CSRC[c.s] || {}).kind)); return short[0] || all[0] || null; }
 function stepVids(u, k) {
   const all = unitClipsAll(u), w = warmClip(u), kind = c => (CSRC[c.s] || {}).kind, used = new Set(w ? [w.id] : []);
   const pick = (ok, n) => { const r = all.filter(c => !used.has(c.id) && ok(kind(c))).slice(0, n); r.forEach(c => used.add(c.id)); return r; };
   const L = pick(x => ['dialogue', 'street', 'listen', 'story', 'lesson'].includes(x), 3), R = pick(x => ['news', 'native', 'story', 'vlog', 'street'].includes(x), 2), P = pick(x => ['speak', 'dialogue', 'street'].includes(x), 3);
-  if (k === 'speak') return P;
+  if (k === 'speak') return SPVID[u.id] ? SPVID[u.id].split(' ').map(clipById).filter(Boolean) : P;
   const gm = /^g(\d)$/.exec(k); if (gm) { const l = grammar.find(x => x.id === u.gram[+gm[1] - 1]); return l ? gramClips(l) : []; }
   return [];
 }
@@ -3152,6 +3154,13 @@ applyTheme();
 indexWords();
 try { dailyChecks(); } catch (e) { console.warn(e); }
 { const _r = V.read, _l = V.listen; V.read = () => { if (inUnit() && st.uk === 'read' && !(st.kwseen || {})[st.unit + ':read']) return kwScreen('read'); _r(); }; V.listen = () => { if (inUnit() && st.uk === 'listen' && !(st.kwseen || {})[st.unit + ':listen']) return kwScreen('listen'); _l(); }; }
+{ const tip = document.createElement('div'); tip.id = 'hovtip'; tip.hidden = true; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+  const show = el => { tip.textContent = el.dataset.en || ''; if (!tip.textContent) return; tip.hidden = false; const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight; let x = Math.min(Math.max(12, r.left), innerWidth - w - 12), y = r.bottom + 6; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6); tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+  const hide = () => { tip.hidden = true; };
+  document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest('.hov'); if (el) show(el); else hide(); });
+  document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('.hov'); if (el) show(el); });
+  document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('.hov'); if (el) show(el); else hide(); });
+  document.addEventListener('scroll', hide, true); }
 checkUnitGrammar();
 route();
 if (!S.settings.onboarded) openSettings(true);
