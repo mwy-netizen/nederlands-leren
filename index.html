@@ -1830,7 +1830,9 @@ function renderClip() {
   const src = CSRC[c.s] || {}, lg = (S.clipLog || {})[c.id] || {}, more = clipList().filter(x => x.s === c.s && x.lv === c.lv && x.id !== c.id);
   const sugg = []; for (let i = 0; i < 3 && more.length; i++) sugg.push(more[(dnum() + i * 37 + c.id.charCodeAt(0)) % more.length]);
   const said = C.said;
-  setClipHTML(c.id, `<p><button class="ghost sm" data-a="clipback">${st.c.ret ? "← Back to the lesson" : "← All clips"}</button></p>
+  const RL = st.c.ret && st.c.ret.list, ri = RL ? RL.indexOf(c.id) : -1, nextId = RL ? (RL.slice(ri + 1).find(id => !clipDone(id)) || RL.slice(0, ri).find(id => !clipDone(id)) || null) : null;
+  const navBtn = RL ? (nextId ? `<button class="pri" data-a="clipnext" data-id="${esc(nextId)}">Next video →</button>` : `<button class="pri" data-a="clipback">${RL.every(id => clipDone(id) || id === c.id) ? '✓ Videos done: continue the lesson →' : 'Back to the lesson →'}</button>`) : '';
+  setClipHTML(c.id, `<p class="row" style="gap:10px;align-items:center"><button class="ghost sm" data-a="clipback">${st.c.ret ? "← Back to the lesson" : "← All clips"}</button>${RL ? `<span class="small muted">Video ${ri + 1} of ${RL.length}</span>` : ''}</p>
   <span class="tag lv">${c.lv}</span> <span class="tag">${esc(KIND[src.kind] || '')}</span><h1 style="margin-top:8px">${esc(c.t)}</h1>
   <p class="muted" style="margin-top:0">Source: <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a> · ${mmss(c.d)} · ${esc(src.note || '')}</p>
   ${WEB ? `<div class="ytwrap"><iframe id="ytp" src="https://www.youtube-nocookie.com/embed/${esc(c.id)}?enablejsapi=1&rel=0&cc_load_policy=1&cc_lang_pref=nl&hl=nl" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : ''}<div class="row" style="gap:10px;margin:10px 0 18px">${WEB ? '' : ytLink(c)}${reportBtn('Clip: ' + c.t + ' (' + c.id + ')')}</div>
@@ -1852,7 +1854,7 @@ function renderClip() {
   <div class="card" style="margin-top:12px"><b>5 · Keep 3 new words</b><p class="small muted" style="margin:4px 0 8px">They go to "My words" and come back in your reviews.</p>
     <form data-f="xclipword" class="row" style="gap:8px"><input type="text" id="cwnl" placeholder="Dutch word (with de/het)" style="flex:1 1 160px" aria-label="Dutch word"><input type="text" id="cwen" placeholder="English meaning" style="flex:1 1 160px" aria-label="Meaning"><input type="text" id="cwex" placeholder="Example sentence (optional)" style="flex:2 1 220px" aria-label="Example"><button class="blue">Add</button></form>
     ${(lg.words || []).length ? `<p class="small">Added: ${lg.words.map(esc).join(', ')}</p>` : ''}</div>
-  ${sugg.length ? `<h3 style="margin-top:22px">More like this</h3><div class="grid3">${sugg.map(clipCard).join('')}</div>` : ''}</div>`);
+  ${RL ? `<div class="card row" style="justify-content:space-between;margin-top:22px"><span>${clipDone(c.id) ? '✓ This video is done.' : '<span class="muted">Finish the quiz above to complete this video.</span>'} <span class="small muted">Video ${ri + 1} of ${RL.length}</span></span>${navBtn}</div>` : ''}${!RL && sugg.length ? `<h3 style="margin-top:22px">More like this</h3><div class="grid3">${sugg.map(clipCard).join('')}</div>` : ''}</div>`);
   clipQuizMount();
 }
 const fbHTML = fb => `<div class="res ${fb.ok ? 'ok' : 'mid'}" style="margin-top:10px">${fb.ok ? '<b>Goed geschreven!</b>' : `<b>Better:</b> ${esc(fb.corrected || '')}`}${fb.tip ? `<div class="small" style="margin-top:6px">💡 ${esc(fb.tip)}</div>` : ''}${fb.reply ? `<div style="margin-top:8px">${playBtn(fb.reply, 'sm')} ${esc(fb.reply)}</div>` : ''}</div>`;
@@ -2229,11 +2231,12 @@ async function startTrans(id) {
 
 /* ----- actions ----- */
 Object.assign(A, {
-  clipopen: b => { st.c.ret = view === 'clips' ? null : { v: view, u: st.unit, k: st.uk, l: view === 'grammar' ? st.g.lesson : null }; Object.assign(st.c, { open: b.dataset.id, pred: null, fb: null, sh: '', said: null }); go('clips'); window.scrollTo(0, 0); },
+  clipopen: b => { const box = b.closest && b.closest('#stepclips'); st.c.ret = view === 'clips' ? (st.c.ret && st.c.ret.list && st.c.ret.list.includes(b.dataset.id) ? st.c.ret : null) : { v: view, u: st.unit, k: st.uk, l: view === 'grammar' ? st.g.lesson : null, list: box ? [...new Set([...box.querySelectorAll('[data-a=clipopen]')].map(x => x.dataset.id))] : null }; Object.assign(st.c, { open: b.dataset.id, pred: null, fb: null, sh: '', said: null }); go('clips'); window.scrollTo(0, 0); },
   warmdone: () => { const u = units.find(x => x.id === st.unit); markUnit(x => x === u, 'warm'); const left = stepVidsLeft(u, 'warm'); if (left) { toast('Watch the short video first, then rate it.'); return document.getElementById('stepclips').scrollIntoView({ behavior: 'smooth' }); } A.unext(); },
   tovids: () => { const el = document.getElementById('stepclips'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else if (view === 'grammar' && st.unit) { const u = units.find(x => x.id === st.unit), g = u.gram.find(id => gramClips(grammar.find(x => x.id === id)).some(c => !clipDone(c.id))); if (g) A.lesson({ dataset: { id: g } }); } },
   sounddrill: () => { st.s.tab = 'sounds'; st.shadowOnly = false; go('speak'); },
   repairgo: b => { const u = units.find(x => x.id === b.dataset.u), R = S.repair[u.id], it = R.items.find(x => x.id === b.dataset.id); R.done = R.done || {}; if (it.k === 'step') { R.done[it.id] = true; save(); A.ugo({ dataset: { u: u.id, k: it.step } }); } else { st.unit = u.id; st.uk = 'grammar'; A.lesson({ dataset: { id: it.g } }); } },
+  clipnext: b => { Object.assign(st.c, { open: b.dataset.id, pred: null, fb: null, sh: '', said: null }); V.clips(); window.scrollTo(0, 0); },
   clipback: () => { const r = st.c.ret; st.c.open = null; st.c.ret = null; if (r && r.l) return A.lesson({ dataset: { id: r.l } }); if (r && r.u && r.k) return A.ugo({ dataset: { u: r.u, k: r.k } }); if (r && r.v && r.v !== 'clips') return go(r.v); V.clips(); },
   unitclips: b => { Object.assign(st.c, { tag: b.dataset.id, lv: '', src: '', kind: '', q: '', open: null, ret: null }); go('clips'); window.scrollTo(0, 0); },
   cmore: () => { st.c.n += 30; V.clips(); },
