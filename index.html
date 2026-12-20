@@ -74,7 +74,9 @@ nav a:hover{background:var(--panel2)}nav a.on{background:var(--bg);color:var(--b
 .me .bar{background:var(--panel2)}
 #streak{font:800 22px Archivo}
 .bar{height:10px;border-radius:9px;background:var(--panel2);overflow:hidden}.bar i{display:block;height:100%;background:var(--orbg);border-radius:9px;transition:width .4s}
-main{padding:28px clamp(16px,3.5vw,56px) 64px;width:100%;min-width:0}
+main{padding:28px clamp(16px,3.5vw,56px) 64px;width:100%;min-width:0;max-width:1040px;margin-inline:auto}
+/* one content column: every block on a page uses the full column width, so the edges line up */
+main .reader{max-width:none}
 /* big / full-screen windows: scale everything up instead of leaving empty space */
 @media(min-width:1500px){main{zoom:1.12}}@media(min-width:1800px){main{zoom:1.25}}@media(min-width:2300px){main{zoom:1.45}}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:end;background:light-dark(#e9eef1,#1e2428);border-radius:22px;padding:28px 28px 0;margin-bottom:26px;overflow:hidden}
@@ -244,7 +246,7 @@ b.hl{color:var(--or)}
     <button id="setBtn" data-a="settings">Settings</button>
   </div>
 </aside>
-<div class="mainwrap" style="flex:1;min-width:0"><div id="topbar"><button id="lvlbar" type="button" data-a="lvlinfo" aria-label="Progress from A1 to A2"><span class="lt">A1 → A2</span><span class="lb"><i id="lvlfill"></i></span><b id="lvlpct">0%</b></button><div id="flowbar" hidden></div><div id="audiobar" role="group" aria-label="Audio"><span id="abstat" class="small muted" aria-live="polite"></span><label class="small muted" for="abrate">Speed</label><select id="abrate" aria-label="Speaking speed"><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1">1×</option><option value="1.15">1.15×</option></select><button class="ghost sm" id="abstop" type="button">■ Stop</button></div></div><main id="main"><h1>Nederlands leren</h1><p>Loading your course…</p></main></div>
+<div class="mainwrap" style="flex:1;min-width:0"><div id="topbar"><button id="lvlbar" type="button" data-a="lvlinfo" aria-label="Progress from A1 to A2"><span class="lt">A1 → A2</span><span class="lb"><i id="lvlfill"></i></span><b id="lvlpct">0%</b></button><div id="flowbar" hidden></div><div id="audiobar" role="group" aria-label="Audio"><span id="abstat" class="small muted" aria-live="polite"></span><label class="small muted" for="abrate">Speed</label><select id="abrate" aria-label="Speaking speed"><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1">1×</option><option value="1.15">1.15×</option><option value="1.25">1.25×</option><option value="1.35">1.35×</option><option value="1.5">1.5×</option></select><button class="ghost sm" id="abstop" type="button">■ Stop</button></div></div><main id="main"><h1>Nederlands leren</h1><p>Loading your course…</p></main></div>
 </div>
 <div id="modal" hidden><div class="box" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div id="pop" hidden></div>
@@ -262,12 +264,15 @@ b.hl{color:var(--or)}
 <script src="clips.js"></script>
 <script src="a1talk.js"></script>
 <script src="a1gloss.js"></script>
+<script src="a1gramx.js"></script>
 <script>
 {
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NLc = window.NL;
 const { units, decks, grammar, dictation, dialogues, pairs, sounds, texts, writing, roleplays, resources } = NLc;
+// extra A1 grammar practice (a1gramx.js): added to each lesson, so every practice round can draw a different mix
+grammar.forEach(l => { const x = (window.NL_GRAMX || {})[l.id]; if (x && !l.__gx) { l.ex.push(...x); l.__gx = true; } });
 const unum = u => units.indexOf(u) + 1;
 const transfers = NLc.transfer || {}, stories = NLc.stories || [], missions = NLc.missions || [];
 // Each unit's transfer task can also be done as an AI conversation: register it as a role-play.
@@ -452,7 +457,7 @@ function playClip(c, rate = 1) {
     const a = recEl(c[0]), end = c[2];
     const fin = () => { if (recCur && recCur.a === a) { a.pause(); clearInterval(recCur.iv); recCur = null; } res(); };
     recCur = { a, fin, iv: setInterval(() => { if (a.currentTime >= end || a.ended) fin(); }, 30) };
-    a.playbackRate = clamp(rate, .5, 1.6); try { a.preservesPitch = true; } catch (e) { }
+    a.playbackRate = clamp(rate, .5, 2); try { a.preservesPitch = true; } catch (e) { }
     const go = () => { a.currentTime = c[1]; a.play().catch(() => fin()); };
     a.readyState >= 1 ? go() : a.addEventListener('loadedmetadata', go, { once: true });
   });
@@ -470,7 +475,7 @@ async function _say(text, opt = {}) {
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'nl-NL'; if (sysVoice) u.voice = who && altVoice ? altVoice : sysVoice;
-        u.rate = clamp(r, .5, 1.6); u.pitch = who && !altVoice ? .78 : 1;
+        u.rate = clamp(r, .5, 2); u.pitch = who && !altVoice ? .78 : 1;
         u.onend = u.onerror = () => res();
         speechSynthesis.speak(u);
       } catch (e) { res(); }
@@ -506,7 +511,7 @@ let playing = 0;
 function setPlaying(d) { playing = Math.max(0, playing + d); const s = $('#abstat'); if (s) s.textContent = playing ? '🔊 Playing…' : ''; document.body.classList.toggle('playing', playing > 0); }
 async function say(text, opt) { setPlaying(1); try { return await _say(text, opt); } finally { setPlaying(-1); } }
 async function sayLines(lines, onLine) { setPlaying(1); try { return await _sayLines(lines, onLine); } finally { setPlaying(-1); } }
-function syncRate() { const r = $('#abrate'); if (!r) return; const v = [0.7, 0.85, 1, 1.15].reduce((a, b) => Math.abs(b - S.settings.rate) < Math.abs(a - S.settings.rate) ? b : a); r.value = String(v); }
+function syncRate() { const r = $('#abrate'); if (!r) return; const v = [0.7, 0.85, 1, 1.15, 1.25, 1.35, 1.5].reduce((a, b) => Math.abs(b - S.settings.rate) < Math.abs(a - S.settings.rate) ? b : a); r.value = String(v); }
 $('#abrate').onchange = e => { S.settings.rate = +e.target.value; save(); };
 $('#abstop').onclick = () => { stopVoice(); recStop(); playing = 0; setPlaying(0); };
 
@@ -607,7 +612,7 @@ const STOPAFTER = new Set(); // "good place to stop" signs removed at the learne
 const stopNote = () => '';
 function nextBtn(cls = 'pri') {
   if (!inUnit()) return `<button class="${cls}" data-a="nav" data-v="home">Back to the course →</button>`;
-  if ((st.uk === 'read' || st.uk === 'listen') && !(st.kwrc || {})[st.unit + ':' + st.uk] && (view === 'read' || view === 'listen')) return `<button class="${cls}" data-a="partnext">Next: Key words recap →</button>`;
+  if ((st.uk === 'read' || st.uk === 'listen') && (view === 'read' || view === 'listen')) { const r = (st.kwrc || {})[st.unit + ':' + st.uk] || 0; if (r < 2) return `<button class="${cls}" data-a="partnext">Next: ${r ? 'Spelling practice' : 'Key words recap'} →</button>`; }
   const n = unitNext(); return n ? `<button class="${cls}" data-a="unext">${esc(n.label)}</button>${stopNote(st.uk)}` : `<button class="${cls}" data-a="nav" data-v="home">Course finished! Back to the course →</button>`;
 }
 function flowBar() {
@@ -625,7 +630,7 @@ function asideH() { const a = document.querySelector('aside'); if (a) document.d
 window.addEventListener('resize', asideH);
 function route() {
   const h = location.hash.slice(1); routed = h; if (h !== 'games' && st.gm) st.gm = null;
-  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate'].includes(h) ? h : 'home';
+  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf'].includes(h) ? h : 'home';
   const link = ([k, nl, en]) => `<a href="#${k}" class="${k === view ? 'on' : ''}" ${k === view ? 'aria-current="page"' : ''}>${nl}<small>${en}</small></a>`;
   const extra = NAV.slice(3), inExtra = extra.some(n => n[0] === view);
   $('#nav').innerHTML = NAV.slice(0, 3).map(link).join('') +
@@ -754,7 +759,7 @@ V.home = () => {
     <p class="small muted" style="margin:6px 0 0">≈ ${STEPMIN[R.k] || 10} min</p>
     <button class="pri" data-a="ugo" data-u="${R.u.id}" data-k="${R.k}">${started ? 'Continue →' : 'Start →'}</button></div>
   <h3 style="margin:18px 0 6px">Also due today</h3>
-  ${bkReminderHTML()}${(() => { const errs = (S.errs || []).length, nbDue = errs && (S.nbLast || 0) <= dnum() - 7, rc = retentionDue(); return `${nbDue ? `<div class="card row" style="justify-content:space-between;margin-bottom:10px"><div><b>Practise your mistakes</b><div class="small muted">${errs} saved mistakes · ≈ 3 min</div></div><button class="blue" data-a="nbreview">Start</button></div>` : ''}${rc ? `<div class="card row" style="justify-content:space-between;margin-bottom:10px"><div><b>One-week check: Unit ${unum(rc)}</b><div class="small muted">Do you still know it a week later? 8 questions · ≈ 3 min</div></div><button class="blue" data-a="retcheck" data-u="${rc.id}">Start</button></div>` : ''}`; })()}
+  ${bkReminderHTML()}${(() => { const errs = (S.errs || []).length, nbDue = errs && (S.nbLast || 0) <= dnum() - 7, rc = retentionDue(); return `${nbDue ? `<div class="card row" style="justify-content:space-between;margin-bottom:10px"><div><b>Practise your mistakes</b><div class="small muted">${errs} saved mistakes · ≈ 3 min</div></div><button class="blue" data-a="nbreview">Start</button></div>` : ''}${rc ? `<div class="card row" style="justify-content:space-between;margin-bottom:10px"><div><b>${rc.__k === 30 ? 'One-month' : 'One-week'} check: Unit ${unum(rc)}</b><div class="small muted">Do you still know it a ${rc.__k === 30 ? 'month' : 'week'} later? 8 questions · ≈ 3 min</div></div><button class="blue" data-a="retcheck" data-u="${rc.id}" data-k="${rc.__k}">Start</button></div>` : ''}${reopenedGrammar().slice(0, 2).map(l => `<div class="card row" style="justify-content:space-between;margin-bottom:10px;border:2px solid var(--or)"><div><b>🔁 Grammar to practise again: ${esc(l.title)}</b><div class="small muted">You missed it in a delayed check. Pass its practice again (80%) to close it.</div></div><button class="blue" data-a="lesson" data-id="${l.id}">Practise</button></div>`).join('')}`; })()}
   <div class="card row" style="justify-content:space-between;margin-bottom:22px"><div><b>Daily review</b><div class="small muted">${due.length + nn ? `${due.length} to review · ${nn} new` : 'No words due right now ✓'}${grammar.some(l => (S.gram[l.id] || {}).done) && S.dailyG !== dkey() ? ' · then 4 grammar items' : ''} · ≈ ${L.known} words known (${L.label})</div></div>
     <button class="${due.length + nn ? 'blue' : 'ghost'}" data-a="daily" ${due.length + nn || (grammar.some(l => (S.gram[l.id] || {}).done) && S.dailyG !== dkey()) ? '' : 'disabled'}>Start review</button></div>
   <details class="card" style="margin:0 0 22px"><summary><b>Extra practice</b> <span class="small muted">today's mixed lesson, speed round, snack, videos, Ria, missions, recordings</span></summary><div style="margin-top:12px">${todayHTML()}${homeExtra()}</div></details>
@@ -903,7 +908,7 @@ function finishTest(Q, pct) {
   ${tips.length ? `<p><b>${pass ? 'Could be stronger:' : 'Review:'}</b></p><div class="row" style="justify-content:center">${tips.join('')}</div>` : ''}
   ${unit && !pass ? repairHTML(unit) : ''}
   <div class="row" style="justify-content:center;margin-top:14px">${!pass && !unit ? `<button class="blue" data-a="${unit ? 'ugo' : 'ltest'}" ${unit ? `data-u="${unit.id}" data-k="test"` : `data-l="${esc(id.slice(5))}"`}>Try again</button>` : ''}
-  ${pass && nx ? `<button class="pri" data-a="ugo" data-u="${nx.id}" data-k="${uSteps(nx)[0].k}">Next: Unit ${unum(nx)} · ${esc(nx.title)} →</button>` : ''}<button class="ghost" data-a="nav" data-v="home">Back to the course</button></div></div>`;
+  ${pass && unit && taskOf(unit) ? `<button class="pri" data-a="perfgo" data-u="${unit.id}">Next: Can-do task (${taskOf(unit)[0] === 'speak' ? 'voicemail' : 'message'}) →</button>` : pass && nx ? `<button class="pri" data-a="ugo" data-u="${nx.id}" data-k="${uSteps(nx)[0].k}">Next: Unit ${unum(nx)} · ${esc(nx.title)} →</button>` : ''}<button class="ghost" data-a="nav" data-v="home">Back to the course</button></div></div>`;
   st.g.quiz = null; st.unit = null; st.uk = null; window.scrollTo(0, 0);
 }
 /* ----- adaptive placement test: 7 questions per skill, starting at A1 ----- */
@@ -967,7 +972,7 @@ function finishPlace(Q) {
   const adv = avg < 1.2 ? 'Start at Unit 1 and follow the course step by step.'
     : avg < 2 ? `You already know some A1. Start at Unit ${unum(start)}. For the earlier units, take each unit test: if you pass (70%), you can skip that unit.`
     : 'You are around A2 already. Take the A1 final test: if you pass, continue with the A2 units.';
-  main.innerHTML = `<div class="flash" style="text-align:left;max-width:min(760px,100%);margin:0 auto">
+  main.innerHTML = `<div class="flash" style="text-align:left;max-width:100%;margin:0 auto">
   <h1>Your level: ${thetaLabel(avg)}</h1><p class="muted">${Q.score} of ${Q.log.length} right. The questions got harder when you answered well and easier when you didn't, so the score itself matters less than where you ended up.</p>
   ${SK.map(k => `<div class="pp"><b>${k.title}</b><div class="lb"><i style="width:${Math.round(Math.max(0, Math.min(1, (th[k.id] - 0.5) / 3)) * 100)}%"></i></div><b>${thetaLabel(th[k.id])}</b></div>`).join('')}
   <p class="small muted">Scale: A0 (beginner) · A1 · A1+ · A2 · A2+ · B1. Expect about half a level of uncertainty. ${th.pw != null ? 'Writing was marked by the AI tutor.' : 'Writing was not marked (the AI tutor is not available here), and speaking is not measured.'}</p>
@@ -995,7 +1000,7 @@ V.extra = () => {
   else if (X.tab === 'mission') {
     const wk = Math.floor(dnum() / 7), m = missions[wk % missions.length], done = (S.missions || {})[wk], n = Object.keys(S.missions || {}).length;
     body = `<p class="muted">One small real-life task each week. Optional, but this is where Dutch starts to feel real.</p>
-    <div class="card" style="max-width:min(760px,100%)"><span class="tag">This week</span><h2 style="margin:8px 0">${esc(m.t)}</h2><p>${esc(m.d)}</p>
+    <div class="card" style="max-width:100%"><span class="tag">This week</span><h2 style="margin:8px 0">${esc(m.t)}</h2><p>${esc(m.d)}</p>
     <b>Useful phrases</b><ul style="margin:6px 0 12px">${m.p.map(([nl, en]) => `<li class="row" style="gap:8px;flex-wrap:nowrap">${playBtn(nl, 'sm')}<span><b>${esc(nl)}</b> <span class="muted small">${esc(en)}</span></span></li>`).join('')}</ul>
     ${done ? '<p><span class="tag ok">✓ Done this week</span></p>' : '<button class="pri" data-a="mdone">✓ I did it</button>'}</div>
     <p class="small muted" style="margin-top:12px">${n ? `Missions completed so far: ${n}.` : ''} A new mission appears every week.</p>`;
@@ -1174,7 +1179,7 @@ function renderLesson() {
   <div class="lesson"><span class="tag lv">${l.level}</span><h1 style="margin-top:10px">${esc(l.title)}</h1><p class="big" style="font:600 19px Archivo">Goal: ${esc(l.goal)}</p>
   <p class="small muted">Tap any blue Dutch example to hear it.</p>${woHTML(l.id)}${l.body}
   ${vidReqHTML(gramClips(l), '📺 Video explanations of this grammar', 'The same rule explained by a Dutch teacher. One short video is required; the others are optional extras.')}
-  <div class="card" style="margin-top:20px;border:2px solid var(--blue)"><b>Your path through this lesson</b><ol class="small" style="margin:6px 0 10px"><li>Practice: ${l.ex.filter(e => e[0] !== 't').length} exercises</li><li>Translate: ${lessonTrans(l).length} English sentences into Dutch, using this grammar</li><li>Score 80% or more, then on to the next step</li></ol>
+  <div class="card" style="margin-top:20px;border:2px solid var(--blue)"><b>Your path through this lesson</b><ol class="small" style="margin:6px 0 10px"><li>Practice: ${(n => n > 12 ? `12 exercises, a different mix from ${n} each time` : `${n} exercises`)(l.ex.filter(e => e[0] !== 't').length)}</li><li>Translate: ${Math.min(5, lessonTrans(l).length)} English sentences into Dutch, using this grammar</li><li>Score 80% or more, then on to the next step</li></ol>
   <div class="row"><button class="pri" data-a="practice" data-id="${l.id}">Start →</button>${g.best != null ? `<span class="muted small">Best score ${g.best}%</span>` : ''}${reportBtn('Grammar lesson: ' + l.title)}</div></div>
   <details style="margin-top:18px"><summary class="small muted">Extra (optional): write your own sentences, ask the tutor</summary><div class="row needs-ai" style="margin-top:10px"><button class="ghost" data-a="pfree" data-id="${l.id}">Write your own sentence</button></div>
   <div class="card needs-ai" style="margin-top:26px"><h3>Ask the tutor about this topic</h3><p class="small muted">E.g. "Why is it 'het meisje' if it's a girl?" or "Give me five more examples".</p>
@@ -1213,6 +1218,43 @@ function gistScreen() {
   <div class="row" style="margin:14px 0"><button class="blue" data-a="dplay">${PLAY} Play dialogue</button><button class="ghost" data-a="dstop">Stop</button></div><p id="dlgnow" style="min-height:26px;margin:6px 0 0"></p>
   <div class="quiz"><div class="q">What is this conversation about?</div><div class="opts">${g.opts.map((o, i) => `<button data-a="gistpick" data-i="${i}" class="${g.ans != null ? (i === right ? 'right' : i === g.ans ? 'wrong' : '') : ''}" ${g.ans != null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
   ${g.ans != null ? `<p style="margin-top:12px">${g.ans === right ? '✓ Yes, that is the situation.' : `It's <b>${esc(d.title)}</b>. Listen again for the main idea.`}</p><div class="row" style="margin-top:12px"><button class="pri" data-a="gistnext" data-id="${d.id}">Next: detail questions →</button></div>` : `<div class="row" style="margin-top:12px"><button class="ghost" data-a="gistnext" data-id="${d.id}">Skip →</button></div>`}</div></div>`;
+}
+// Spelling practice after the key-words recap: type each key word into the gap in its example sentence.
+// A word typed wrong comes back at the end until it is typed right once. Right the first time also starts the word in your review.
+const kdNorm = s => String(s).toLowerCase().replace(/[.,!?;:"“”()…]/g, ' ').replace(/\s+/g, ' ').trim();
+function kdGap(w) { let ex = w.ex, out = '', pos = 0; for (const z of spans(w).slice().sort((a, b) => a.s - b.s)) { out += esc(ex.slice(pos, z.s)) + '<span style="display:inline-block;min-width:70px;border-bottom:2px solid var(--blue);text-align:center">&nbsp;?&nbsp;</span>'; pos = z.e; } return out + esc(ex.slice(pos)); }
+function drillScreen(k) {
+  const u = units.find(x => x.id === st.unit), key = u.id + ':' + k, L = kwList(u, k).filter(w => w.cz && w.ex);
+  const DR = st.kd = st.kd && st.kd.key === key ? st.kd : { key, q: shuffle(L.map(w => w.nl)), first: {}, res: null, n: L.length };
+  const head = `<div class="lesson"><span class="tag">Spelling practice</span><h1 style="margin-top:10px">Type the missing word</h1><p class="muted">Each key word in its sentence. Type it, don't choose it: that is how you learn the spelling. A word you get wrong comes back at the end.</p>`;
+  if (!L.length) { main.innerHTML = head + `<p>No sentences to practise in this step.</p><div class="row" style="margin-top:20px">${nextBtn()}</div></div>`; return; }
+  if (!DR.q.length) {
+    const ok = Object.values(DR.first).filter(Boolean).length;
+    main.innerHTML = head + `<div class="card" style="margin-top:14px;border:2px solid var(--blue)"><h2 style="margin:0">✓ All ${DR.n} words typed correctly</h2><p>${ok} of ${DR.n} right the first time.${ok < DR.n ? ' The others come back in your daily word practice.' : ''}</p><div class="row"><button class="ghost" data-a="kdagain">↻ Practise again</button>${nextBtn()}</div></div></div>`; return;
+  }
+  const w = L.find(x => x.nl === DR.q[0]), n = spans(w).length, R = DR.res, done = DR.n - DR.q.length;
+  main.innerHTML = head + `<p class="small muted">${done} of ${DR.n} done</p>
+  <div class="card" style="margin-top:8px"><div class="row" style="gap:8px;flex-wrap:nowrap">${playBtn(w.ex, 'sm')}<span style="font-size:20px;line-height:1.6">${R ? esc(w.ex) : kdGap(w)}</span></div>
+  <p class="small muted" style="margin:8px 0 0">Meaning: <b>${esc(w.en)}</b>${n > 1 ? ' · 2 gaps: type both words, with a space' : ''}${w.exEn ? `<br>${esc(w.exEn)}` : ''}</p>
+  ${R ? `<p style="margin:12px 0 0">${R.ok ? '✓ Right!' : `✗ You typed <b style="text-decoration:line-through">${esc(R.said)}</b>. Correct: <b>${esc(parts(w).join(' '))}</b>. It comes back at the end.`}</p><div class="row" style="margin-top:10px"><button class="pri" data-a="kdnext" id="kdgo">Next →</button></div>`
+      : `<div class="row" style="gap:8px;margin-top:12px"><input type="text" id="kdin" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;font-size:18px" placeholder="Type the missing word${n > 1 ? 's' : ''}"><button class="blue" data-a="kdcheck">Check</button></div><p class="small muted" style="margin:6px 0 0">Press Enter to check. <button class="ghost sm" data-a="kdshow">I don't know</button></p>`}</div></div>`;
+  setTimeout(() => { const el = $('#kdin') || $('#kdgo'); el && el.focus(); }, 30);
+}
+const rerenderKd = () => (view === 'read' ? V.read() : V.listen());
+function kdAnswer(said, giveUp) {
+  const DR = st.kd, u = units.find(x => x.id === st.unit), k = DR.key.split(':')[1], w = kwList(u, k).find(x => x.nl === DR.q[0]); if (!w) return;
+  const ok = !giveUp && kdNorm(said) === kdNorm(parts(w).join(' '));
+  if (!giveUp && !said.trim()) return toast('Type the word first, or tap "I don\'t know".');
+  if (DR.first[w.nl] == null) { DR.first[w.nl] = ok; if (ok && !S.cards[w.nl + '|r']) { S.cards[w.nl + '|r'] = schedule(null, 3); save(); } }
+  DR.res = { ok, said: giveUp ? '—' : said.trim() }; if (ok) say(w.ex);
+}
+function kwList(u, k) {
+  const src = k === 'read' ? uTextStr(u) : ((uDlg(u) || {}).lines || []).map(x => x[1]).join(' '), N = cqNorm(src);
+  const inSrc = w => { const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')); return a && N.includes(a.split(' ')[0].slice(0, Math.max(4, a.split(' ')[0].length - 2))); };
+  let L = u.words.filter(inSrc); const other = k === 'read' ? [] : u.words.filter(w => { const T = cqNorm(uTextStr(u)); const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')).split(' ')[0]; return T.includes(a.slice(0, Math.max(4, a.length - 2))); });
+  if (k === 'listen') { const o = new Set(other.map(w => w.nl)); const nw = L.filter(w => !o.has(w.nl)); if (nw.length >= 4) L = nw; }
+  if (L.length < 4) L = k === 'read' ? u.words.slice(0, Math.ceil(u.words.length / 2)) : u.words.slice(Math.ceil(u.words.length / 2));
+  return L;
 }
 function kwScreen(k, recap) {
   const u = units.find(x => x.id === st.unit), src = k === 'read' ? uTextStr(u) : ((uDlg(u) || {}).lines || []).map(x => x[1]).join(' '), N = cqNorm(src);
@@ -1311,7 +1353,19 @@ function finishQuiz() {
   if (Q.test) return finishTest(Q, pct);
   if (Q.place) return finishPlace(Q);
   if (Q.recap) return finishRecap(Q, pct);
-  if (Q.ret) { (S.ret = S.ret || {})[Q.ret] = { pct, d: dnum() }; gain(10, null); save(); const ru = units.find(x => x.id === Q.ret); main.innerHTML = `<div class="flash"><h1>${pct >= 80 ? 'Still there!' : 'Good to refresh.'} ${pct}%</h1><p class="muted">One week after Unit ${unum(ru)} you remembered ${pct}%. ${pct >= 80 ? 'That knowledge is sticking.' : 'The items you missed go into your daily review and mistake trainer.'}</p><div class="row" style="justify-content:center"><button class="pri" data-a="nav" data-v="home">Back to the course →</button></div></div>`; st.g.quiz = null; window.scrollTo(0, 0); return; }
+  if (Q.ret) {
+    const K = Q.retK === 30 ? 30 : 7, when = K === 30 ? 'One month' : 'One week', ru = units.find(x => x.id === Q.ret);
+    (K === 30 ? (S.ret30 = S.ret30 || {}) : (S.ret = S.ret || {}))[Q.ret] = { pct, d: dnum() };
+    // feed the skill profile: words and grammar, measured after a delay
+    const pp = k => Q.per[k] ? Math.round(Q.per[k][0] / Q.per[k][1] * 100) : null, gk = ru.gram.filter(g => Q.per[g]), gp = gk.length ? Math.round(gk.reduce((a, g) => a + Q.per[g][0], 0) / gk.reduce((a, g) => a + Q.per[g][1], 0) * 100) : null;
+    const sk = {}; if (pp('tw') != null) sk.Words = pp('tw'); if (gp != null) sk.Grammar = gp;
+    (S.skillLog = S.skillLog || []).push({ d: dnum(), u: ru.id, delayed: K, sk }); S.skillLog = S.skillLog.slice(-60);
+    // reopen grammar lessons that were not remembered
+    const weakG = gk.filter(g => Q.per[g][0] < Q.per[g][1]); S.reopen = S.reopen || {}; weakG.forEach(g => { S.reopen[g] = Date.now(); });
+    gain(10, null); save();
+    main.innerHTML = `<div class="flash"><h1>${pct >= 80 ? 'Still there!' : 'Good to refresh.'} ${pct}%</h1><p class="muted">${when} after Unit ${unum(ru)} you remembered ${pct}%. ${pct >= 80 ? 'That knowledge is sticking.' : 'The items you missed go into your daily review and mistake trainer.'}</p>
+    ${weakG.length ? `<p><b>Grammar to practise again:</b></p><div class="row" style="justify-content:center">${weakG.map(g => `<button class="blue sm" data-a="lesson" data-id="${g}">${esc((grammar.find(l => l.id === g) || {}).title || g)}</button>`).join('')}</div><p class="small muted">It stays on your home page until you pass its practice again.</p>` : ''}
+    <div class="row" style="justify-content:center"><button class="pri" data-a="nav" data-v="home">Back to the course →</button></div></div>`; st.g.quiz = null; window.scrollTo(0, 0); return; }
   for (const [id, [r, n]] of Object.entries(Q.per)) {
     const g = S.gram[id] || {}, acc = Math.round(r / n * 100);
     if (Q.lessonId || g.done || g.tried) {
@@ -1661,7 +1715,7 @@ function settingsHTML(first) {
     <div class="pref"><label for="sV2">Second speaker in dialogues</label><div class="row" style="flex-wrap:nowrap"><select id="sV2"><option value="">Same voice, lower pitch</option>${opts(altVoice)}</select><button class="sm ghost" data-a="vtest" data-v="sV2">Test</button></div>
     <span class="small muted">Tip: pick "Netherlands" voices; "Belgium" ones speak Flemish. Voices with "Online" or "Natural" in the name sound the most human (Microsoft Edge has the best ones).</span></div>`; })()}
   <div class="pref"><label for="sTheme">Colours</label><select id="sTheme">${[['auto', 'Automatic (follow Windows / phone)'], ['light', 'Light: cream and orange'], ['dark', 'Dark: warm evening']].map(([v, n]) => `<option value="${v}" ${(s.theme || 'auto') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-  <div class="pref"><label for="sRate">Speaking speed: <span id="rateV">${s.rate}</span>×</label><input type="range" id="sRate" min="0.7" max="1.2" step="0.05" value="${s.rate}"><button class="sm ghost" data-a="say" data-t="Hallo! Welkom bij je Nederlandse les." data-r="1" style="justify-self:start">Test voice</button></div>
+  <div class="pref"><label for="sRate">Speaking speed: <span id="rateV">${s.rate}</span>×</label><input type="range" id="sRate" min="0.7" max="1.5" step="0.05" value="${s.rate}"><button class="sm ghost" data-a="say" data-t="Hallo! Welkom bij je Nederlandse les." data-r="1" style="justify-self:start">Test voice</button></div>
   ${first ? '' : settingsExtra()}
   ${webKeyHTML()}
   <div class="row" style="margin-top:18px"><button class="pri" data-a="saveset">${first ? 'Start learning' : 'Save'}</button>${first ? '' : '<button class="ghost" data-a="closemodal">Cancel</button>'}</div>
@@ -1744,7 +1798,7 @@ const A = {
   // grammar
   lesson: b => { st.g.lesson = b.dataset.id; st.g.quiz = null; if (view !== 'grammar') go('grammar'); else V.grammar(); window.scrollTo(0, 0); },
   glist: () => { st.g.lesson = null; st.g.quiz = null; V.grammar(); },
-  practice: b => { const l = grammar.find(x => x.id === b.dataset.id); const P = l.ex.filter(e => e[0] !== 't').map(e => ({ e, l, part: 1 })), T = shuffle(lessonTrans(l).slice()).map(e => ({ e, l, part: 2 })); startQuiz([...P, ...T], l.title, l.id); st.g.quiz.parts = [P.length, T.length]; V.grammar(); },
+  practice: b => { const l = grammar.find(x => x.id === b.dataset.id); const P = shuffle(l.ex.filter(e => e[0] !== 't')).slice(0, 12).map(e => ({ e, l, part: 1 })), T = shuffle(lessonTrans(l).slice()).slice(0, 5).map(e => ({ e, l, part: 2 })); startQuiz([...P, ...T], l.title, l.id); st.g.quiz.parts = [P.length, T.length]; V.grammar(); },
   mix: () => {
     const t = dnum(), done = grammar.filter(l => (S.gram[l.id] || {}).done); if (!done.length) { toast('Finish a lesson first.'); return; }
     const pool = done.filter(l => S.gram[l.id].due <= t); const src = pool.length ? pool : done;
@@ -1808,7 +1862,7 @@ const A = {
   // reading
   topen: b => { Object.assign(st.r, { open: b.dataset.id, qa: {} }); V.read(); window.scrollTo(0, 0); },
   rlist: () => { st.r.open = null; $('#pop').hidden = true; V.read(); },
-  readall: () => { const t = allTexts().find(x => x.id === st.r.open); sayLines(t.text.split(/\n+/).filter(x => x.trim()).map(p => [0, p, .95])); },
+  readall: () => { const t = allTexts().find(x => x.id === st.r.open), shown = t.easy && !st.r.hard ? t.easy : t.text; sayLines(shown.split(/\n+/).filter(x => x.trim()).map(p => [0, p, .95])); },
   rq: b => { const R = st.r, t = allTexts().find(x => x.id === R.open); R.qa[+b.dataset.q] = +b.dataset.i; if (Object.keys(R.qa).length === t.qs.length) { const ok = t.qs.filter((q, i) => R.qa[i] === +q[2]).length; const first = S.read[t.id] == null; S.read[t.id] = Math.round(ok / t.qs.length * 100); gain(first ? 10 : 4, 'read'); markUnit(u => u.text === t.id, 'read'); renderText(); showDone(); return; } renderText(); },
   addw: async b => { const nl = b.dataset.k; let en = b.dataset.g || ($('#popmean') && $('#popmean').value.trim()) || '';
     $('#pop').hidden = true;
@@ -1855,10 +1909,13 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { const b = e.target.closest('input[type=checkbox][data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b); });
 document.addEventListener('change', e => { if (e.target.matches && e.target.matches('input[data-f=bkfile]')) bkRestoreFile(e.target); });
+document.addEventListener('change', e => { const c = e.target; if (c.dataset && c.dataset.a === 'pfpt' && st.pf) st.pf.pts[+c.dataset.i] = c.checked; });
+document.addEventListener('input', e => { if (e.target.id === 'pftext' && st.pf) { st.pf.text = e.target.value; const c = $('#pfcount'); if (c) c.textContent = pfWords(e.target.value) + ' words · aim for 30 or more'; } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('.card.click'); if (c) { e.preventDefault(); c.click(); return; } }
   if (e.key === 'Escape') { if (!$('#modal').hidden && S.settings.onboarded) closeModal(); $('#pop').hidden = true; }
   if (e.key === 'Enter' && e.target.id === 'tkin') { e.preventDefault(); A.tksend(); return; }
+  if (e.key === 'Enter' && e.target.id === 'kdin') { e.preventDefault(); A.kdcheck(); return; }
   if (view === 'words' && st.w.q && $('#modal').hidden) {
     const it = curCard(); if (!it || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if (/^[1-4]$/.test(e.key) && (st.w.shown || st.w.res)) { e.preventDefault(); doGrade(+e.key); return; }
@@ -2001,12 +2058,19 @@ V.warm = () => {
   ${w ? vidReqHTML([w], '📺 One short video on the topic', 'Watch it and do its quiz. Don\'t worry if you don\'t get everything yet.') : ''}
   <div class="row" style="margin-top:18px"><button class="pri" data-a="warmdone">I'm ready: start listening →</button></div>`;
 };
-function retentionDue() { const T = S.testD || {}, R = S.ret || {}; return units.find(u => T[u.id] != null && T[u.id] <= dnum() - 7 && !R[u.id]) || null; }
-function startRetention(u) {
+// Delayed checks: one week and one month after you pass a unit test. The result goes into the skill profile,
+// and a grammar lesson you get wrong is reopened: it shows on the home page until you pass its practice again.
+function retentionDue() { const T = S.testD || {}, R = S.ret || {}, M = S.ret30 || {}; const u7 = units.find(u => T[u.id] != null && T[u.id] <= dnum() - 7 && !R[u.id]); if (u7) { u7.__k = 7; return u7; } const u30 = units.find(u => T[u.id] != null && T[u.id] <= dnum() - 30 && !M[u.id]); if (u30) u30.__k = 30; return u30 || null; }
+function reopenedGrammar() { const R = S.reopen || {}; return Object.keys(R).filter(g => ((S.gram[g] || {}).passAt || 0) < R[g]).map(g => grammar.find(l => l.id === g)).filter(Boolean); }
+function startRetention(u, kind) {
+  if (kind === 30) { startRetentionK(u, 30); return; }
+  startRetentionK(u, 7);
+}
+function startRetentionK(u, kind) {
   const WL = { id: 'tw', title: 'Words of Unit ' + unum(u), level: u.level };
   const ws = shuffle(u.words.filter(testable)).slice(0, 4).map(w => ({ e: ['t', w.en, w.nl, `Word from Unit ${unum(u)}`], l: WL }));
   const gs = shuffle(u.gram.flatMap(g => { const l = grammar.find(x => x.id === g); return l ? [...shuffle(l.ex.filter(e => e[0] !== 't')).slice(0, 1), ...shuffle(lessonTrans(l).slice()).slice(0, 1)].map(e => ({ e, l })) : []; })).slice(0, 4);
-  st.unit = null; st.uk = null; startQuiz([...ws, ...gs], `One-week check: Unit ${unum(u)} · ${u.title}`, null); st.g.quiz.ret = u.id; go('grammar');
+  st.unit = null; st.uk = null; startQuiz([...ws, ...gs], `${kind === 30 ? 'One-month' : 'One-week'} check: Unit ${unum(u)} · ${u.title}`, null); st.g.quiz.ret = u.id; st.g.quiz.retK = kind; go('grammar');
 }
 /* ----- A1 progress per skill: how much of the A1 course you have done (and learned) in each skill ----- */
 const KNOWN_IVL = 21; // a word is "known well" when you produced it and it now comes back only every 3 weeks or more
@@ -2015,8 +2079,8 @@ function a1Skills() {
   const words = [...new Set(us.flatMap(u => u.words.map(w => w.nl)))];
   const known = words.filter(nl => prodOK(S.cards[nl + '|p']) && S.cards[nl + '|p'].ivl >= KNOWN_IVL).length;
   const gl = grammar.filter(l => l.level === 'A1'), gDone = gl.filter(l => (S.gram[l.id] || {}).done).length, gM = gl.filter(l => (S.gram[l.id] || {}).m).length;
-  const T = (S.skillLog || []).filter(x => (units.find(u => u.id === x.u) || {}).level === 'A1').slice(-3);
-  const acc = k => { const v = T.map(x => x.sk[k]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+  const T = (S.skillLog || []).filter(x => (units.find(u => u.id === x.u) || {}).level === 'A1');
+  const acc = k => { const v = T.map(x => x.sk[k]).filter(x => x != null).slice(-3); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
   const row = (id, name, icon, done, total, what, accK) => ({ id, name, icon, done, total, pct: total ? Math.round(done / total * 100) : 0, what, acc: accK ? acc(accK) : null });
   return [
     row('vocab', 'Vocabulary', '🔤', known, words.length, `${known} of ${words.length} A1 words known well (you produced them and they now come back only every 3+ weeks)`, 'Words'),
@@ -2032,7 +2096,7 @@ function a1SkillsHTML(compact) {
   if (compact) return `<div class="card" style="margin:0 0 22px"><div class="row" style="justify-content:space-between"><b>My A1 skills</b><button class="ghost sm" data-a="nav" data-v="progress">Details →</button></div>
     <div class="grid2" style="gap:6px 18px;margin-top:8px">${R.map(r => `<div class="small"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${r.icon} ${r.name}</span><b>${r.id === 'vocab' ? r.done + ' words' : r.pct + '%'}</b></div>${bar(r)}</div>`).join('')}</div></div>`;
   const weakest = R.filter(r => r.id !== 'vocab').sort((a, b) => a.pct - b.pct)[0];
-  return `<div class="card" style="margin-bottom:14px"><h3 style="margin-top:0">My A1 skills</h3><p class="small muted" style="margin:0 0 10px">The bar shows how much of the A1 course you have done in each skill. "Test" is your average in that skill in your last 3 A1 unit tests: how well you do it, not how much.</p>
+  return `<div class="card" style="margin-bottom:14px"><h3 style="margin-top:0">My A1 skills</h3><p class="small muted" style="margin:0 0 10px">The bar shows how much of the A1 course you have done in each skill. "Test" is your average in that skill in your last 3 A1 results (unit tests, can-do tasks, one-week and one-month checks): how well you do it, not how much.</p>
   ${R.map(r => `<div style="margin:10px 0"><div class="row small" style="justify-content:space-between;flex-wrap:nowrap"><span>${r.icon} <b>${r.name}</b></span><span><b>${r.pct}%</b>${r.acc != null ? ` · <span style="color:${r.acc < 60 ? 'var(--bad)' : 'var(--ok)'}">test ${r.acc}%</span>` : ''}</span></div>${bar(r)}<div class="small muted">${esc(r.what)}</div></div>`).join('')}
   ${weakest && weakest.pct < 100 ? `<p class="small" style="margin:10px 0 0"><b>Least practised so far:</b> ${weakest.name.toLowerCase()}.</p>` : ''}</div>`;
 }
@@ -2041,9 +2105,10 @@ function skillProfileHTML() {
   const rows = names.map(n => { const v = L.filter(x => x.sk[n] != null).slice(-3).map(x => x.sk[n]); return { n, v: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null, k: v.length }; });
   const R = Object.entries(S.ret || {}), ra = R.length ? Math.round(R.reduce((a, [, x]) => a + x.pct, 0) / R.length) : null;
   const weakest = rows.filter(r => r.v != null).sort((a, b) => a.v - b.v)[0];
-  return `<div class="card" style="margin-bottom:14px"><h3 style="margin-top:0">How well: unit tests per skill</h3><p class="small muted" style="margin:0 0 10px">Your average in the last 3 unit tests, per skill. This is a practice estimate, not an official CEFR level.</p>
+  return `<div class="card" style="margin-bottom:14px"><h3 style="margin-top:0">How well: results per skill</h3><p class="small muted" style="margin:0 0 10px">Your average in your last 3 results per skill: unit tests, can-do tasks, and the one-week and one-month checks. This is a practice estimate, not an official CEFR level.</p>
   ${rows.map(r => `<div style="margin:8px 0"><div class="row small" style="justify-content:space-between"><span>${r.n}</span><b>${r.v == null ? '<span class="muted">no data yet</span>' : r.v + '%'}</b></div><div class="bar"><i style="width:${r.v || 0}%;${r.v != null && r.v < 60 ? 'background:var(--bad)' : ''}"></i></div></div>`).join('')}
-  ${ra != null ? `<p class="small" style="margin:10px 0 0">🧠 <b>Remembered after one week:</b> ${ra}% on average (${R.length} unit${R.length > 1 ? 's' : ''} checked).</p>` : '<p class="small muted" style="margin:10px 0 0">One week after you pass a unit test, a short check shows how much you still remember.</p>'}
+  ${ra != null ? `<p class="small" style="margin:10px 0 0">🧠 <b>Remembered after one week:</b> ${ra}% on average (${R.length} unit${R.length > 1 ? 's' : ''} checked).</p>` : '<p class="small muted" style="margin:10px 0 0">One week and one month after you pass a unit test, a short check shows how much you still remember.</p>'}
+  ${(() => { const M = Object.values(S.ret30 || {}); return M.length ? `<p class="small" style="margin:4px 0 0">🧠 <b>Remembered after one month:</b> ${Math.round(M.reduce((a, x) => a + x.pct, 0) / M.length)}% on average (${M.length} unit${M.length > 1 ? 's' : ''} checked).</p>` : ''; })()}
   ${weakest && weakest.v < 75 ? `<p class="small" style="margin:6px 0 0"><b>Work on next:</b> ${weakest.n.toLowerCase()}.</p>` : ''}</div>`;
 }
 function startRecap(u) {
@@ -2346,7 +2411,7 @@ V.exam = () => {
 function missionTab() {
   const wk = Math.floor(dnum() / 7), mi = wk % missions.length, m = missions[mi], done = (S.missions || {})[wk], lg = (S.mlog || {})[wk], n = Object.keys(S.missions || {}).length;
   return `<p class="muted">One small real-life task each week. Do it, then tell Ria how it went.</p>
-  <div class="card" style="max-width:min(760px,100%)"><span class="tag">This week</span><h2 style="margin:8px 0">${esc(m.t)}</h2><p>${esc(m.d)}</p>
+  <div class="card" style="max-width:100%"><span class="tag">This week</span><h2 style="margin:8px 0">${esc(m.t)}</h2><p>${esc(m.d)}</p>
   <b>Useful phrases</b><ul style="margin:6px 0 12px">${m.p.map(([nl, en]) => `<li class="row" style="gap:8px;flex-wrap:nowrap">${playBtn(nl, 'sm')}<span><b>${esc(nl)}</b> <span class="muted small">${esc(en)}</span></span></li>`).join('')}</ul>
   ${lg ? `<div class="res ok"><b>Your report:</b> ${esc(lg.story)}${lg.reply ? `<div style="margin-top:8px">👵 ${playBtn(lg.reply, 'sm')} ${esc(lg.reply)}</div><details class="tr"><summary>English</summary>${esc(lg.en || '')}</details>` : ''}${lg.tip ? `<div class="small" style="margin-top:6px">💡 ${esc(lg.tip)}</div>` : ''}${lg.rp ? `<div class="row" style="margin-top:8px"><button class="blue sm" data-a="mrp">Practise it again with Ria</button></div>` : ''}</div>`
     : `<form data-f="xmission"><label for="mstory"><b>${done ? 'How did it go?' : 'Did it? Tell Ria how it went'}</b> <span class="small muted">(Dutch or English, a few sentences: what happened, what was hard?)</span></label><textarea id="mstory" style="min-height:80px" placeholder="Ik heb koffie besteld. De barista sprak heel snel…"></textarea><div class="row" style="margin-top:8px"><button class="pri" ${st.x.busy ? 'disabled' : ''}>${st.x.busy ? 'Ria is reading…' : '✓ I did it: send my report'}</button></div></form>`}</div>
@@ -2543,7 +2608,7 @@ Object.assign(A, {
   pdplay: () => { const u = units.find(x => x.id === st.pd.u), P = SPAIRS[units.indexOf(u) % SPAIRS.length], pr = P[2][Math.floor(Math.random() * P[2].length)], w = pr[Math.random() < 0.5 ? 0 : 1]; st.pd.cur = { w, p: shuffle(pr.slice()) }; st.pd.res = null; say(w, { rate: 0.8 }); V.ladder(); },
   pdpick: b => { const D2 = st.pd, ok = b.dataset.w === D2.cur.w; D2.n++; if (ok) D2.ok++; D2.res = ok ? `✓ Yes, <b>${esc(D2.cur.w)}</b>.` : `✗ It was <b>${esc(D2.cur.w)}</b>.`; D2.cur = null; if (D2.n >= 8 && D2.ok >= 6) gain(5, 'speak'); V.ladder(); },
   pdreset: () => { Object.assign(st.pd, { n: 0, ok: 0, cur: null, res: null }); V.ladder(); },
-  retcheck: b => startRetention(units.find(x => x.id === b.dataset.u)),
+  retcheck: b => startRetention(units.find(x => x.id === b.dataset.u), +b.dataset.k || 7),
   clipback: () => { const r = st.c.ret; st.c.open = null; st.c.ret = null; if (r && r.l) return A.lesson({ dataset: { id: r.l } }); if (r && r.u && r.k) return A.ugo({ dataset: { u: r.u, k: r.k } }); if (r && r.v && r.v !== 'clips') return go(r.v); V.clips(); },
   unitclips: b => { Object.assign(st.c, { tag: b.dataset.id, lv: '', src: '', kind: '', q: '', open: null, ret: null }); go('clips'); window.scrollTo(0, 0); },
   cmore: () => { st.c.n += 30; V.clips(); },
@@ -2635,7 +2700,7 @@ Return JSON {"reply": "your reaction in simple Netherlands Dutch at their level 
 function riaTab() {
   const T = tutorMem();
   if (!AI) return `<div class="card"><h3>Ria needs the AI tutor</h3><p>The AI partner isn't available in this view.</p></div>`;
-  return `<div class="card" style="max-width:min(760px,100%)"><div class="row" style="gap:14px;flex-wrap:nowrap"><span style="font-size:56px">👵</span><div><h2 style="margin:0">Ria Jansen, je buurvrouw</h2><p class="muted" style="margin:4px 0">67, retired teacher, lives next door with her cat Pluis. Chatty, curious and a bit nosy. She remembers what you tell her and asks about it next time.</p></div></div>
+  return `<div class="card" style="max-width:100%"><div class="row" style="gap:14px;flex-wrap:nowrap"><span style="font-size:56px">👵</span><div><h2 style="margin:0">Ria Jansen, je buurvrouw</h2><p class="muted" style="margin:4px 0">67, retired teacher, lives next door with her cat Pluis. Chatty, curious and a bit nosy. She remembers what you tell her and asks about it next time.</p></div></div>
   <div class="row" style="margin-top:12px"><button class="pri" data-a="ria">Ga even bij Ria langs →</button></div>
   ${T.facts.length ? `<details style="margin-top:14px"><summary>What Ria remembers about you (${T.facts.length})</summary><ul class="small">${T.facts.map((f, i) => `<li>${esc(f)} <button class="sm ghost" data-a="riaforget" data-i="${i}" aria-label="Forget">×</button></li>`).join('')}</ul></details>` : ''}
   ${!profileText() ? `<p class="small muted">Tip: fill in "About you" in Settings so Ria knows you from the start.</p>` : ''}</div>`;
@@ -3062,6 +3127,43 @@ function talkAnswer(u, said) {
   reply(text, en);
   if (nx.length === 2) { K.end = true; ladderMark(u.id, 4); }
 }
+/* ----- can-do task after the unit test: leave a voicemail or write a message, then score it with a short rubric (content in a1talk.js) ----- */
+const taskOf = u => (window.NL_TASKS || {})[u.id] || null;
+const PERF_PASS = 6; // of 8
+function perfRubric(kind) { return [
+  ['clear', 'Would a Dutch person understand you?', ['Hardly', 'Mostly', 'Easily']],
+  ['correct', 'Are your sentences correct? (verb in the right place, verb forms, de/het)', ['Many mistakes', 'A few mistakes', '(Almost) none']],
+  ['length', kind === 'speak' ? 'Did you speak for 30 seconds or more, without long stops?' : 'Did you write 30 words or more?', ['No', 'Almost', 'Yes']]]; }
+const pfWords = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+function perfScore(P) { const pts = [0, 1, 2].filter(i => P.pts[i]).length; return (pts === 3 ? 2 : pts ? 1 : 0) + ['clear', 'correct', 'length'].reduce((a, k) => a + (P.sc[k] || 0), 0); }
+V.perf = () => {
+  const u = units.find(x => x.id === st.unit), T = u && taskOf(u); if (!T) return go('home');
+  const [kind, cando, sit, points, model] = T, P = st.pf && st.pf.u === u.id ? st.pf : (st.pf = { u: u.id, stage: 'do', text: '', pts: {}, sc: {} }), prev = (S.perf || {})[u.id];
+  const head = `<div class="lesson"><span class="tag">Can-do task · Unit ${unum(u)}</span><h1 style="margin-top:10px">${kind === 'speak' ? '📞 Leave a voicemail' : '✉️ Write a message'}</h1><p class="muted"><b>Can-do:</b> ${esc(cando)}${prev ? ` · Best so far: <b>${prev.s}/8</b>` : ''}</p>
+  <div class="card" style="margin:12px 0"><p style="margin:0 0 6px">${esc(sit)}</p><b class="small">Cover these 3 points:</b><ol class="small" style="margin:4px 0 0">${points.map(p => `<li>${esc(p)}</li>`).join('')}</ol></div>`;
+  if (P.stage === 'do') {
+    main.innerHTML = head + (kind === 'speak'
+      ? `<p class="small muted">No notes, no script: speak for 30–60 seconds, as on a real phone. Record yourself so you can listen back.</p>${recUI('perf-' + u.id) || '<p class="small muted">Recording isn\'t available here: say it out loud and time yourself.</p>'}
+        <p class="small" style="margin:12px 0 4px">${D ? 'Optional: press the microphone and speak, so the app writes down what you said:' : 'Optional: type what you said:'}</p><div class="row" style="gap:8px"><button class="mic needs-mic sm" data-a="pfmic">${MIC}</button><textarea id="pftext" rows="3" style="flex:1" placeholder="What you said">${esc(P.text)}</textarea></div>`
+      : `<textarea id="pftext" rows="7" style="width:100%;font-size:17px" placeholder="Schrijf hier je bericht…">${esc(P.text)}</textarea><p class="small muted" id="pfcount">${pfWords(P.text)} words · aim for 30 or more</p>`)
+      + `<div class="row" style="margin-top:14px"><button class="pri" data-a="pfdone">Done: score it →</button></div></div>`;
+    return;
+  }
+  if (P.stage === 'rate') {
+    const R = perfRubric(kind), btn = (k, v, l) => `<button class="sm ${P.sc[k] === v ? 'blue' : 'ghost'}" data-a="pfsc" data-k="${k}" data-v="${v}">${esc(l)}</button>`;
+    main.innerHTML = head + `${P.text ? `<div class="card" style="margin:0 0 10px"><b class="small">Your ${kind === 'speak' ? 'message (as written down)' : 'message'}:</b><p style="margin:6px 0 0;white-space:pre-wrap">${esc(P.text)}</p>${kind === 'write' ? `<p class="small muted" style="margin:6px 0 0">${pfWords(P.text)} words</p>` : ''}</div>` : ''}
+    ${kind === 'speak' ? recUI('perf-' + u.id) : ''}
+    <details class="card" style="margin:10px 0"><summary><b>Compare with an example answer</b></summary><p style="margin:8px 0 0">${playBtn(model, 'sm')} ${esc(model)}</p><p class="small muted" style="margin:6px 0 0">Yours can be different: what counts is that you cover the 3 points.</p></details>
+    <h3 style="margin:16px 0 6px">Score yourself</h3>
+    <p class="small" style="margin:0 0 4px"><b>1. Which points did you cover?</b></p>${points.map((p, i) => `<label class="row small" style="gap:8px;margin:4px 0;flex-wrap:nowrap"><input type="checkbox" data-a="pfpt" data-i="${i}" ${P.pts[i] ? 'checked' : ''}> ${esc(p)}</label>`).join('')}
+    ${R.map(([k, q, L], i) => `<p class="small" style="margin:12px 0 4px"><b>${i + 2}. ${esc(q)}</b></p><div class="row" style="gap:6px">${L.map((l, v) => btn(k, v, l)).join('')}</div>`).join('')}
+    ${AI && P.text ? `<p style="margin:14px 0 0"><button class="ghost sm" data-a="pfai" ${P.aiWait ? 'disabled' : ''}>${P.aiWait ? 'The tutor is reading…' : '🤖 Let the AI tutor score it'}</button></p>` : ''}${P.tip ? `<div class="card small" style="margin:8px 0 0">${P.tip}</div>` : ''}
+    <div class="row" style="margin-top:16px"><button class="pri" data-a="pfsave" ${R.every(([k]) => P.sc[k] != null) ? '' : 'disabled'}>Save my score →</button><button class="ghost" data-a="pfredo">↻ Do it again</button></div></div>`;
+    return;
+  }
+  const s = P.score, pass = s >= PERF_PASS;
+  main.innerHTML = head + `<div class="card" style="border:2px solid var(--${pass ? 'blue' : 'or'})"><h2 style="margin:0">${pass ? '✓ Can-do reached' : 'Not yet'}: ${s}/8</h2><p>${pass ? esc(cando) : `You need ${PERF_PASS} of 8. Look at the example answer, practise the points you missed, and try again later.`}</p><div class="row"><button class="ghost" data-a="pfredo">↻ Try again</button>${nextBtn()}</div></div></div>`;
+};
 V.ladder = () => {
   const LD = st.ld; if (!LD) return go('home');
   const u = units.find(x => x.id === LD.u), d = uDlg(u), T = transfers[u.id] || {}, rp = roleplays.find(r => r.id === u.rp) || {}, L = ladderOf(u.id), lines = d.lines.slice(0, 3).map(l => l[1]);
@@ -3179,6 +3281,32 @@ Object.assign(A, {
     else { SC.wrong++; SC.msg = '✗ That doesn\'t fit here. Read the last line again and try another answer.'; }
     V.ladder(); },
   partprev: () => partMove(-1), partnext: () => partMove(1),
+  kdcheck: () => { kdAnswer(($('#kdin') || {}).value || ''); rerenderKd(); },
+  kdshow: () => { kdAnswer('', true); rerenderKd(); },
+  kdnext: () => { const DR = st.kd; if (!DR.res) return; const w = DR.q.shift(); if (!DR.res.ok) DR.q.push(w); DR.res = null; rerenderKd(); },
+  kdagain: () => { st.kd = null; rerenderKd(); },
+  perfgo: b => { st.unit = b.dataset.u; st.uk = 'test'; st.pf = null; go('perf'); window.scrollTo(0, 0); },
+  pfmic: b => micStart(b, t => { const el = $('#pftext'); if (el) el.value = t; st.pf.text = t; }, () => { }),
+  pfdone: () => { const P = st.pf, el = $('#pftext'); P.text = el ? el.value.trim() : P.text; const u = units.find(x => x.id === P.u), kind = taskOf(u)[0];
+    if (kind === 'write' && pfWords(P.text) < 8) return toast('Write a bit more first: at least a few sentences.');
+    if (kind === 'write') P.sc.length = pfWords(P.text) >= 30 ? 2 : pfWords(P.text) >= 18 ? 1 : 0;
+    P.stage = 'rate'; V.perf(); window.scrollTo(0, 0); },
+  pfsc: b => { st.pf.sc[b.dataset.k] = +b.dataset.v; V.perf(); },
+  pfpt: b => { st.pf.pts[+b.dataset.i] = !!b.checked; },
+  pfredo: () => { st.pf = null; V.perf(); window.scrollTo(0, 0); },
+  pfai: async () => { const P = st.pf, u = units.find(x => x.id === P.u), [kind, , sit, points] = taskOf(u); P.aiWait = true; V.perf();
+    try { const j = await askJSON(`You are a friendly Dutch teacher scoring an A1 learner's ${kind === 'speak' ? 'voicemail (speech-recognition transcript: ignore punctuation and small recognition errors)' : 'written message'}.
+Task: ${sit}
+Points to cover: ${points.map((p, i) => (i + 1) + '. ' + p).join(' ')}
+Learner's text: """${P.text}"""
+Return JSON: {"points": [true/false for each of the 3 points], "clear": 0-2, "correct": 0-2, ${kind === 'write' ? '' : '"length": 0-2, '}"tip": "one or two short sentences in English: what was good and the one thing to improve, with a corrected Dutch sentence if useful"}. Score at A1 level: small mistakes are fine if the message is clear.`);
+      (j.points || []).forEach((v, i) => { P.pts[i] = !!v; }); ['clear', 'correct', 'length'].forEach(k => { if (j[k] != null && (kind === 'speak' || k !== 'length')) P.sc[k] = clamp(Math.round(+j[k]), 0, 2); }); P.tip = '🤖 ' + esc(String(j.tip || ''));
+    } catch (e) { toast(aiErr(e)); }
+    P.aiWait = false; V.perf(); },
+  pfsave: () => { const P = st.pf, u = units.find(x => x.id === P.u), kind = taskOf(u)[0], s = perfScore(P); P.score = s; P.stage = 'done';
+    S.perf = S.perf || {}; if (!S.perf[u.id] || s >= S.perf[u.id].s) S.perf[u.id] = { s, d: dnum(), kind };
+    (S.skillLog = S.skillLog || []).push({ d: dnum(), u: u.id, perf: true, sk: { [kind === 'speak' ? 'Speaking' : 'Writing']: Math.round(s / 8 * 100) } }); S.skillLog = S.skillLog.slice(-60);
+    gain(s >= PERF_PASS ? 15 : 5, kind === 'speak' ? 'speak' : null); save(); V.perf(); window.scrollTo(0, 0); },
   chatrep: b => { const c = $('#cin'); if (!c) return; c.value = (c.value.trim() ? c.value.trim() + ' ' : '') + b.dataset.t; c.focus(); },
   screset: () => { Object.assign(st.sc, { i: 0, opts: null, ropts: null, topts: null, twOk: false, rep: null, wrong: 0, msg: '' }); V.ladder(); },
   sctwist: b => { const u = units.find(x => x.id === st.sc.u), SC = st.sc, tw = talkOf(u).twist, o = tw.opts.find(x => x[0] === b.dataset.t); if (!o) return;
@@ -3578,7 +3706,7 @@ indexWords();
 try { dailyChecks(); } catch (e) { console.warn(e); }
 // Read first, key words after: the text (with key words highlighted to guess) comes first; the key-word list is a recap afterwards.
 st.kwrc = {};
-{ const _r = V.read, _l = V.listen; V.read = () => { if (inUnit() && st.uk === 'read' && st.kwrc[st.unit + ':read']) return kwScreen('read', true); _r(); }; V.listen = () => { if (inUnit() && st.uk === 'listen' && st.kwrc[st.unit + ':listen']) return kwScreen('listen', true); if (inUnit() && st.uk === 'listen' && st.l.dlg && !((st.gist || {})[st.l.dlg] || {}).done) return gistScreen(); _l(); }; }
+{ const _r = V.read, _l = V.listen; V.read = () => { const r = inUnit() && st.uk === 'read' && st.kwrc[st.unit + ':read']; if (r === 2) return drillScreen('read'); if (r) return kwScreen('read', true); _r(); }; V.listen = () => { const r = inUnit() && st.uk === 'listen' && st.kwrc[st.unit + ':listen']; if (r === 2) return drillScreen('listen'); if (r) return kwScreen('listen', true); if (inUnit() && st.uk === 'listen' && st.l.dlg && !((st.gist || {})[st.l.dlg] || {}).done) return gistScreen(); _l(); }; }
 
 /* ----- parts inside a unit step: "← Previous part" and "Skip part →", at the top and the bottom of the page.
    Skipping only moves you on: nothing is marked done, so progress and skill bars show what you really practised. ----- */
@@ -3586,13 +3714,15 @@ function stepParts(u, k) {
   const key = u.id + ':' + k, one = n => [{ n, go: () => A.ustep({ dataset: { k } }), on: () => true }];
   if (k === 'read') return [
     { n: 'Text and questions', go: () => { st.kwrc[key] = 0; Object.assign(st.r, { open: u.text }); go('read'); }, on: () => view === 'read' && !st.kwrc[key] },
-    { n: 'Key words recap', go: () => { st.kwrc[key] = 1; Object.assign(st.r, { open: u.text }); go('read'); }, on: () => view === 'read' && !!st.kwrc[key] }];
+    { n: 'Key words recap', go: () => { st.kwrc[key] = 1; Object.assign(st.r, { open: u.text }); go('read'); }, on: () => view === 'read' && st.kwrc[key] === 1 },
+    { n: 'Spelling practice', go: () => { st.kwrc[key] = 2; Object.assign(st.r, { open: u.text }); go('read'); }, on: () => view === 'read' && st.kwrc[key] === 2 }];
   if (k === 'listen') {
     const g = () => { const G = st.gist || (st.gist = {}); return G[u.dlg] || (G[u.dlg] = {}); }, open = () => Object.assign(st.l, { tab: 'dlg', dlg: u.dlg });
     return [
       { n: 'First listen: the big picture', go: () => { g().done = 0; st.kwrc[key] = 0; open(); go('listen'); }, on: () => view === 'listen' && !g().done && !st.kwrc[key] },
       { n: 'Dialogue and questions', go: () => { g().done = 1; st.kwrc[key] = 0; open(); go('listen'); }, on: () => view === 'listen' && !!g().done && !st.kwrc[key] },
-      { n: 'Key words recap', go: () => { g().done = 1; st.kwrc[key] = 1; open(); go('listen'); }, on: () => view === 'listen' && !!st.kwrc[key] }];
+      { n: 'Key words recap', go: () => { g().done = 1; st.kwrc[key] = 1; open(); go('listen'); }, on: () => view === 'listen' && st.kwrc[key] === 1 },
+      { n: 'Spelling practice', go: () => { g().done = 1; st.kwrc[key] = 2; open(); go('listen'); }, on: () => view === 'listen' && st.kwrc[key] === 2 }];
   }
   const gm = /^g(\d)$/.exec(k);
   if (gm) {
@@ -3612,6 +3742,9 @@ function stepParts(u, k) {
     if (stepVids(u, 'speak').length) P.push({ n: 'Speaking video', go: () => { Object.assign(LD(), { part: 'v', open: null }); go('ladder'); setTimeout(() => { const el = document.getElementById('stepclips'); el && el.scrollIntoView({ block: 'start' }); }, 60); }, on: () => view === 'ladder' && LD().part === 'v' });
     return P;
   }
+  if (k === 'test' && taskOf(u)) return [
+    { n: 'Unit test', go: () => A.ustep({ dataset: { k: 'test' } }), on: () => view !== 'perf' },
+    { n: 'Can-do task', go: () => { st.pf = null; go('perf'); }, on: () => view === 'perf' }];
   if (k === 'transfer') return ['First question', 'Change of plan', 'Compare with a model answer'].map((n, s) => ({ n, go: () => { st.tf = { stage: s }; go('transfer'); }, on: () => view === 'transfer' && Math.min(2, (st.tf || {}).stage || 0) === s }));
   return one((uSteps(u).find(x => x.k === k) || {}).n || 'This step');
 }
