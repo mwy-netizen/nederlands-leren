@@ -432,9 +432,7 @@ het concert|concert|In december geven we een [concert].|In December we're giving
 liever|rather|Ik vind klassieke muziek mooi, maar ik ga [liever] naar een popconcert.|I like classical music, but I'd rather go to a pop concert.
 de ondertiteling|subtitles|Een Nederlandse serie, met Nederlandse [ondertiteling].|A Dutch series, with Dutch subtitles.
 de vereniging|club, association|In Nederland zijn er veel [verenigingen]: voor voetbal, hockey, tennis en zwemmen, maar ook voor muziek, toneel of schaken.|In the Netherlands there are lots of clubs: for football, hockey, tennis and swimming, but also for music, drama or chess.
-bijna|almost|[Bijna] de helft van de Nederlanders is lid van een sportvereniging.|Almost half of the Dutch are members of a sports club.
 het lid|member|Ongeveer een kwart van de Nederlanders is [lid] van een sportvereniging.|About a quarter of Dutch people are members of a sports club.
-het lid|member|Bijna de helft van de Nederlanders is [lid] van een sportvereniging.|Almost half of the Dutch are members of a sports club.
 de contributie|membership fee|Als je lid wordt, betaal je [contributie].|When you become a member, you pay a membership fee.
 meedoen|to take part, join in|Bij veel clubs mag je eerst een paar keer gratis [meedoen].|At many clubs you can first join in a few times for free.
 de kantine|club bar, canteen|Na de training of de wedstrijd drinken de leden samen iets in de [kantine].|After training or the match, the members have a drink together in the club bar.
