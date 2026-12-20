@@ -607,7 +607,7 @@ const STOPAFTER = new Set(); // "good place to stop" signs removed at the learne
 const stopNote = () => '';
 function nextBtn(cls = 'pri') {
   if (!inUnit()) return `<button class="${cls}" data-a="nav" data-v="home">Back to the course →</button>`;
-  if ((st.uk === 'read' || st.uk === 'listen') && !(st.kwrc || {})[st.unit + ':' + st.uk] && (view === 'read' || view === 'listen')) return `<button class="${cls}" data-a="partnext">Next: key words recap →</button>`;
+  if ((st.uk === 'read' || st.uk === 'listen') && !(st.kwrc || {})[st.unit + ':' + st.uk] && (view === 'read' || view === 'listen')) return `<button class="${cls}" data-a="partnext">Next: Key words recap →</button>`;
   const n = unitNext(); return n ? `<button class="${cls}" data-a="unext">${esc(n.label)}</button>${stopNote(st.uk)}` : `<button class="${cls}" data-a="nav" data-v="home">Course finished! Back to the course →</button>`;
 }
 function flowBar() {
@@ -742,7 +742,7 @@ V.home = () => {
   const { due, nu } = dueItems(), nP = nu.filter(x => pickedSet().has(x.w.nl)).length, nn = nP + Math.min(Math.max(0, S.settings.newPerDay - today().nw), nu.length - nP), L = levelEstimate();
   const open = st.open || R.u.id;
   const unitHTML = u => { const steps = uSteps(u), n = steps.filter(x => stepDone(u, x.k)).length;
-    return `<details class="unitd" id="u-${u.id}" ${u.id === open ? 'open' : ''}><summary><span class="tag lv">Unit ${unum(u)}</span> ${lockedBy(u) ? '🔒 ' : (S.boss || {})[u.id] ? '⚔️ ' : ''}<b>${esc(u.title)}</b> <span class="muted small">${esc(u.en)}</span><span class="small muted" style="margin-left:auto">${n === steps.length ? '✓ done' : `${n}/${steps.length}`}</span></summary>
+    return `<details class="unitd" id="u-${u.id}" ${u.id === open ? 'open' : ''}><summary><span class="tag lv">Unit ${unum(u)}</span> ${lockedBy(u) ? '🔒 ' : (S.boss || {})[u.id] ? '⚔️ ' : ''}<b>${esc(u.title)}</b> <span class="muted small">${esc(u.en)}</span><span class="small muted" style="margin-left:auto">${n === steps.length ? '✓ Done' : `${n}/${steps.length}`}</span></summary>
     <p class="small muted" style="margin:8px 0 4px">You will be able to: ${esc(u.goal)}</p>
     <ol class="path">${steps.map((x, i) => `<li class="${stepDone(u, x.k) ? 'done' : u === R.u && x.k === R.k ? 'cur' : ''}"><span class="dot">${stepDone(u, x.k) ? '✓' : i + 1}</span><span class="t">${esc(x.n)}: <span class="muted">${esc(x.t)}</span> <span class="small muted">· ${STEPMIN[x.k] || 10} min</span></span><button class="${u === R.u && x.k === R.k ? 'pri' : 'ghost'} sm back" data-a="ugo" data-u="${u.id}" data-k="${x.k}">${stepDone(u, x.k) ? '↺ Again' : 'Open'}</button></li>${STOPAFTER.has(x.k) ? '<li class="stop small muted" style="list-style:none;margin:2px 0 6px 34px">☕ good place to stop</li>' : ''}`).join('')}</ol>
     <p class="small muted" style="margin:6px 0 0">≈ ${Math.round(steps.reduce((a, x) => a + (STEPMIN[x.k] || 10), 0) / 5) * 5} minutes in total. Your place is always saved.</p>
@@ -1973,7 +1973,7 @@ function stepDone(u, k) { return !!(S.units[u.id] || { done: {} }).done[k] && !s
 function vidReqHTML(list, h, note) {
   if (!list.length) return '';
   const r = list[0], opt = list.slice(1), done = clipDone(r.id);
-  return `<div id="stepclips" class="card" data-list="${esc(list.map(c => c.id).join(','))}" style="margin-top:26px"><h3 style="margin:0 0 4px">${h} <span class="tag ${done ? 'ok' : ''}">${done ? '✓ done' : '1 required'}</span></h3><p class="small muted" style="margin:0 0 8px">${note || 'One short video with its own exercises: +10 XP.'}</p>
+  return `<div id="stepclips" class="card" data-list="${esc(list.map(c => c.id).join(','))}" style="margin-top:26px"><h3 style="margin:0 0 4px">${h} <span class="tag ${done ? 'ok' : ''}">${done ? '✓ Done' : '1 required'}</span></h3><p class="small muted" style="margin:0 0 8px">${note || 'One short video with its own exercises: +10 XP.'}</p>
   <p class="small" style="margin:0 0 4px"><b>Required:</b> ${done ? '✓ ' : ''}${esc(r.t)} <span class="muted">· ${mmss(r.d)}</span></p>
   ${opt.length ? `<p class="small muted" style="margin:0 0 12px"><b>Optional extra:</b> ${opt.map(c => `${clipDone(c.id) ? '✓ ' : ''}${esc(c.t)} (${mmss(c.d)})`).join(' · ')}</p>` : ''}
   <button class="pri" data-a="clipopen" data-id="${esc(r.id)}">${done ? 'Watch again' : 'Start the video'} →</button></div>`;
@@ -2474,7 +2474,7 @@ function homeExtra() {
 function unitExtra(u) {
   const ep = unitEp(u), cl = unitClips(u), boss = (S.boss || {})[u.id];
   return `${ep ? `<div class="card" style="margin:0 0 14px"><b>📖 Story: ${esc(SER.title)}, episode ${ep.ep}</b><div class="small muted">${esc(ep.title)} · what happens next on the Kastanjelaan?</div><div class="row" style="margin-top:8px"><button class="sm blue" data-a="sopen" data-id="${ep.id}">Read episode ${ep.ep}</button></div></div>` : ''}
-  ${transfers[u.id] ? `<div class="card" style="margin:0 0 14px"><b>${BOSS[u.id] || '👾'} Boss battle</b> ${boss ? `<span class="tag ok">✓ beaten ${esc(boss.d)}</span>` : ''}<div class="small muted">A timed real-life scene that gets harder each round. Beat it to unlock the next unit.</div><div class="row" style="margin-top:8px"><button class="sm ${boss ? 'ghost' : 'blue'}" data-a="bossgo" data-u="${u.id}">⚔️ ${boss ? 'Fight again' : 'Fight the boss'}</button></div></div>` : ''}
+  ${transfers[u.id] ? `<div class="card" style="margin:0 0 14px"><b>${BOSS[u.id] || '👾'} Boss battle</b> ${boss ? `<span class="tag ok">✓ Beaten ${esc(boss.d)}</span>` : ''}<div class="small muted">A timed real-life scene that gets harder each round. Beat it to unlock the next unit.</div><div class="row" style="margin-top:8px"><button class="sm ${boss ? 'ghost' : 'blue'}" data-a="bossgo" data-u="${u.id}">⚔️ ${boss ? 'Fight again' : 'Fight the boss'}</button></div></div>` : ''}
   `;
 }
 function afterTextRender(t) {
@@ -2759,7 +2759,7 @@ function trainerHTML() {
   return `<p class="muted">Every wrong answer lands here, sorted by type. Train your weakest type for 3 minutes a day. An entry retires after you get it right on 3 different days.</p>
   ${order.length ? `<div class="grid3" style="margin:12px 0">${order.map(([c, n]) => `<div class="card"><b>${esc(c)}</b><div class="small muted">${n} mistake${n === 1 ? '' : 's'}</div><div class="row" style="margin-top:8px;gap:6px"><button class="sm blue" data-a="nbcat" data-c="${esc(c)}">Train</button>${AI && !['KNM', 'Listening', 'Reading', 'Translation'].includes(c) ? `<button class="sm ghost" data-a="nbgen" data-c="${esc(c)}">+ 5 new exercises</button>` : ''}</div></div>`).join('')}</div>
   <div class="row" style="margin:10px 0"><button class="pri" data-a="nbreview">Mixed review (${Math.min(25, E.length)})</button></div>
-  <div class="scroll"><table class="list"><tr><th>When</th><th>Type</th><th>Question</th><th>You</th><th>Right</th><th>✓ days</th></tr>${E.slice(0, 80).map(x => `<tr><td class="small muted">${esc(x.d)}</td><td class="small">${esc(errCat(x))}</td><td>${esc(x.k === 'w' ? `${x.nl} (${x.en})` : x.q)}</td><td style="color:var(--bad)">${esc(x.y || '—')}</td><td style="color:var(--ok)"><b>${esc(x.a)}</b></td><td class="small">${(x.okd || []).length}/3</td></tr>`).join('')}</table></div>` : '<p class="muted">No mistakes saved yet. They will appear here from grammar, word reviews, tests and exam practice.</p>'}`;
+  <div class="scroll"><table class="list"><tr><th>When</th><th>Type</th><th>Question</th><th>You</th><th>Right</th><th>✓ Days</th></tr>${E.slice(0, 80).map(x => `<tr><td class="small muted">${esc(x.d)}</td><td class="small">${esc(errCat(x))}</td><td>${esc(x.k === 'w' ? `${x.nl} (${x.en})` : x.q)}</td><td style="color:var(--bad)">${esc(x.y || '—')}</td><td style="color:var(--ok)"><b>${esc(x.a)}</b></td><td class="small">${(x.okd || []).length}/3</td></tr>`).join('')}</table></div>` : '<p class="muted">No mistakes saved yet. They will appear here from grammar, word reviews, tests and exam practice.</p>'}`;
 }
 async function genForCat(cat) {
   const ex = (S.errs || []).filter(x => errCat(x) === cat).slice(0, 6).map(x => `Q: ${x.q} | learner wrote: ${x.y || '?'} | right: ${x.a}`).join('\n');
@@ -3008,7 +3008,7 @@ function scriptConvHTML(u) {
 const talkOf = u => (window.NL_TALK || {})[u.id] || null;
 function chunksHTML(u) {
   const c = talkOf(u); if (!c || !(c.chunks || []).length) return '';
-  return `<details class="card" style="margin:10px 0"><summary><b>💬 Useful phrases</b> <span class="small muted">Fixed expressions for this situation. Learn them as one block.</span></summary><div style="margin-top:8px">${c.chunks.map(([nl, en, fn]) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:nowrap">${playBtn(nl, 'sm')}<span style="flex:1"><b>${esc(nl)}</b> <span class="small muted">${esc(en)}</span> <span class="tag">${esc(fn)}</span></span><button class="ghost sm" data-a="chunkadd" data-nl="${esc(nl)}" data-en="${esc(en)}">${pickedSet().has(nl) ? '✓ In your study' : '+ Study this'}</button></div>`).join('')}<p class="small muted" style="margin:8px 0 0">You can use them in the free conversation below.</p></div></details>`;
+  return `<details class="card" style="margin:10px 0"><summary><b>💬 Useful phrases</b> <span class="small muted">Fixed expressions for this situation. Learn them as one block.</span></summary><div style="margin-top:8px">${c.chunks.map(([nl, en, fn]) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:nowrap">${playBtn(nl, 'sm')}<span style="flex:1"><b>${esc(nl)}</b> <span class="small muted">${esc(en)}</span> <span class="tag">${esc(fn.charAt(0).toUpperCase() + fn.slice(1))}</span></span><button class="ghost sm" data-a="chunkadd" data-nl="${esc(nl)}" data-en="${esc(en)}">${pickedSet().has(nl) ? '✓ In your study' : '+ Study this'}</button></div>`).join('')}<p class="small muted" style="margin:8px 0 0">You can use them in the free conversation below.</p></div></details>`;
 }
 function quickHTML(u) {
   const c = talkOf(u); if (!c || !(c.quick || []).length) return '';
@@ -3129,7 +3129,7 @@ V.quest = () => {
   <div class="row" style="gap:6px;margin-bottom:14px">${qu.steps.map((x, i) => `<button class="sm ${i === k ? 'blue' : 'ghost'}" data-a="qstep" data-k="${i}">${Q.s[i] ? '✓ ' : ''}${i + 1}. ${esc(x.t)}</button>`).join('')}</div>
   <h2>${esc(s.t)}</h2><div style="max-width:min(960px,100%)">${body}${Q.s[k] ? `<p class="row" style="margin-top:12px"><span class="tag ok">✓ Step done</span>${qu.steps[k + 1] ? `<button class="pri" data-a="qstep" data-k="${k + 1}">Next step →</button>` : Q.done ? '<b>Quest complete! 🎉</b>' : ''}</p>` : ''}</div>`;
 };
-function questsHTML() { return `<h2 style="margin-top:22px">🏙️ City quests</h2><p class="muted">Bigger missions that combine reading, listening, writing and speaking.</p><div class="grid3">${QUESTS.map(q => { const Q = questOf(q.id), n = q.steps.filter((_, i) => Q.s[i]).length; return `<div class="card click" data-a="qopen" data-id="${q.id}" tabindex="0" role="button"><div class="row" style="justify-content:space-between"><span class="tag lv">${q.lv}</span>${Q.done ? '<span class="tag ok">✓ done</span>' : `<span class="small muted">${n}/${q.steps.length}</span>`}</div><h3 style="margin:8px 0 4px">${q.e} ${esc(q.n)}</h3><div class="small muted">${q.steps.map(s => esc(s.t)).join(' → ')}</div></div>`; }).join('')}</div>`; }
+function questsHTML() { return `<h2 style="margin-top:22px">🏙️ City quests</h2><p class="muted">Bigger missions that combine reading, listening, writing and speaking.</p><div class="grid3">${QUESTS.map(q => { const Q = questOf(q.id), n = q.steps.filter((_, i) => Q.s[i]).length; return `<div class="card click" data-a="qopen" data-id="${q.id}" tabindex="0" role="button"><div class="row" style="justify-content:space-between"><span class="tag lv">${q.lv}</span>${Q.done ? '<span class="tag ok">✓ Done</span>' : `<span class="small muted">${n}/${q.steps.length}</span>`}</div><h3 style="margin:8px 0 4px">${q.e} ${esc(q.n)}</h3><div class="small muted">${q.steps.map(s => esc(s.t)).join(' → ')}</div></div>`; }).join('')}</div>`; }
 
 /* ----- home: today's lesson ----- */
 function todayHTML() {
@@ -3632,13 +3632,14 @@ function partMove(dir) {
 }
 function partBarHTML(pos) {
   const X = partPos(); if (!X) return '';
-  const { steps, si, P, i } = X, prevN = i > 0 ? P[i - 1].n : si > 0 ? 'previous step: ' + steps[si - 1].n : 'unit overview', nx = unitNext();
-  const nextN = i < P.length - 1 ? P[i + 1].n : nx ? (nx.u.id === X.u.id ? 'next step: ' + steps[si + 1].n : 'next unit') : null;
+  // Every label starts with a capital: "Previous part: …", "Previous step: …", "Next part: …", "Next step: …", "Next unit".
+  const { steps, si, P, i } = X, prevN = i > 0 ? 'Previous part: ' + P[i - 1].n : si > 0 ? 'Previous step: ' + steps[si - 1].n : 'Unit overview', nx = unitNext();
+  const nextN = i < P.length - 1 ? 'Next part: ' + P[i + 1].n : nx ? (nx.u.id === X.u.id ? 'Next step: ' + steps[si + 1].n : 'Next unit') : null;
   const sig = [i, P.length, P[i].n, prevN, nextN].join('/');
   return `<div class="partbar" data-pos="${pos}" data-sig="${esc(sig)}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;${pos === 'top' ? 'margin:0 0 14px' : 'margin:28px 0 0;padding-top:14px;border-top:1px solid var(--line)'}">
   <button class="ghost sm" data-a="partprev" title="Go back one part">← ${esc(prevN)}</button>
   <span class="small muted">${P.length > 1 ? `Part ${i + 1} of ${P.length}: <b>${esc(P[i].n)}</b>` : esc(P[0].n)}</span>
-  ${nextN ? `<button class="ghost sm" data-a="partnext" title="Skipping does not mark this part as done">Skip to ${esc(nextN)} →</button>` : '<span></span>'}</div>`;
+  ${nextN ? `<button class="ghost sm" data-a="partnext" title="Skipping does not mark this part as done">${esc(nextN)} →</button>` : '<span></span>'}</div>`;
 }
 // Keep one bar at the top and one at the bottom of #main whenever a unit step is on screen, whatever re-rendered the page.
 new MutationObserver(() => {
