@@ -4331,6 +4331,20 @@ A.redomist = () => { const L = LASTWL.list || []; if (!L.length) return; const k
   const un = Q.test && units.find(u => u.id === Q.test); if (un && !taskOf(un) && (S.tests || {})[un.id] >= 70 && stepDone(un, 'test')) { const host = main.querySelector('.flash') || main; host.insertAdjacentHTML('afterend', unitCompleteHTML(un)); }
 }; }
 
+/* ----- right answer: move on by itself after a short look at the green check. Wrong: stay, so the correction can be read.
+   In test mode there is no feedback to read, so every answer moves on. ----- */
+const AUTO_MS = 900;
+{ const aq = answerQuiz; answerQuiz = function (ok, extra) {
+  const Q = st.g.quiz, i = Q && Q.i, type = Q && Q.items[i] && Q.items[i].e[0];
+  aq(ok, extra);
+  const exam = Q && Q.test && !Q.place, go = exam || (ok && !(extra && extra.typo) && type !== 'w');
+  if (go) setTimeout(() => { if (st.g.quiz === Q && Q.i === i && Q.ans && view === 'grammar') A.nextq(); }, exam ? 500 : AUTO_MS);
+}; }
+// reading and listening questions: same rule
+for (const k of ['rq', 'dq']) { const f = A[k]; A[k] = b => { const q = +b.dataset.q, pick = +b.dataset.i; f(b);
+  const right = document.querySelector(`#main .pane-q .opts button.right[data-q="${q}"]`);
+  if (right && +right.dataset.i === pick) setTimeout(() => { const nx = document.querySelector('#main .pane-q .quiz button.pri'), still = document.querySelector(`#main .pane-q .opts button.right[data-q="${q}"]`); if (nx && still) nx.click(); }, AUTO_MS); }; }
+
 /* ----- grammar: short titles, one colour code (pronoun · stem · ending), conjugation tables coloured ----- */
 const SHORT = { zijn: 'Zijn & hebben', spell: 'One vowel or two?', present: 'Present tense', modal: 'Modal verbs', v2: 'Verb second', neg: 'Questions, niet and geen', dehet: 'De or het?' };
 function shortTitle(l) { return SHORT[l.id] || l.title; }
