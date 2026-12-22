@@ -598,12 +598,15 @@ details.vquiz>summary{cursor:pointer;font-weight:700;list-style:none;display:inl
 details.vquiz>summary::-webkit-details-marker{display:none}
 
 .kwbank{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;position:sticky;top:64px;z-index:2;padding:6px 0;background:var(--bg,inherit);min-height:44px}
-.kwchip{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1.5px solid var(--blue);background:transparent;color:inherit;cursor:grab}
+.kwchip{font:inherit;font-size:16px;font-weight:600;min-height:0;padding:7px 16px;border-radius:999px;border:0;background:color-mix(in srgb,var(--blue) 14%,transparent);color:inherit;cursor:grab}
 .kwchip.sel{background:var(--blue);color:#fff}
 .kwrows{display:grid;gap:10px}
-.kwrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;line-height:2.2;font-size:17px}
-.kwgap{font:inherit;font-weight:700;line-height:1.5;min-height:0!important;height:1.7em;box-sizing:border-box;display:inline-block;padding:0 6px;margin:0 2px;border:0;border-bottom:2px dashed currentColor;border-radius:4px;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;cursor:pointer;vertical-align:baseline}
-.kwgap.sel{outline:2px solid var(--blue)}
+.kwrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;line-height:2.1;font-size:17px}
+/* a gap is a slim slot centred on the line of text, the same height as the word that goes into it */
+.kwgap{font:inherit;font-weight:700;display:inline-block;box-sizing:border-box;height:1.6em;line-height:1.6em;min-height:0!important;margin:0 3px;padding:0 10px;border:0;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;cursor:pointer;vertical-align:middle;position:relative;top:-.08em}
+.kwgap.sel{box-shadow:0 0 0 2px var(--blue)}
+.kwgap.no{background:color-mix(in srgb,#d33 30%,transparent)}
+.kwgap.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)}
 /* the sentence can be heard once it is complete, so the audio does not give the answer away */
 .kwrow:has(.kwgap:not(.ok))>:last-child{visibility:hidden}
 .kwgap.no{background:color-mix(in srgb,#d33 30%,transparent)}
