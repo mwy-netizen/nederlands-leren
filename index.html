@@ -526,6 +526,8 @@ aside{overflow-y:auto}aside > *{flex:none}
 @media(max-width:860px){.repfab{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 .readtop{display:flex;justify-content:flex-end;margin-bottom:6px}
 .card1{display:flex;gap:12px;align-items:flex-start;max-width:640px;margin:0 0 14px;background:#fdf3d8;color:#3a2f1b;font-size:18px}.card1 p{margin:4px 0 0}
+input.tg{max-width:100%}input.tg.yes{border-bottom-color:var(--ok);background:var(--okbg)}input.tg.no{border-bottom-color:var(--bad)}input.tg.shown{border-bottom-color:var(--or);color:var(--or)}
+.tghead{margin:14px 0 6px}.tgtry{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -5347,6 +5349,50 @@ indexWords();
 
 // whoever passed the combined test keeps the earlier two tests as passed
 if (((S.units.u1c || {}).done || {}).test) ['u1', 'u1b'].forEach(id => markUnit(u => u.id === id, 'test'));
+
+/* ====================== Grammar tables you work out yourself ====================== */
+// A few cells are given as clues; the rest you fill in. Wrong once: a first-letter clue. Wrong twice: the answer.
+const TG_NUM = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 20, 30]);
+function tgInput(cell, answer, before = '') {
+  const alts = answer.split(/\s*\/\s*/), len = Math.max(...alts.map(a => a.length));
+  cell.innerHTML = `${esc(before)}<input type="text" class="cgap tg" data-ans="${esc(alts.join('|'))}" style="width:${len + 3}ch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Fill in">`;
+}
+function workTables(box) {
+  if (!box || box.querySelector('.tg')) return;
+  box.querySelectorAll('table').forEach(tb => {
+    if (tb.querySelector('.cgap, .cgdone') || tb.classList.contains('conj')) return;
+    const rows = [...tb.rows].slice(1); let n = 0;
+    rows.forEach((r, i) => {
+      const cells = [...r.cells], nums = cells.map(c => /^(\d+)\s+([a-zë]+)$/i.exec(c.textContent.trim()));
+      if (nums.some(Boolean)) { nums.forEach((m, j) => { if (m && !TG_NUM.has(+m[1])) { tgInput(cells[j], m[2], m[1] + ' '); n++; } }); return; }
+      if (!i || cells.length < 2) return; // the first row is the worked example
+      const word = cells[0].textContent.trim();
+      // question words: the word is missing from its example too
+      const ex = cells.slice(1).find(c => c.textContent.trim().toLowerCase().startsWith(word.toLowerCase() + ' '));
+      if (ex && /^[a-z]+$/i.test(word)) { ex.textContent = '… ' + ex.textContent.trim().slice(word.length + 1); tgInput(cells[0], word); n++; return; }
+      const c = cells[cells.length - 1], t = c.textContent.trim();
+      if (/^[a-zà-ÿ ]+( \/ [a-zà-ÿ ]+)?$/i.test(t)) { tgInput(c, t); n++; }
+    });
+    if (n) tb.insertAdjacentHTML('beforebegin', '<p class="small muted tghead">Work it out: fill in the empty cells. <button class="ghost sm" data-a="tgall">Show answers</button></p>');
+  });
+}
+function tgCheck(el) {
+  const v = norm(el.value); if (!v || el.disabled) return;
+  const alts = el.dataset.ans.split('|');
+  if (alts.some(a => norm(a) === v)) { el.classList.remove('no'); el.classList.add('yes'); el.disabled = true; say(alts[0]); return; }
+  el.__miss = (el.__miss || 0) + 1; el.classList.add('no');
+  if (el.__miss === 1) { el.value = ''; el.placeholder = alts[0].slice(0, 2) + '…'; }
+  else { el.value = alts[0]; el.classList.remove('no'); el.classList.add('shown'); el.disabled = true; say(alts[0]); }
+}
+document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('tg')) tgCheck(e.target); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.classList || !e.target.classList.contains('tg')) return; e.preventDefault(); e.stopPropagation();
+  const all = [...document.querySelectorAll('input.tg')], i = all.indexOf(e.target); tgCheck(e.target); const nx = e.target.disabled ? all.slice(i + 1).find(x => !x.disabled) : e.target; nx && nx.focus(); }, true);
+A.tgall = b => { b.closest('.tghead').nextElementSibling.querySelectorAll('input.tg:not(:disabled)').forEach(el => { el.value = el.dataset.ans.split('|')[0]; el.classList.add('shown'); el.disabled = true; }); };
+{ const vg = V.grammar; V.grammar = () => { vg(); if (st.g.quiz) return; const box = main.querySelector('.lesson'); workTables(box);
+  // numbers: after the pattern, build some yourself
+  if (box && st.g.lesson === 'getal1' && !box.querySelector('.tgtry')) { const rule = [...box.querySelectorAll('p')].find(p => p.textContent.startsWith('From 21 on'));
+    if (rule) { rule.insertAdjacentHTML('afterend', '<p class="small muted">Your turn: say the last number first.</p><div class="tgtry" lang="nl"></div>'); const host = box.querySelector('.tgtry');
+      [['57', 'zevenenvijftig'], ['82', 'tweeëntachtig / tweeentachtig'], ['46', 'zesenveertig']].forEach(([d, w]) => { const s = document.createElement('span'); tgInput(s, w, d + ' = '); host.appendChild(s); }); } } }; }
 
 checkUnitGrammar();
 route();
