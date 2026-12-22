@@ -516,6 +516,11 @@ main{padding-bottom:96px!important}#toast{bottom:80px}.compose{bottom:62px}
 aside nav a{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.3;padding:7px 12px}
 aside nav a small{font-size:12.5px}
 aside{overflow-y:auto}aside > *{flex:none}
+
+.pwhere{flex-wrap:wrap;gap:6px}.pchip{min-height:32px!important;padding:4px 12px;font-size:13.5px;border-radius:999px!important;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-weight:600}
+.pchip.past{color:var(--ink)}.pchip.on{background:var(--bluebg);border-color:var(--bluebg);color:#fff}
+@media(max-width:640px){.partbar .pwhere{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.pchip{flex:none}}
+.jokecard{margin-top:14px}
 </style>
 </head>
 <body>
@@ -769,8 +774,14 @@ async function _say(text, opt = {}) {
     });
   }
   if (TT) {
-    try { await TT.speak(text, { language: 'nl-NL', rate: clamp(r, .7, 1.5), voice: who ? 'glassy' : 'rounded' }); }
-    catch (e) { if (e && e.code === 'not_granted') { TT = null; toast('Voice was turned off for this page.'); } }
+    const talk = () => TT.speak(text, { language: 'nl-NL', rate: clamp(r, .7, 1.5), voice: who ? 'glassy' : 'rounded' });
+    try { await talk(); }
+    catch (e) {
+      const c = e && e.code;
+      if (c === 'not_granted') { TT = null; toast('Voice was turned off for this page.'); }
+      else if (c === 'busy' && D) { try { await D.stop(); await talk(); } catch (x) { toast('Tap the speaker to hear it.'); } }
+      else if (c && c !== 'stopped' && c !== 'viewer_stopped') toast('Tap the speaker to hear it.');
+    }
     return;
   }
   toast(isMobile ? 'No Dutch voice on this phone yet. Android: Settings → System → Languages → Text-to-speech → Google → install “Nederlands”. Or open this page in Chrome.' : 'The Dutch voice is not available right now. Open the app in the Claude desktop app, or add a Dutch (Nederlands) voice in your computer\'s speech settings.');
@@ -922,7 +933,7 @@ function asideH() { const a = document.querySelector('aside'); if (a) document.d
 window.addEventListener('resize', asideH);
 function route() {
   const h = location.hash.slice(1); routed = h; if (h !== 'games' && st.gm) st.gm = null;
-  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'udict', 'umission'].includes(h) ? h : 'home';
+  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'udict', 'umission', 'ugame'].includes(h) ? h : 'home';
   const link = ([k, nl, en]) => `<a href="#${k}" class="${k === view ? 'on' : ''}" ${k === view ? 'aria-current="page"' : ''}>${nl}<small>${en}</small></a>`;
   const extra = NAV.slice(4), inExtra = extra.some(n => n[0] === view);
   $('#nav').innerHTML = NAV.slice(0, 4).map(link).join('') +
@@ -4953,6 +4964,101 @@ A.umis = () => { (S.umis = S.umis || {})[st.unit] = dkey(); gain(10, null); save
   const alts = s.split('||'), w = alts[0].replace(/[.,?!]/g, '').split(' '); if (!/^(Ik|Utrecht|Nederlands|Zwolle)$/.test(w[0])) w[0] = w[0].toLowerCase();
   const l = grammar.find(x => x.id === b.dataset.id);
   Q.items.splice(Q.parts[0], 0, { e: ['o', w.join('|'), alts.join('||'), ''], l, part: 1, tiles: true, nbKey: 'wo:' + u.id + gi }); Q.parts[0]++; renderQuiz(); }; }
+
+/* ====================== Answers are read back; games and jokes in the units; named parts ====================== */
+/* real life: after your answer you hear the model reply, then the other person's next line */
+const rlSaid = {};
+async function rlReply(u, i) {
+  const rows = [...main.querySelectorAll('.rl .dline')], row = rows[i], v = ((st.rl || {})[u.id] || {})[i] || '';
+  if (!row || v.trim().length < 2 || rlSaid[u.id + i] === v) return; rlSaid[u.id + i] = v;
+  const C = convOf(u), a = row.querySelector('.ans'), cue = row.querySelector('.cue'); if (a) a.hidden = false; if (cue) cue.setAttribute('aria-expanded', 'true');
+  stopVoice(); await say(C.lines[i][1], { who: 1 });
+  const nx = C.lines[i + 1]; if (nx && nx[0] === 0 && rows[i + 1] && rows[i + 1].isConnected) { rows[i + 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); await say(nx[1], { who: 0 }); }
+}
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.dataset) return; const u = curU();
+  if (e.target.dataset.rl != null && u) { e.preventDefault(); rlReply(u, +e.target.dataset.rl); }
+  if (/^lda\d$/.test(e.target.id)) { e.preventDefault(); const b = main.querySelector(`[data-a=ldanscheck][data-i="${e.target.id.slice(3)}"]`); b && b.click(); } });
+document.addEventListener('change', e => { const u = curU(); if (u && e.target.dataset && e.target.dataset.rl != null) rlReply(u, +e.target.dataset.rl); });
+A.rlmic = b => { const u = curU(), i = b.dataset.i, el = main.querySelector(`[data-rl="${i}"]`); micStart(b, t => { el.value = t; st.rl[u.id][i] = t; rlRefresh(u); }, () => rlReply(u, +i)); };
+/* answer freely: once answered, the next question opens and is read aloud */
+{ const f = A.ldanscheck; A.ldanscheck = async b => { const i = +b.dataset.i; await f(b); const LD = st.ld; if (!LD || !(LD.ans || {})[i]) return;
+  const nx = main.querySelector('[data-a=ldq3][data-d="1"]'); if (!nx) return; nx.click(); const q = [...main.querySelectorAll('.gsplit > .card > .card')].find(x => !x.hidden), p = q && q.querySelector('[data-a=say]'); if (p) p.click(); }; }
+
+/* games sit right after what they practise */
+const GNAME = { speed: 'Warm-up: old words', memory: 'Memory match', dehet: 'De or het?', detect: 'Which word?', spot: 'Spot the mistake' };
+const unitNouns = u => u.words.filter(w => /^(de|het) [^ /]+$/.test(w.nl));
+const clean = ws => ws.filter(w => !/\//.test(w.nl) && w.en.length < 34);
+// each item: [sentence with a gap, right word, wrong words, why]
+const FORMS = { zijn: ['ben', 'bent', 'is', 'zijn'], hebben: ['heb', 'hebt', 'heeft', 'hebben'] };
+const spotItems = l => (l ? l.ex : []).flatMap(e => {
+  if (!e[1] || !e[1].includes('___')) return [];
+  if (e[0] === 'm') { const o = e[2].split('|'), right = o[e[3]]; return [[e[1], right, o.filter(x => x !== right), e[4]]]; }
+  const hint = /\((\w+)\)/.exec(e[1]); if (e[0] !== 'f' || !hint || !/(en|zijn)$/.test(hint[1]) || /(^|\s)(ze|zij)\s/i.test(e[1])) return [];
+  const ok = e[2].split('|').map(x => x.toLowerCase()), right = e[2].split('|')[0], inf = hint[1].toLowerCase();
+  if (!FORMS[inf] && ok[0] === inf) return [];
+  const pool = FORMS[inf] || [inf, ...(!/t$/.test(ok[0]) ? [ok[0] + 't'] : /ten$/.test(inf) ? [] : [ok[0].slice(0, -1)])];
+  const wrong = pool.filter(x => !ok.includes(x.toLowerCase())).map(x => right[0] === right[0].toUpperCase() ? x[0].toUpperCase() + x.slice(1) : x);
+  return wrong.length ? [[e[1], right, wrong, e[3]]] : [];
+});
+const lessonOf = (u, k) => { const m = /^g(\d)$/.exec(k); return m && grammar.find(x => x.id === u.gram[+m[1] - 1]); };
+V.ugame = () => {
+  const u = curU(), id = st.ug; if (!u || !GNAME[id]) return go('home');
+  main.innerHTML = `<div class="lesson"><h1>${esc(GNAME[id])}</h1><button class="pri" data-a="uplay">${ICON('play')} Play</button><div class="qactions">${nextBtn('ghost')}</div></div>`;
+};
+A.uplay = () => {
+  const u = curU(), id = st.ug; if (!u || !GNAME[id]) return;
+  gStart(id); const G = st.gm; G.unit = u.id; const ws = shuffle(clean(u.words)), before = units.slice(0, units.indexOf(u));
+  const en = w => w.en.split(/[;,]/)[0].trim();
+  if (id === 'memory') { const six = ws.slice(0, 6); G.cards = shuffle([...six.map((w, i) => ({ p: i, t: w.nl.replace(/^(de|het) /, ''), nl: w.nl })), ...six.map((w, i) => ({ p: i, t: en(w) }))]); }
+  if (id === 'dehet') { const n = unitNouns(u); G.list = shuffle(n.length >= 6 ? n : [...n, ...before.flatMap(unitNouns)].slice(0, 14)); if (!G.list.length) G.list = gNouns(); }
+  if (id === 'speed') { const old = shuffle(clean(before.slice(-3).flatMap(x => x.words))); G.list = old.map(w => { const right = en(w), wrong = shuffle(old.filter(x => en(x) !== right)).slice(0, 3).map(en); return { q: w.nl, o: shuffle([right, ...wrong]), a: right, t: `${w.nl} = ${right}` }; }); }
+  if (id === 'detect') G.list = ws.slice(0, 10).map(w => ({ say: w.nl, opts: shuffle([w.nl, ...shuffle(ws.filter(x => x !== w)).slice(0, 2).map(x => x.nl)]) }));
+  if (id === 'spot') G.list = shuffle(spotItems(lessonOf(u, st.uk))).slice(0, 8).map(([q, right, wrong, why]) => { const bad = Math.random() < .5 && wrong.length, put = w => plain(q).replace(/\s*\(.*?\)/g, '').replace('___', w).trim().replace(/^./, c => c.toUpperCase()); return { s: put(bad ? shuffle(wrong.slice())[0] : right), ok: !bad, fix: put(right), why }; });
+  V.games();
+};
+{ const vg = V.games; V.games = () => { vg(); const G = st.gm, u = G && G.unit && curU(); if (!u) return;
+  if (G.over) { const row = main.querySelector('.flash .row'); if (row) row.innerHTML = `<button class="ghost" data-a="uplay">Play again</button>${nextBtn()}`; }
+  main.querySelectorAll('[data-a=gquit]').forEach(b => b.remove()); }; }
+{ const sp = stepParts; stepParts = function (u, k) {
+  const P = sp(u, k);
+  const part = id => ({ n: GNAME[id], go: () => { st.uk = k; st.ug = id; st.gm = null; if (location.hash !== '#ugame') go('ugame'); else V.ugame(); }, on: () => st.uk === k && st.ug === id && (view === 'ugame' || (view === 'games' && !!st.gm && st.gm.unit === u.id)) });
+  const at = (name, ids, after) => { const i = P.findIndex(p => p.n === name); if (i >= 0) P.splice(i + (after ? 1 : 0), 0, ...ids.map(part)); };
+  if (k === 'recap' && units.indexOf(u) > 0) P.push(part('speed'));
+  if (k === 'read') at('Key words recap', ['memory', 'dehet'], true);
+  if (k === 'listen') at('Key words recap', ['detect'], true);
+  if (lessonOf(u, k) && spotItems(lessonOf(u, k)).length >= 4) at('Practice', ['spot']);
+  if (k === 'transfer' && AI) { const i = P.findIndex(p => p.n === 'Try it outside'); P.splice(i < 0 ? P.length : i, 0, { n: 'Chat with Ria', go: () => { st.uk = 'transfer'; st.riaUnit = u.id; startRia(); }, on: () => view === 'speak' && st.uk === 'transfer' && st.s.rp === 'ria' }); }
+  return P;
+}; }
+// the explanation leads to "Spot the mistake" first: recognise, then produce
+{ const vg = V.grammar; V.grammar = () => { vg(); if (!inUnit() || st.g.quiz) return; const X = partPos(), i = X ? X.P.findIndex(p => p.n === GNAME.spot) : -1; if (i < 0) return;
+  main.querySelectorAll('[data-a=practice]').forEach(b => { b.dataset.a = 'partgo'; b.dataset.i = i; b.textContent = `Next: ${GNAME.spot} →`; }); }; }
+{ const nb = nextBtn; nextBtn = function (cls = 'pri') {
+  if (inUnit() && (view === 'ugame' || view === 'games' || view === 'umission')) { const X = partPos(); if (X && X.i < X.P.length - 1) return `<button class="${cls}" data-a="partnext">Next: ${esc(X.P[X.i + 1].n)} →</button>`; if (view !== 'umission') { const n = unitNext(); if (n) return `<button class="${cls}" data-a="unext">${esc(n.label)}</button>`; } }
+  return nb(cls);
+}; }
+/* Ria talks about the unit you are in */
+{ const tp = tutorPrompt; tutorPrompt = function (hist, opening) { const u = st.uk === 'transfer' && curU(), p = tp(hist, opening); return u && st.riaUnit === u.id ? `${p}\nToday's topic is "${u.title}". Keep your questions on this topic and reuse these words where natural: ${u.words.slice(0, 14).map(w => w.nl).join(', ')}.` : p; }; }
+{ const vs = V.speak; V.speak = () => { vs(); if (!(inUnit() && st.uk === 'transfer' && st.s.rp === 'ria')) return;
+  main.querySelectorAll('.tabs, [data-a=rpend]').forEach(x => x.remove()); const X = partPos(); if (X && X.i < X.P.length - 1) main.insertAdjacentHTML('beforeend', `<div class="qactions"><button class="ghost" data-a="partnext">Next: ${esc(X.P[X.i + 1].n)} →</button></div>`); }; }
+/* a spoken answer: the mic has to be off before the voice can answer */
+const micOff = async () => { if (Mic.on && D) { Mic.done = null; await D.stop().catch(() => { }); } };
+{ const ct = chatTurn; chatTurn = async t => { await micOff(); return ct(t); }; }
+{ const rr = rlReply; rlReply = async (u, i) => { await micOff(); return rr(u, i); }; }
+
+/* a joke to end on, next to the real-world mission */
+{ const vm = V.umission; V.umission = () => { vm(); const u = curU(), j = u && JOKES[units.indexOf(u) % JOKES.length], host = main.querySelector('.rl'); if (!j || !host) return;
+  host.insertAdjacentHTML('beforeend', `<div class="card jokecard"><b>${ICON('smile')} Een grapje</b><div class="row" style="gap:8px;margin-top:8px;flex-wrap:nowrap">${playBtn(j.nl, 'sm')}<span>${esc(j.nl)}</span></div><details style="margin-top:8px"><summary class="small">English</summary><p style="margin:6px 0 0">${esc(j.en)}</p><p class="small muted" style="margin:4px 0 0">${esc(j.why || '')}</p></details></div>`); }; }
+
+/* the parts of a step are named, so you can see what is in it */
+const SHORTP = { 'Text and questions': 'Text', 'Key words recap': 'Words', 'Spelling practice': 'Spelling', 'Dialogue and questions': 'Dialogue', 'Listen and repeat': 'Repeat', 'Repeat the dialogue': 'Dialogue', 'Speak for a minute': '1 minute', 'Speaking video': 'Video', 'Teacher video': 'Video', 'Try it outside': 'Mission', 'Compare with a model answer': 'Compare' };
+const pname = n => SHORTP[n] || n;
+{ const pb = partBarHTML; partBarHTML = function (pos) { const h = pb(pos), X = partPos(); if (!h || !X || X.P.length < 2) return h;
+  const t = document.createElement('template'); t.innerHTML = h.trim(); const w = t.content.firstElementChild.querySelector('.pwhere');
+  w.innerHTML = X.P.map((p, j) => `<button class="pchip ${j === X.i ? 'on' : j < X.i ? 'past' : ''}" data-a="partgo" data-i="${j}" ${j === X.i ? 'aria-current="step"' : ''}>${esc(pname(p.n))}</button>`).join('');
+  return t.innerHTML; }; }
+{ const vh = V.home; V.home = () => { vh(); const u = resumePoint().u, keep = [st.uk, st.unit];
+  main.querySelectorAll('.path2 [data-a=ugo]').forEach(b => { const P = stepParts(u, b.dataset.k); if (P.length > 1) b.parentElement.querySelector('.t').insertAdjacentHTML('beforeend', `<div class="small muted">${P.map(p => esc(pname(p.n))).join(' · ')}</div>`); }); [st.uk, st.unit] = keep; }; V.course = V.home; }
 
 checkUnitGrammar();
 route();
