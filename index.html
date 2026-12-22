@@ -510,7 +510,7 @@ main{padding-bottom:96px!important}#toast{bottom:80px}.compose{bottom:62px}
 .me2{margin-top:8px}
 .rlin{display:flex;gap:8px;align-self:flex-end;width:min(100%,420px)}.rlin input{flex:1}
 
-.udict .diff{font-size:17px}.mission,.culturebar{margin-top:14px}.questbtn{margin-top:10px}
+.udict .diff{font-size:17px}.culturecard{margin-top:14px}.mission,.culturebar{margin-top:14px}.questbtn{margin-top:10px}
 </style>
 </head>
 <body>
@@ -917,7 +917,7 @@ function asideH() { const a = document.querySelector('aside'); if (a) document.d
 window.addEventListener('resize', asideH);
 function route() {
   const h = location.hash.slice(1); routed = h; if (h !== 'games' && st.gm) st.gm = null;
-  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'udict'].includes(h) ? h : 'home';
+  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'udict', 'umission'].includes(h) ? h : 'home';
   const link = ([k, nl, en]) => `<a href="#${k}" class="${k === view ? 'on' : ''}" ${k === view ? 'aria-current="page"' : ''}>${nl}<small>${en}</small></a>`;
   const extra = NAV.slice(4), inExtra = extra.some(n => n[0] === view);
   $('#nav').innerHTML = NAV.slice(0, 4).map(link).join('') +
@@ -4844,10 +4844,9 @@ function showEvidence(line, inText) {
   const L = LEARN(u.id); if (!L.new) return sb(u);
   const pl = { id: 'build-' + u.id, title: 'Sentences: ' + u.title, ex: [] };
   const tr = (s, key) => { const [en, ...nl] = s.split('|').filter(Boolean); return { e: ['t', en, nl.join('|'), ''], l: pl, part: 2, nbKey: key + en }; };
-  const order = L.order.map((s, i) => { const alts = s.split('||'), w = alts[0].replace(/[.,?!]/g, '').split(' '); if (!/^(Ik|Utrecht|Nederlands|Zwolle)$/.test(w[0])) w[0] = w[0].toLowerCase(); return { e: ['o', w.join('|'), alts.join('||'), ''], l: pl, part: 2, tiles: true, nbKey: 'wo:' + u.id + i }; });
   const earlier = shuffle(units.slice(0, units.indexOf(u)).flatMap(x => LEARN(x.id).new || [])).slice(0, 2);
   const old = shuffle(u.words.filter(w => w.ex && w.exEn && w.ex.split(' ').length >= 3 && w.ex.split(' ').length <= 10)).slice(0, 2).map(w => ({ e: ['t', w.exEn, w.ex, ''], l: pl, part: 2, nbKey: 'bd:' + w.nl }));
-  startQuiz([...order, ...shuffle([...L.new.map(s => tr(s, 'bd:')), ...earlier.map(s => tr(s, 'bd:')), ...old])], 'Write sentences · ' + u.title, null); st.g.quiz.build = u.id; V.grammar();
+  startQuiz([...shuffle([...L.new.map(s => tr(s, 'bd:')), ...earlier.map(s => tr(s, 'bd:')), ...old])], 'Write sentences · ' + u.title, null); st.g.quiz.build = u.id; V.grammar();
 }; }
 
 /* real life: your own details and your own answers */
@@ -4894,7 +4893,7 @@ V.udict = () => {
   const fast = [REDUCE[(n * 2) % REDUCE.length], REDUCE[(n * 2 + 1) % REDUCE.length]];
   main.innerHTML = `<div class="lesson"><h1>Dictation</h1>${L.map(([, nl], i) => { const r = D2.a[i];
     return `<div class="card udict"><div class="row" style="gap:8px;flex-wrap:nowrap">${playBtn(nl, 'sm')}<button class="ghost sm" data-a="say" data-t="${esc(nl)}" data-r="0.7">Slow</button><input type="text" data-ud="${i}" value="${r ? esc(r.v) : ''}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type what you hear" ${r ? 'disabled' : ''} style="flex:1">${r ? '' : `<button class="blue sm" data-a="udcheck" data-i="${i}" aria-label="Check">${ICON('check')}</button>`}</div>${r ? `<div class="diff" style="margin-top:8px">${r.pct === 100 ? `<span class="hit">${esc(nl)}</span>` : `${r.html}<div><b>${esc(nl)}</b></div>`}</div>` : ''}</div>`; }).join('')}
-  <details class="wordbar"><summary>${ICON('ear')} <b>Fast speech</b></summary>${fast.map(([w, sp]) => `<div class="row" style="gap:8px;margin-top:8px">${playBtn(w, 'sm')}<span>${esc(w)}</span><span class="muted">→</span><b>${esc(sp)}</b></div>`).join('')}</details>
+  <div class="card"><b>${ICON('ear')} Fast speech</b>${fast.map(([w, sp]) => `<div class="row" style="gap:8px;margin-top:8px">${playBtn(w, 'sm')}<span>${esc(w)}</span><span class="muted">→</span><b>${esc(sp)}</b></div>`).join('')}</div>
   <div class="qactions">${nextBtn()}</div></div>`;
 };
 A.udcheck = b => { const u = curU(), i = +b.dataset.i, v = (main.querySelector(`[data-ud="${i}"]`) || {}).value || ''; if (!v.trim()) return; const nl = dictLines(u)[i]; st.ud.a[i] = { v, ...diffWords(nl, v) }; gain(st.ud.a[i].pct === 100 ? 3 : 1, 'dict'); V.udict(); };
@@ -4917,18 +4916,38 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.da
 { const rt = renderText; renderText = function () { rt(); const u = readingExtra(); if (!u) return;
   main.querySelectorAll('[data-a=sopen]').forEach(b => (b.closest('p') || b).remove()); // no jumping out of the unit
   main.querySelectorAll('[data-a=nav][data-v=extra]').forEach(b => b.remove());
-  const c = CULT[(UX[u.id] || [])[3]]; if (c && st.r.open === (unitEp(u) || {}).id && !main.querySelector('.culturebar')) main.querySelector('.pane-text').insertAdjacentHTML('beforeend', `<details class="wordbar culturebar"><summary>${ICON('globe')} <b>${esc(c.t)}</b></summary><p style="margin:8px 0 0;line-height:1.6">${cultHTML(c)}</p></details>`);
   fitSplit(); }; }
 // arriving at the Read step again starts at the unit text
 { const us = A.ustep; A.ustep = b => { if (b.dataset.k === 'read') st.kwrc[st.unit + ':read'] = 0; us(b); }; }
 
-/* Real life: speak — take it outside the app */
-{ const vt = V.transfer; V.transfer = () => { vt(); const u = curU(), host = u && main.querySelector('.rl'); if (!host) return;
-  const x = UX[u.id] || [], m = missions[x[2]], q = QUESTS.find(z => z.id === x[1]), done = (S.umis || {})[u.id];
-  if (m) host.insertAdjacentHTML('beforeend', `<details class="wordbar mission"><summary>${ICON('map')} <b>${esc(m.t)}</b> ${done ? '<span class="tag ok">✓</span>' : ''}</summary><p style="margin:8px 0">${esc(m.d)}</p>${m.p.map(([nl]) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:nowrap">${playBtn(nl, 'sm')}<b>${esc(nl)}</b></div>`).join('')}${done ? '' : `<button class="ghost sm" data-a="umis">${ICON('check')} I did it</button>`}</details>`);
-  if (q) host.insertAdjacentHTML('beforeend', `<button class="ghost questbtn" data-a="qopen" data-id="${q.id}">${ICON('map')} ${esc(q.n)}</button>`);
+
+/* ====================== One flow through a step ====================== */
+// The orange button always goes to the next part of the step, so nothing in between is jumped over.
+{ const nb = nextBtn; nextBtn = function (cls = 'pri') {
+  if (inUnit() && (view === 'read' || view === 'listen' || view === 'udict' || view === 'transfer')) { const X = partPos(); if (X && X.i < X.P.length - 1 && X.P[X.i].on()) return `<button class="${cls}" data-a="partnext">Next: ${esc(X.P[X.i + 1].n)} →</button>`; }
+  return nb(cls);
 }; }
-A.umis = () => { (S.umis = S.umis || {})[st.unit] = dkey(); gain(10, null); save(); V.transfer(); const d = main.querySelector('.mission'); if (d) d.open = true; };
+// story episodes carry no number inside a unit
+{ const rt = renderText; renderText = function () { rt(); if (inUnit()) { const h = main.querySelector('h1'); if (h) h.textContent = h.textContent.replace(/^\d+\.\s*/, ''); } }; }
+// culture note: part of the key words page
+{ const ks = kwScreen; kwScreen = function (k, recap) { ks(k, recap); const u = curU(), c = u && k === 'read' && recap && CULT[(UX[u.id] || [])[3]];
+  if (c) main.querySelector('.grid2').insertAdjacentHTML('afterend', `<div class="card culturecard"><b>${ICON('globe')} ${esc(c.t)}</b><p style="margin:8px 0 0;line-height:1.6">${cultHTML(c)}</p></div>`); }; }
+// real life mission: its own part after the conversation
+V.umission = () => {
+  const u = curU(); if (!u) return go('home');
+  const x = UX[u.id] || [], m = missions[x[2]], q = QUESTS.find(z => z.id === x[1]), done = (S.umis || {})[u.id];
+  main.innerHTML = `<div class="rl"><h1 style="margin:0 0 6px">${esc(m.t)}</h1><p style="margin:0 0 12px">${esc(m.d)}</p>
+  <div class="card">${m.p.map(([nl, en]) => `<div class="row" style="gap:8px;margin:6px 0;flex-wrap:nowrap">${playBtn(nl, 'sm')}<b class="say" data-a="say" data-t="${esc(nl)}">${esc(nl)}</b></div>`).join('')}</div>
+  <div class="qactions">${done ? `<span class="tag ok">✓ Done</span>${nextBtn()}` : `<button class="pri" data-a="umis">${ICON('check')} I did it</button>`}${q ? `<button class="ghost" data-a="qopen" data-id="${q.id}">${ICON('map')} ${esc(q.n)}</button>` : ''}</div></div>`;
+};
+A.umis = () => { (S.umis = S.umis || {})[st.unit] = dkey(); gain(10, null); save(); V.umission(); };
+{ const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); if (k === 'transfer') P.push({ n: 'Try it outside', go: () => { if (location.hash !== '#umission') go('umission'); else V.umission(); }, on: () => view === 'umission' }); return P; }; }
+// word-order puzzles belong to grammar practice, not to writing
+{ const pr = A.practice; A.practice = b => { pr(b); const u = inUnit() && curU(), Q = st.g.quiz; if (!u || !Q || !Q.parts) return;
+  const gi = u.gram.indexOf(b.dataset.id), s = ((LEARN(u.id).order) || [])[gi]; if (!s) return;
+  const alts = s.split('||'), w = alts[0].replace(/[.,?!]/g, '').split(' '); if (!/^(Ik|Utrecht|Nederlands|Zwolle)$/.test(w[0])) w[0] = w[0].toLowerCase();
+  const l = grammar.find(x => x.id === b.dataset.id);
+  Q.items.splice(Q.parts[0], 0, { e: ['o', w.join('|'), alts.join('||'), ''], l, part: 1, tiles: true, nbKey: 'wo:' + u.id + gi }); Q.parts[0]++; renderQuiz(); }; }
 
 checkUnitGrammar();
 route();
