@@ -509,18 +509,11 @@ main{padding-bottom:96px!important}#toast{bottom:80px}.compose{bottom:62px}
 .meform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
 .me2{margin-top:8px}
 .rlin{display:flex;gap:8px;align-self:flex-end;width:min(100%,420px)}.rlin input{flex:1}
-
-.udict .diff{font-size:17px}.culturecard{margin-top:14px}.mission,.culturebar{margin-top:14px}.questbtn{margin-top:10px}
-
 /* menu: Dutch name with English underneath, so long names never push the columns out of line */
 aside nav a{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.3;padding:7px 12px}
 aside nav a small{font-size:12.5px}
 aside{overflow-y:auto}aside > *{flex:none}
 
-.pwhere{flex-wrap:wrap;gap:6px}.pchip{min-height:32px!important;padding:4px 12px;font-size:13.5px;border-radius:999px!important;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-weight:600}
-.pchip.past{color:var(--ink)}.pchip.on{background:var(--bluebg);border-color:var(--bluebg);color:#fff}
-@media(max-width:640px){.partbar .pwhere{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.pchip{flex:none}}
-.jokecard{margin-top:14px}
 .stuck{margin-top:8px}.stuck summary{cursor:pointer;color:var(--mute);font-size:14px}.stuck .row{margin-top:8px!important}
 #unitmap{display:flex;flex-direction:column;gap:2px}.um-title{font-weight:700;font-size:14px;margin:0 0 4px 8px}
 .um-step,.um-part{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:start;background:none;border:0;border-radius:6px;color:inherit;font-size:14px;padding:5px 8px;min-height:32px!important;box-shadow:none}
@@ -528,26 +521,6 @@ aside{overflow-y:auto}aside > *{flex:none}
 .um-parts{display:flex;flex-direction:column;margin-inline-start:10px;border-inline-start:1px solid var(--line);padding-inline-start:6px}
 .um-part{font-size:13.5px;color:var(--mute);min-height:28px!important}.um-part.on{background:var(--bluebg);color:#fff;font-weight:600}
 @media(max-width:860px){#unitmap{display:none}}
-.p1{max-width:680px;margin:0 auto}.p1 h1{margin:0 0 6px}.p1goal{font-size:17px;margin:0 0 14px}
-.p1 section{margin-top:34px;display:flex;flex-direction:column;gap:12px}.p1 section p{margin:0}.p1 h2{display:flex;align-items:center;gap:10px;margin:0;font-size:21px}
-.p1n{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;background:var(--bluebg);color:#fff;font-size:14px}
-.p1story p{display:flex;gap:10px;align-items:center;padding:4px 8px;border-radius:8px;font-size:18px}.p1story p.on{background:var(--panel2)}
-.p1w{background:none!important;border:0;padding:0;min-height:0!important;font:inherit;color:inherit;box-shadow:none;cursor:pointer}.p1w:hover{text-decoration:underline}
-.p1gl{min-height:1.4em;color:var(--mute)}.p1q{display:flex;flex-direction:column;gap:6px}.p1 .row{flex-wrap:wrap;gap:8px}
-.p1 button.right,.p1 button.wrong{opacity:1!important}.p1 button.right{border-color:var(--ok);background:var(--okbg)}.p1 button.wrong{border-color:var(--bad);background:var(--badbg)}
-.p1gap{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:18px;border-bottom:1px solid var(--line);padding-bottom:8px}.p1gap i{font-style:normal;font-weight:700}.p1gap.done i{color:var(--ok)}.p1gap.done .row{visibility:hidden}
-.p1tab{border-collapse:collapse}.p1tab td,.p1tab th{border:1px solid var(--line);padding:6px 12px;text-align:start}
-.p1snd{display:flex;gap:28px;flex-wrap:wrap}.p1snd>div{display:flex;flex-direction:column;gap:8px;font-size:18px}
-.p1me{display:flex;align-items:center;gap:10px;font-size:18px}.p1me span{min-width:104px}.p1me input{flex:1;min-width:0}.p1mineout{font-weight:700;font-size:18px}
-.p1end{border-top:1px solid var(--line);padding-top:18px;margin-bottom:40px}.p1end .ghost{align-self:flex-start}
-.bktabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}.bktabs button.on{background:var(--bluebg);border-color:var(--bluebg);color:#fff}
-.bkstory p{display:flex;gap:10px;align-items:center;padding:3px 8px;border-radius:8px;font-size:18px}.bkstory p.on,.bkstory p.speaking{background:var(--panel2)}.bkstory p.yourturn{background:rgba(232,89,12,.18)}.p1 .bkgl{min-height:1.4em}
-.bkwords{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.bkword{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer}.bkword small{grid-column:2;color:var(--mute)}
-.bkrow,.bkturn{display:flex;flex-direction:column;gap:6px}.bkrow .row input,.bkturn .row input{flex:1;min-width:0}.p1 .bkfb{min-height:0;color:var(--mute)}.p1 .bkfb.ok{color:var(--ok)}.p1 .bkfb.bad{color:var(--bad)}.bkfb:empty{display:none}
-.bkline{min-height:2em;border-bottom:2px dashed var(--line);font-size:18px}
-.bkcard{display:flex;gap:12px;align-items:flex-start;background:#fdf3d8;color:#3a2f1b;border-radius:6px;padding:22px 24px;font-size:20px;box-shadow:0 3px 10px rgba(0,0,0,.15);transform:rotate(-1deg)}.bkcard .p1w{color:#3a2f1b}
-.bkher{display:flex;gap:10px;align-items:center;font-size:18px}.bkcan{display:flex;gap:8px;align-items:center}.p1 textarea{width:100%;font-size:17px}.bkfoot{justify-content:space-between;margin:28px 0 40px}
-.p1link{display:flex;flex-direction:column;gap:2px;width:100%;text-align:start;margin-bottom:14px;border:2px solid var(--blue);cursor:pointer;color:inherit}
 </style>
 </head>
 <body>
@@ -584,7 +557,6 @@ aside{overflow-y:auto}aside > *{flex:none}
 <script src="a1gramx.js"></script>
 <script src="conv.js"></script>
 <script src="learn.js"></script>
-<script src="a1more.js"></script>
 <script>
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -961,7 +933,7 @@ function asideH() { const a = document.querySelector('aside'); if (a) document.d
 window.addEventListener('resize', asideH);
 function route() {
   const h = location.hash.slice(1); routed = h; if (h !== 'games' && st.gm) st.gm = null;
-  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'udict', 'umission', 'ugame', 'p1'].includes(h) ? h : 'home';
+  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf'].includes(h) ? h : 'home';
   const link = ([k, nl, en]) => `<a href="#${k}" class="${k === view ? 'on' : ''}" ${k === view ? 'aria-current="page"' : ''}>${nl}<small>${en}</small></a>`;
   const extra = NAV.slice(4), inExtra = extra.some(n => n[0] === view);
   $('#nav').innerHTML = NAV.slice(0, 4).map(link).join('') +
@@ -4887,9 +4859,10 @@ function showEvidence(line, inText) {
   const L = LEARN(u.id); if (!L.new) return sb(u);
   const pl = { id: 'build-' + u.id, title: 'Sentences: ' + u.title, ex: [] };
   const tr = (s, key) => { const [en, ...nl] = s.split('|').filter(Boolean); return { e: ['t', en, nl.join('|'), ''], l: pl, part: 2, nbKey: key + en }; };
+  const order = L.order.map((s, i) => { const alts = s.split('||'), w = alts[0].replace(/[.,?!]/g, '').split(' '); if (!/^(Ik|Utrecht|Nederlands|Zwolle)$/.test(w[0])) w[0] = w[0].toLowerCase(); return { e: ['o', w.join('|'), alts.join('||'), ''], l: pl, part: 2, tiles: true, nbKey: 'wo:' + u.id + i }; });
   const earlier = shuffle(units.slice(0, units.indexOf(u)).flatMap(x => LEARN(x.id).new || [])).slice(0, 2);
   const old = shuffle(u.words.filter(w => w.ex && w.exEn && w.ex.split(' ').length >= 3 && w.ex.split(' ').length <= 10)).slice(0, 2).map(w => ({ e: ['t', w.exEn, w.ex, ''], l: pl, part: 2, nbKey: 'bd:' + w.nl }));
-  startQuiz([...shuffle([...L.new.map(s => tr(s, 'bd:')), ...earlier.map(s => tr(s, 'bd:')), ...old])], 'Write sentences · ' + u.title, null); st.g.quiz.build = u.id; V.grammar();
+  startQuiz([...order, ...shuffle([...L.new.map(s => tr(s, 'bd:')), ...earlier.map(s => tr(s, 'bd:')), ...old])], 'Write sentences · ' + u.title, null); st.g.quiz.build = u.id; V.grammar();
 }; }
 
 /* real life: your own details and your own answers */
@@ -4922,75 +4895,9 @@ A.rlmic = b => { const u = units.find(x => x.id === st.unit), i = b.dataset.i, e
   main.querySelectorAll('.card p, .card .small.muted').forEach(x => { if (/^(The bar shows|Your average|Coverage figures|One week and one month)/.test(x.textContent.trim())) x.remove(); else if (x.children.length === 0) x.textContent = x.textContent.replace(/\s*\((you produced|words and)[^)]*\)/i, ''); });
 }; }
 
-/* ====================== Extra practice inside the units ====================== */
-// per unit: short story, city quest, mission number, culture note number
-const UX = { u1: [null, null, 0, 2], u2: ['s2', 'boodschappen', 2, 15], u3: ['s3', null, 11, 19], u4: ['s1', null, 3, 6], u10: [null, null, 11, 0], u11: [null, null, 7, 13], u12: [null, null, 1, 10], u13: [null, null, 8, 3], u14: [null, null, 9, 5], u15: [null, null, 6, 14], u16: [null, null, 9, 7], u17: [null, null, 5, 18], u18: [null, 'gemeente', 10, 21], u19: [null, null, 6, 17], u20: [null, null, 4, 12], u21: [null, null, 10, 20], u5: ['s4', 'huisarts', 8, 17], u6: ['s6', null, 4, 11], u7: ['s5', 'kamer', 8, 1], u8: [null, 'sollicitatie', 11, 4], u9: [null, 'verjaardag', 10, 8] };
+
+/* ====================== Fixes asked for after the saved version ====================== */
 const curU = () => units.find(x => x.id === st.unit);
-const readingExtra = () => { const u = inUnit() && st.uk === 'read' && curU(); return u && st.r.open && st.r.open !== u.text ? u : null; };
-
-/* Listen: a dictation of short sentences from the dialogue you just heard */
-const dictLines = u => (uDlg(u) || { lines: [] }).lines.flatMap(l => l[1].split(/(?<=[.!?])\s+/)).filter(x => { const n = x.split(' ').length; return n >= 3 && n <= 6 && !/["“”():;]/.test(x); }).slice(0, 3);
-V.udict = () => {
-  const u = curU(); if (!u) return go('home');
-  const L = dictLines(u).map(nl => ['', nl]), D2 = st.ud && st.ud.u === u.id ? st.ud : (st.ud = { u: u.id, a: {} }), n = units.indexOf(u);
-  main.innerHTML = `<div class="lesson"><h1>Dictation</h1>${L.map(([, nl], i) => { const r = D2.a[i];
-    return `<div class="card udict"><div class="row" style="gap:8px;flex-wrap:nowrap">${playBtn(nl, 'sm')}<button class="ghost sm" data-a="say" data-t="${esc(nl)}" data-r="0.7">Slow</button><input type="text" data-ud="${i}" value="${r ? esc(r.v) : ''}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type what you hear" ${r ? 'disabled' : ''} style="flex:1">${r ? '' : `<button class="blue sm" data-a="udcheck" data-i="${i}" aria-label="Check">${ICON('check')}</button>`}</div>${r ? `<div class="diff" style="margin-top:8px">${r.pct === 100 ? `<span class="hit">${esc(nl)}</span>` : `${r.html}<div><b>${esc(nl)}</b></div>`}</div>` : ''}</div>`; }).join('')}
-  <div class="qactions">${nextBtn()}</div></div>`;
-};
-A.udcheck = b => { const u = curU(), i = +b.dataset.i, v = (main.querySelector(`[data-ud="${i}"]`) || {}).value || ''; if (!v.trim()) return; const nl = dictLines(u)[i]; st.ud.a[i] = { v, ...diffWords(nl, v) }; gain(st.ud.a[i].pct === 100 ? 3 : 1, 'dict'); V.udict(); };
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.ud != null) { e.preventDefault(); A.udcheck({ dataset: { i: e.target.dataset.ud } }); } });
-
-/* the new parts in the part bar */
-{ const sp = stepParts; stepParts = function (u, k) {
-  const P = sp(u, k), x = UX[u.id] || [];
-  if (k === 'read') {
-    const key = u.id + ':' + k, on = id => () => view === 'read' && !st.kwrc[key] && st.r.open === id, open = id => () => { st.kwrc[key] = 0; Object.assign(st.r, { open: id, qa: {} }); go('read'); };
-    if (P[0]) P[0].on = on(u.text);
-    const ep = unitEp(u); if (ep) P.push({ n: 'Story', go: open(ep.id), on: on(ep.id) });
-    if (x[0] && stories.some(t => t.id === x[0])) P.push({ n: 'Short story', go: open(x[0]), on: on(x[0]) });
-  }
-  if (k === 'listen' && dictLines(u).length) P.push({ n: 'Dictation', go: () => { if (location.hash !== '#udict') go('udict'); else V.udict(); }, on: () => view === 'udict' });
-  return P;
-}; }
-// inside the story parts, "next" means the next part, not the key words of the unit text
-{ const nb = nextBtn; nextBtn = function (cls = 'pri') { return readingExtra() ? `<button class="${cls}" data-a="partnext">Next →</button>` : nb(cls); }; }
-{ const rt = renderText; renderText = function () { rt(); const u = readingExtra(); if (!u) return;
-  main.querySelectorAll('[data-a=sopen]').forEach(b => (b.closest('p') || b).remove()); // no jumping out of the unit
-  main.querySelectorAll('[data-a=nav][data-v=extra]').forEach(b => b.remove());
-  fitSplit(); }; }
-// arriving at the Read step again starts at the unit text
-{ const us = A.ustep; A.ustep = b => { if (b.dataset.k === 'read') st.kwrc[st.unit + ':read'] = 0; us(b); }; }
-
-
-/* ====================== One flow through a step ====================== */
-// The orange button always goes to the next part of the step, so nothing in between is jumped over.
-{ const nb = nextBtn; nextBtn = function (cls = 'pri') {
-  if (inUnit() && (view === 'read' || view === 'listen' || view === 'udict' || view === 'transfer')) { const X = partPos(); if (X && X.i < X.P.length - 1 && X.P[X.i].on()) return `<button class="${cls}" data-a="partnext">Next: ${esc(X.P[X.i + 1].n)} →</button>`; }
-  return nb(cls);
-}; }
-// story episodes carry no number inside a unit
-{ const rt = renderText; renderText = function () { rt(); if (inUnit()) { const h = main.querySelector('h1'); if (h) h.textContent = h.textContent.replace(/^\d+\.\s*/, ''); } }; }
-// culture note: part of the key words page
-{ const ks = kwScreen; kwScreen = function (k, recap) { ks(k, recap); const u = curU(), c = u && k === 'read' && recap && CULT[(UX[u.id] || [])[3]];
-  if (c) main.querySelector('.grid2').insertAdjacentHTML('afterend', `<div class="card culturecard"><b>${ICON('globe')} ${esc(c.t)}</b><p style="margin:8px 0 0;line-height:1.6">${cultHTML(c)}</p></div>`); }; }
-// real life mission: its own part after the conversation
-V.umission = () => {
-  const u = curU(); if (!u) return go('home');
-  const x = UX[u.id] || [], m = missions[x[2]], q = QUESTS.find(z => z.id === x[1]), done = (S.umis || {})[u.id];
-  main.innerHTML = `<div class="rl"><h1 style="margin:0 0 6px">${esc(m.t)}</h1><p style="margin:0 0 12px">${esc(m.d)}</p>
-  <div class="card">${m.p.map(([nl, en]) => `<div class="row" style="gap:8px;margin:6px 0;flex-wrap:nowrap">${playBtn(nl, 'sm')}<b class="say" data-a="say" data-t="${esc(nl)}">${esc(nl)}</b></div>`).join('')}</div>
-  <div class="qactions">${done ? `<span class="tag ok">✓ Done</span>${nextBtn()}` : `<button class="pri" data-a="umis">${ICON('check')} I did it</button>`}${q ? `<button class="ghost" data-a="qopen" data-id="${q.id}">${ICON('map')} ${esc(q.n)}</button>` : ''}</div></div>`;
-};
-A.umis = () => { (S.umis = S.umis || {})[st.unit] = dkey(); gain(10, null); save(); V.umission(); };
-{ const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); if (k === 'transfer') P.push({ n: 'Try it outside', go: () => { if (location.hash !== '#umission') go('umission'); else V.umission(); }, on: () => view === 'umission' }); return P; }; }
-// word-order puzzles belong to grammar practice, not to writing
-{ const pr = A.practice; A.practice = b => { pr(b); const u = inUnit() && curU(), Q = st.g.quiz; if (!u || !Q || !Q.parts) return;
-  const gi = u.gram.indexOf(b.dataset.id), s = ((LEARN(u.id).order) || [])[gi]; if (!s) return;
-  const alts = s.split('||'), w = alts[0].replace(/[.,?!]/g, '').split(' '); if (!/^(Ik|Utrecht|Nederlands|Zwolle)$/.test(w[0])) w[0] = w[0].toLowerCase();
-  const l = grammar.find(x => x.id === b.dataset.id);
-  Q.items.splice(Q.parts[0], 0, { e: ['o', w.join('|'), alts.join('||'), ''], l, part: 1, tiles: true, nbKey: 'wo:' + u.id + gi }); Q.parts[0]++; renderQuiz(); }; }
-
-/* ====================== Answers are read back; games and jokes in the units; named parts ====================== */
 /* real life: after your answer you hear the model reply, then the other person's next line */
 const rlSaid = {};
 async function rlReply(u, i) {
@@ -5005,168 +4912,32 @@ document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.d
   if (/^lda\d$/.test(e.target.id)) { e.preventDefault(); const b = main.querySelector(`[data-a=ldanscheck][data-i="${e.target.id.slice(3)}"]`); b && b.click(); } });
 document.addEventListener('change', e => { const u = curU(); if (u && e.target.dataset && e.target.dataset.rl != null) rlReply(u, +e.target.dataset.rl); });
 A.rlmic = b => { const u = curU(), i = b.dataset.i, el = main.querySelector(`[data-rl="${i}"]`); micStart(b, t => { el.value = t; st.rl[u.id][i] = t; rlRefresh(u); }, () => rlReply(u, +i)); };
-/* answer freely: once answered, the next question opens and is read aloud */
-{ const f = A.ldanscheck; A.ldanscheck = async b => { const i = +b.dataset.i; await f(b); const LD = st.ld; if (!LD || !(LD.ans || {})[i]) return;
-  const nx = main.querySelector('[data-a=ldq3][data-d="1"]'); if (!nx) return; nx.click(); const q = [...main.querySelectorAll('.gsplit > .card > .card')].find(x => !x.hidden), p = q && q.querySelector('[data-a=say]'); if (p) p.click(); }; }
-
-/* games sit right after what they practise */
-const GNAME = { speed: 'Warm-up: old words', memory: 'Memory match', dehet: 'De or het?', detect: 'Which word?', spot: 'Spot the mistake' };
-const unitNouns = u => u.words.filter(w => /^(de|het) [^ /]+$/.test(w.nl));
-const clean = ws => ws.filter(w => !/\//.test(w.nl) && w.en.length < 34);
-// each item: [sentence with a gap, right word, wrong words, why]
-const FORMS = { zijn: ['ben', 'bent', 'is', 'zijn'], hebben: ['heb', 'hebt', 'heeft', 'hebben'] };
-const spotItems = l => (l ? l.ex : []).flatMap(e => {
-  if (!e[1] || !e[1].includes('___')) return [];
-  if (e[0] === 'm') { const o = e[2].split('|'), right = o[e[3]]; return [[e[1], right, o.filter(x => x !== right), e[4]]]; }
-  const hint = /\((\w+)\)/.exec(e[1]); if (e[0] !== 'f' || !hint || !/(en|zijn)$/.test(hint[1]) || /(^|\s)(ze|zij)\s/i.test(e[1])) return [];
-  const ok = e[2].split('|').map(x => x.toLowerCase()), right = e[2].split('|')[0], inf = hint[1].toLowerCase();
-  if (!FORMS[inf] && ok[0] === inf) return [];
-  const pool = FORMS[inf] || [inf, ...(!/t$/.test(ok[0]) ? [ok[0] + 't'] : /ten$/.test(inf) ? [] : [ok[0].slice(0, -1)])];
-  const wrong = pool.filter(x => !ok.includes(x.toLowerCase())).map(x => right[0] === right[0].toUpperCase() ? x[0].toUpperCase() + x.slice(1) : x);
-  return wrong.length ? [[e[1], right, wrong, e[3]]] : [];
-});
-const lessonOf = (u, k) => { const m = /^g(\d)$/.exec(k); return m && grammar.find(x => x.id === u.gram[+m[1] - 1]); };
-V.ugame = () => {
-  const u = curU(), id = st.ug; if (!u || !GNAME[id]) return go('home');
-  main.innerHTML = `<div class="lesson"><h1>${esc(GNAME[id])}</h1><button class="pri" data-a="uplay">${ICON('play')} Play</button><div class="qactions">${nextBtn('ghost')}</div></div>`;
-};
-A.uplay = () => {
-  const u = curU(), id = st.ug; if (!u || !GNAME[id]) return;
-  gStart(id); const G = st.gm; G.unit = u.id; const ws = shuffle(clean(u.words)), before = units.slice(0, units.indexOf(u));
-  const en = w => w.en.split(/[;,]/)[0].trim();
-  if (id === 'memory') { const six = ws.slice(0, 6); G.cards = shuffle([...six.map((w, i) => ({ p: i, t: w.nl.replace(/^(de|het) /, ''), nl: w.nl })), ...six.map((w, i) => ({ p: i, t: en(w) }))]); }
-  if (id === 'dehet') { const n = unitNouns(u); G.list = shuffle(n.length >= 6 ? n : [...n, ...before.flatMap(unitNouns)].slice(0, 14)); if (!G.list.length) G.list = gNouns(); }
-  if (id === 'speed') { const old = shuffle(clean(before.slice(-3).flatMap(x => [...x.words, ...(x.more || [])]))); G.list = old.map(w => { const right = en(w), wrong = shuffle(old.filter(x => en(x) !== right)).slice(0, 3).map(en); return { q: w.nl, o: shuffle([right, ...wrong]), a: right, t: `${w.nl} = ${right}` }; }); }
-  if (id === 'detect') G.list = ws.slice(0, 10).map(w => ({ say: w.nl, opts: shuffle([w.nl, ...shuffle(ws.filter(x => x !== w)).slice(0, 2).map(x => x.nl)]) }));
-  if (id === 'spot') G.list = shuffle(spotItems(lessonOf(u, st.uk))).slice(0, 8).map(([q, right, wrong, why]) => { const bad = Math.random() < .5 && wrong.length, put = w => plain(q).replace(/\s*\(.*?\)/g, '').replace('___', w).trim().replace(/^./, c => c.toUpperCase()); return { s: put(bad ? shuffle(wrong.slice())[0] : right), ok: !bad, fix: put(right), why }; });
-  V.games();
-};
-{ const vg = V.games; V.games = () => { vg(); const G = st.gm, u = G && G.unit && curU(); if (!u) return;
-  if (G.over) { const row = main.querySelector('.flash .row'); if (row) row.innerHTML = `<button class="ghost" data-a="uplay">Play again</button>${nextBtn()}`; }
-  main.querySelectorAll('[data-a=gquit]').forEach(b => b.remove()); }; }
-{ const sp = stepParts; stepParts = function (u, k) {
-  const P = sp(u, k);
-  const part = id => ({ n: GNAME[id], go: () => { st.uk = k; st.ug = id; st.gm = null; if (location.hash !== '#ugame') go('ugame'); else V.ugame(); }, on: () => st.uk === k && st.ug === id && (view === 'ugame' || (view === 'games' && !!st.gm && st.gm.unit === u.id)) });
-  const at = (name, ids, after) => { const i = P.findIndex(p => p.n === name); if (i >= 0) P.splice(i + (after ? 1 : 0), 0, ...ids.map(part)); };
-  if (k === 'recap' && units.indexOf(u) > 0) P.push(part('speed'));
-  if (k === 'read') at('Key words recap', ['memory', 'dehet'], true);
-  if (k === 'listen') at('Key words recap', ['detect'], true);
-  if (lessonOf(u, k) && spotItems(lessonOf(u, k)).length >= 4) at('Practice', ['spot']);
-  if (k === 'transfer' && AI) { const i = P.findIndex(p => p.n === 'Try it outside'); P.splice(i < 0 ? P.length : i, 0, { n: 'Chat with Ria', go: () => { st.uk = 'transfer'; st.riaUnit = u.id; startRia(); }, on: () => view === 'speak' && st.uk === 'transfer' && st.s.rp === 'ria' }); }
-  return P;
-}; }
-// the explanation leads to "Spot the mistake" first: recognise, then produce
-{ const vg = V.grammar; V.grammar = () => { vg(); if (!inUnit() || st.g.quiz) return; const X = partPos(), i = X ? X.P.findIndex(p => p.n === GNAME.spot) : -1; if (i < 0) return;
-  main.querySelectorAll('[data-a=practice]').forEach(b => { b.dataset.a = 'partgo'; b.dataset.i = i; b.textContent = `Next: ${GNAME.spot} →`; }); }; }
-{ const nb = nextBtn; nextBtn = function (cls = 'pri') {
-  if (inUnit() && (view === 'ugame' || view === 'games' || view === 'umission')) { const X = partPos(); if (X && X.i < X.P.length - 1) return `<button class="${cls}" data-a="partnext">Next: ${esc(X.P[X.i + 1].n)} →</button>`; if (view !== 'umission') { const n = unitNext(); if (n) return `<button class="${cls}" data-a="unext">${esc(n.label)}</button>`; } }
-  return nb(cls);
-}; }
-/* Ria talks about the unit you are in */
-{ const tp = tutorPrompt; tutorPrompt = function (hist, opening) { const u = st.uk === 'transfer' && curU(), p = tp(hist, opening); return u && st.riaUnit === u.id ? `${p}\nToday's topic is "${u.title}". Keep your questions on this topic and reuse these words where natural: ${u.words.slice(0, 14).map(w => w.nl).join(', ')}.` : p; }; }
-{ const vs = V.speak; V.speak = () => { vs(); if (!(inUnit() && st.uk === 'transfer' && st.s.rp === 'ria')) return;
-  main.querySelectorAll('.tabs, [data-a=rpend]').forEach(x => x.remove()); }; }
-/* a spoken answer: the mic has to be off before the voice can answer */
 const micOff = async () => { if (Mic.on && D) { Mic.done = null; await D.stop().catch(() => { }); } };
 { const ct = chatTurn; chatTurn = async t => { await micOff(); return ct(t); }; }
 { const rr = rlReply; rlReply = async (u, i) => { await micOff(); return rr(u, i); }; }
+{ const um = V.ladder; V.ladder = () => { um(); main.querySelectorAll('#ldst5').forEach(e => e.remove()); }; }
+units.forEach(u => { if (ladderDone(u.id) >= 4 && !((S.units[u.id] || {}).done || {}).speak) markUnit(x => x === u, 'speak'); });
+/* real life is the end of the unit: answer from the Dutch; English only if asked for (hint, then the answer) */
+{ const vt = V.transfer; V.transfer = () => { vt(); main.querySelectorAll('.rl .cue').forEach(b => { b.dataset.cue = b.textContent; b.textContent = 'Hint'; }); }; }
+{ const sh = A.rlshow; A.rlshow = b => { if (b.dataset.cue && b.textContent === 'Hint') { b.textContent = b.dataset.cue; return; } sh(b); }; }
 
-/* a joke to end on, next to the real-world mission */
-{ const vm = V.umission; V.umission = () => { vm(); const u = curU(), j = u && JOKES[units.indexOf(u) % JOKES.length], host = main.querySelector('.rl'); if (!j || !host) return;
-  host.insertAdjacentHTML('beforeend', `<div class="card jokecard"><b>${ICON('smile')} Een grapje</b><div class="row" style="gap:8px;margin-top:8px;flex-wrap:nowrap">${playBtn(j.nl, 'sm')}<span>${esc(j.nl)}</span></div><details style="margin-top:8px"><summary class="small">English</summary><p style="margin:6px 0 0">${esc(j.en)}</p><p class="small muted" style="margin:4px 0 0">${esc(j.why || '')}</p></details></div>`); }; }
+{ const vl = V.ladder; V.ladder = () => { vl(); main.querySelectorAll('#ldst5').forEach(e => e.remove()); }; }
+// learners who already finished the four remaining stages keep the step
+units.forEach(u => { if (ladderDone(u.id) >= 4 && !((S.units[u.id] || {}).done || {}).speak) markUnit(x => x === u, 'speak'); });
 
-/* the parts of a step are named, so you can see what is in it */
-const SHORTP = { 'Text and questions': 'Text', 'Key words recap': 'Words', 'Spelling practice': 'Spelling', 'Dialogue and questions': 'Dialogue', 'Listen and repeat': 'Repeat', 'Repeat the dialogue': 'Dialogue', 'Speak for a minute': '1 minute', 'Speaking video': 'Video', 'Teacher video': 'Video', 'Try it outside': 'Mission', 'Compare with a model answer': 'Compare' };
-const pname = n => SHORTP[n] || n;
-{ const pb = partBarHTML; partBarHTML = function (pos) { const h = pb(pos), X = partPos(); if (!h || !X || X.P.length < 2) return h;
-  const t = document.createElement('template'); t.innerHTML = h.trim(); const w = t.content.firstElementChild.querySelector('.pwhere');
-  w.innerHTML = X.P.map((p, j) => `<button class="pchip ${j === X.i ? 'on' : j < X.i ? 'past' : ''}" data-a="partgo" data-i="${j}" ${j === X.i ? 'aria-current="step"' : ''}>${esc(pname(p.n))}</button>`).join('');
-  return t.innerHTML; }; }
-{ const vh = V.home; V.home = () => { vh(); const u = resumePoint().u, keep = [st.uk, st.unit];
-  main.querySelectorAll('.path2 [data-a=ugo]').forEach(b => { const P = stepParts(u, b.dataset.k); if (P.length > 1) b.parentElement.querySelector('.t').insertAdjacentHTML('beforeend', `<div class="small muted">${P.map(p => esc(pname(p.n))).join(' · ')}</div>`); }); [st.uk, st.unit] = keep; }; V.course = V.home; }
-
-/* ====================== Sentence Builder, Verb Battle, life in the Netherlands, level finale ====================== */
-Object.assign(GNAME, { build: 'Build the sentence', verb: 'Verb battle', knm: 'Life in the Netherlands', level: 'Level check' });
-const KNMU = { u1: [1], u5: [3], u6: [4], u7: [2], u8: [0], u9: [1], u10: [7], u11: [2], u12: [1], u14: [4], u17: [0], u18: [5, 6], u19: [3] };
-const knmFor = u => (KNMU[u.id] || []).flatMap(t => KNM.filter(q => q[0] === t));
-const buildItems = u => { const d = dialogues.find(x => x.id === u.dlg); return (d ? d.lines : []).flatMap(l => l[1].split(/(?<=[.?!])\s+/)).filter(s => { const n = s.split(/\s+/).length; return n >= 4 && n <= 8 && !/[,;:“”"()]/.test(s); }).map(s => { const w = s.replace(/[.?!]+$/, '').split(/\s+/); return ['o', w.join('|'), w.join(' '), '']; }); };
-const lastLevelUnit = u => units.filter(x => x.level === u.level).pop() === u;
-{ const sp = stepParts; stepParts = function (u, k) {
-  const P = sp(u, k);
-  const part = id => ({ n: GNAME[id], go: () => { st.uk = k; st.ug = id; st.gm = null; st.kn = null; if (location.hash !== '#ugame') go('ugame'); else V.ugame(); }, on: () => st.uk === k && st.ug === id && (view === 'ugame' || (view === 'games' && !!st.gm && st.gm.unit === u.id)) });
-  if (k === 'recap' && units.indexOf(u) > 0) P.push(part('verb'));
-  if (k === 'g' + u.gram.length && buildItems(u).length >= 3) { const i = P.findIndex(p => p.n === 'Practice'); if (i >= 0) P.splice(i, 0, part('build')); }
-  if (k === 'transfer' && knmFor(u).length) { const i = P.findIndex(p => p.n === 'Try it outside'); P.splice(i < 0 ? P.length : i, 0, part('knm')); }
-  if (k === 'test' && lastLevelUnit(u)) P.push(part('level'));
-  return P;
-}; }
-{ const vu = V.ugame; V.ugame = () => {
-  const u = curU(), id = st.ug; if (!u || (id !== 'knm' && id !== 'level')) return vu();
-  if (id === 'level') { main.innerHTML = `<div class="lesson"><h1>${u.level} check</h1><div class="row" style="gap:8px;flex-wrap:wrap"><button class="pri" data-a="check" data-l="${u.level}">Skills check</button><button class="blue" data-a="nav" data-v="exam">Exam practice</button></div><div class="qactions">${nextBtn('ghost')}</div></div>`; return; }
-  const K = st.kn && st.kn.u === u.id ? st.kn : (st.kn = { u: u.id, list: shuffle(knmFor(u)).slice(0, 3), i: 0, pick: null }), q = K.list[K.i];
-  if (!q) { main.innerHTML = `<div class="lesson"><h1>${GNAME.knm}</h1><p><b>Klaar.</b></p><div class="qactions">${nextBtn()}</div></div>`; return; }
-  const [, text, opts, right, why] = q, done = K.pick != null;
-  K.order = K.order && K.at === K.i ? K.order : shuffle(opts.split('|').map((o, i) => i)); K.at = K.i;
-  main.innerHTML = `<div class="lesson"><h1>${GNAME.knm}</h1><p class="big" lang="nl">${esc(text)}</p><div class="opts">${K.order.map(i => `<button data-a="knpick" data-i="${i}" ${done ? 'disabled' : ''} class="${done ? (i === right ? 'right' : i === K.pick ? 'wrong' : '') : ''}" lang="nl">${esc(opts.split('|')[i])}</button>`).join('')}</div>
-    ${done ? `<div class="res ${K.pick === right ? 'ok' : 'bad'}" lang="nl">${esc(why || '')}</div><div class="qactions"><button class="pri" data-a="knnext">Next →</button></div>` : ''}</div>`;
-}; }
-A.knpick = b => { st.kn.pick = +b.dataset.i; V.ugame(); };
-A.knnext = () => { st.kn.i++; st.kn.pick = null; V.ugame(); };
-{ const up = A.uplay; A.uplay = b => { const u = curU(), id = st.ug; if (!u || (id !== 'build' && id !== 'verb')) return up(b);
-  gStart(id); const G = st.gm; G.unit = u.id; if (id === 'build') { G.list = shuffle(buildItems(u)); G.tiles = null; G.i = 0; const e = G.list[0]; G.tiles = { e, pool: shuffle(e[1].split('|')), ans: [] }; } V.games(); }; }
-
-/* ====================== A second reading and listening per A1 unit, with the common words ====================== */
-{ const M = window.NL_A1B || {};
-  for (const u of units) {
-    const m = M[u.id]; if (!m) continue;
-    const id = 'b-' + u.id;
-    if (u.id === 'u1') continue; // Unit 1 is one story: no second text or dialogue
-    texts.push({ id, level: 'A1', title: m.t, text: m.text, gloss: {}, qs: m.qs });
-    dialogues.push({ id, level: 'A1', title: m.d, who: m.who, lines: m.lines, qs: m.dq });
-    const deck = new Map(decks.flatMap(d => d.words).map(w => [w.nl, w])), extra = m.extra.map(l => window.NL._word(l, { deck: u.id }));
-    u.moreRead = [...m.read.map(n => deck.get(n)).filter(Boolean), ...extra.filter((w, i) => i % 2 === 0)];
-    u.moreListen = [...m.listen.map(n => deck.get(n)).filter(Boolean), ...extra.filter((w, i) => i % 2 === 1)];
-    u.more = [...u.moreRead, ...u.moreListen];
-    const small = decks.find(d => d.id === 'f-a1-small'), have = new Set(small.words.map(w => w.nl)); extra.forEach(w => have.has(w.nl) || small.words.push(w));
-  }
-}
-indexWords();
-Object.assign(GNAME, { more: 'New words' });
-{ const sp = stepParts; stepParts = function (u, k) {
-  const P = sp(u, k); if (!u.more || (k !== 'read' && k !== 'listen')) return P;
-  const id = 'b-' + u.id, second = () => k === 'read' ? st.r.open === id : st.l.dlg === id;
-  P.forEach(p => { const on = p.on; p.on = () => !(view === k && second()) && on(); });
-  P.push({ n: 'New words', go: () => { st.uk = k; st.ug = 'more'; if (location.hash !== '#ugame') go('ugame'); else V.ugame(); }, on: () => st.uk === k && st.ug === 'more' && view === 'ugame' });
-  P.push({ n: k === 'read' ? 'Second text' : 'Second dialogue', go: () => {
-    st.uk = k;
-    if (k === 'read') { delete st.kwrc[u.id + ':read']; Object.assign(st.r, { open: id }); go('read'); }
-    else { delete st.kwrc[u.id + ':listen']; const G = st.gist || (st.gist = {}); (G[id] || (G[id] = {})).done = 1; Object.assign(st.l, { tab: 'dlg', dlg: id }); go('listen'); }
-  }, on: () => view === k && second() });
-  return P;
-}; }
-{ const vu = V.ugame; V.ugame = () => {
-  const u = curU(); if (st.ug !== 'more' || !u || !u.more) return vu();
-  const L = st.uk === 'listen' ? u.moreListen : u.moreRead;
-  main.innerHTML = `<div class="lesson"><h1>New words</h1><div class="grid2">${L.map(w => `<div class="card kwc" data-a="flip" tabindex="0" role="button" aria-expanded="false"><div class="row" style="gap:8px;flex-wrap:nowrap">${playBtn(w.nl, 'sm')}<b style="font-size:19px">${wordHTML(w.nl)}</b></div>${w.ex ? `<div class="small" style="margin-top:4px">${esc(w.ex)}</div>` : ''}<div class="mean2" hidden><b>${esc(w.en)}</b>${w.exEn ? `<div class="small muted">${esc(w.exEn)}</div>` : ''}</div></div>`).join('')}</div><div class="qactions">${nextBtn()}</div></div>`;
-}; }
-
-/* ====================== Fewer extras; the unit in the sidebar ====================== */
-{ const DROP = new Set([GNAME.memory, GNAME.dehet, GNAME.detect, GNAME.spot, GNAME.more]);
-  const sp = stepParts; stepParts = function (u, k) { return sp(u, k).filter(p => !DROP.has(p.n)); }; }
-/* writing lives in the grammar step: the unit's own sentences are its writing exercises */
+/* writing lives in the grammar step, with the unit's own sentences */
 { const us = uSteps; uSteps = u => us(u).filter(x => x.k !== 'build'); }
 { const pr = A.practice; A.practice = b => { pr(b); const u = inUnit() && curU(), Q = st.g.quiz; if (!u || !Q || !Q.parts) return;
-  const gi = u.gram.indexOf(b.dataset.id), all = LEARN(u.id).new || []; if (gi < 0 || !all.length) return;
+  const gi = u.gram.indexOf(b.dataset.id), L = LEARN(u.id), all = L.new || []; if (gi < 0 || !all.length) return;
   const l = grammar.find(x => x.id === b.dataset.id);
   const own = all.filter((s, i) => i % u.gram.length === gi).map(s => { const [en, ...nl] = s.split('|').filter(Boolean); return { e: ['t', en, nl.join('|'), ''], l, part: 2, nbKey: 'bd:' + en }; });
   const gram = u.id === 'u1' ? [] : Q.items.slice(Q.parts[0]).slice(0, 2);
-  Q.items.splice(Q.parts[0], Q.items.length, ...gram, ...own); Q.parts[1] = gram.length + own.length; renderQuiz(); }; }
+  Q.items.splice(Q.parts[0], Q.items.length, ...gram, ...own); Q.parts[1] = gram.length + own.length;
+  const o = (L.order || [])[gi]; if (o) { const alts = o.split('||'), w = alts[0].replace(/[.,?!]/g, '').split(' '); if (!/^(Ik|Utrecht|Nederlands|Zwolle)$/.test(w[0])) w[0] = w[0].toLowerCase(); Q.items.splice(Q.parts[0], 0, { e: ['o', w.join('|'), alts.join('||'), ''], l, part: 1, tiles: true, nbKey: 'wo:' + u.id + gi }); Q.parts[0]++; }
+  renderQuiz(); }; }
 { const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); P.forEach(p => { if (p.n === 'Translation') p.n = 'Writing'; }); return P; }; }
-/* the second text and dialogue carry their own new words, meaning on tap */
-function moreBar(list) { return `<details class="wordbar"><summary>${ICON('book')} <b>New words</b></summary><div class="chips">${list.map(w => `<button class="wchip" data-a="wchip" data-t="${esc(w.nl)}"><span>${esc(w.nl)}</span><small hidden>${esc(w.en)}</small></button>`).join('')}</div></details>`; }
-function addMoreBar(open, list) { const u = curU(), box = main.querySelector('.pane-q'); if (!u || open !== 'b-' + u.id || !box || main.querySelector('.wordbar')) return; box.insertAdjacentHTML('beforebegin', moreBar(list(u))); }
-{ const rt = renderText; renderText = function () { rt(); addMoreBar(st.r.open, u => u.moreRead || []); }; }
-{ const vl = V.listen; V.listen = () => { vl(); if (st.l.tab === 'dlg') addMoreBar(st.l.dlg, u => u.moreListen || []); }; }
+const SHORTP = { 'Text and questions': 'Text', 'Key words recap': 'Words', 'Spelling practice': 'Spelling', 'Dialogue and questions': 'Dialogue', 'Listen and repeat': 'Repeat', 'Repeat the dialogue': 'Dialogue', 'Speak for a minute': '1 minute', 'Speaking video': 'Video', 'Teacher video': 'Video', 'Try it outside': 'Mission', 'Compare with a model answer': 'Compare' };
+const pname = n => SHORTP[n] || n;
 /* the unit you are in, with its parts, under the menu */
 function unitMap() {
   const box = $('#unitmap'); if (!box) return;
@@ -5190,30 +4961,30 @@ function unitMap() {
   const t = texts.find(x => x.id === u.text), d = dialogues.find(x => x.id === u.dlg);
   delete t.easy;
   Object.assign(t, { title: 'Een kaartje op de mat',
-    text: 'Ik ben Sam en ik kom uit Engeland. Ik woon pas twee weken in Utrecht, op de Kastanjelaan, nummer twaalf. Ik werk sinds maandag als verpleegkundige in een ziekenhuis.\nIk ken mijn buren nog niet. Hiernaast hoor ik muziek. Aan de overkant spelen twee kinderen.\nVandaag ligt er een kaartje op de mat: "Welkom in de straat! Het is hier heel gezellig. Groetjes, een buur."\nVan wie is het kaartje? Ik wil het vragen, maar ik spreek nog maar een beetje Nederlands.',
-    gloss: { pas: 'only, just', sinds: 'since', verpleegkundige: 'nurse', ziekenhuis: 'hospital', ken: 'know', buren: 'neighbours', hiernaast: 'next door', hoor: 'hear', overkant: 'other side of the street', spelen: 'play', kaartje: 'little card', mat: 'doormat', gezellig: 'cosy, nice', groetjes: 'greetings', vragen: 'to ask', 'een beetje': 'a little' },
-    qs: [['Where is Sam from?', 'Morocco|England|Utrecht', 1], ['Since when has Sam worked at the hospital?', 'Monday|Two years ago|March', 0], ['Who is playing across the street?', 'Els and Tom|A dog|Two children', 2], ['What is on the doormat?', 'A newspaper|A card|A key', 1]] });
+    text: 'Hallo! Ik ben Sam. Ik kom uit Engeland en ik ben nieuw in Nederland. Ik woon pas twee weken in Utrecht, op nummer twaalf. Ik werk sinds maandag als verpleegkundige in een ziekenhuis.\nMijn huis is klein, maar gezellig. Ik heb een bed, een tafel en een grote koffer. Ik heb nog geen stoelen!\nHiernaast hoor ik muziek. Aan de overkant spelen twee kinderen. Ik ken mijn buren nog niet.\nVandaag ligt er een kaartje op de mat: "Welkom in de straat! Drink je koffie of thee? Groetjes, een buur."\nVan wie is het kaartje? Ik spreek nog maar een beetje Nederlands, en ik leer elke dag tien woorden.',
+    gloss: { nieuw: 'new', pas: 'only, just', sinds: 'since', verpleegkundige: 'nurse', ziekenhuis: 'hospital', gezellig: 'cosy, nice', tafel: 'table', koffer: 'suitcase', stoelen: 'chairs', hiernaast: 'next door', overkant: 'other side of the street', spelen: 'play', buren: 'neighbours', kaartje: 'little card', mat: 'doormat', groetjes: 'greetings', 'een beetje': 'a little', woorden: 'words' },
+    qs: [['Where is Sam from?', 'Belgium|England|Utrecht', 1], ['What is Sam’s job?', 'Nurse|Teacher|Programmer', 0], ['What does Sam not have yet?', 'A bed|A table|Chairs', 2], ['What is on the doormat?', 'A newspaper|A card|A key', 1]] });
   Object.assign(d, { title: 'Els at the door', who: ['Els', 'Sam'], lines: [
     [0, 'Hallo! Ik ben Els, je buurvrouw. Ik woon hiernaast.'], [1, 'Hoi Els, ik ben Sam. Leuk je te ontmoeten!'],
-    [0, 'Insgelijks. Woon je hier al lang?'], [1, 'Nee, ik woon hier pas twee weken. Ik kom uit Engeland.'],
-    [0, 'O, leuk! Wat doe je voor werk?'], [1, 'Ik ben verpleegkundige. En jij?'],
-    [0, 'Ik werk bij een bedrijf in de stad. Spreek je al een beetje Nederlands?'], [1, 'Een beetje. Ik leer elke dag tien woorden.'],
-    [0, 'Goed zo! Mag ik je uitnodigen? Kom gezellig koffie drinken, zaterdag of volgende week.'], [1, 'Zaterdag, graag! Is dit kaartje van jullie?'],
-    [0, 'Nee, het is niet van ons. Tot zaterdag!']],
-    qs: [['How long has Sam lived there?', 'Two weeks|Two years|Since March', 0], ['Where does Els work?', 'At a hospital|At a company|At a school', 1], ['What does Els invite Sam for?', 'Dinner|A walk|Coffee', 2], ['Is the card from Els and Tom?', 'No|Yes|Only from Tom', 0]] });
+    [0, 'Insgelijks. Hoe spel je je naam?'], [1, 'S, A, M.'],
+    [0, 'Waar kom je vandaan, Sam?'], [1, 'Ik kom uit Engeland. En jij?'],
+    [0, 'Ik kom uit Utrecht. Wat doe je voor werk?'], [1, 'Ik ben verpleegkundige. En wat doe jij?'],
+    [0, 'Ik werk bij een bedrijf in de stad. Spreek je al een beetje Nederlands?'], [1, 'Een beetje. Is dit kaartje van jou?'],
+    [0, 'Nee, niet van mij. Mag ik je uitnodigen? Kom zaterdag of volgende week gezellig koffie drinken.'], [1, 'Ja, graag! Tot zaterdag!']],
+    qs: [['Where does Els live?', 'Next door|Across the street|In England', 0], ['Where does Els work?', 'At a hospital|At a company|At a school', 1], ['Is the card from Els?', 'Yes|We don’t know|No', 2], ['What does Els invite Sam for?', 'Coffee|Dinner|A walk', 0]] });
   const ex = {
     'hiernaast': '[Hiernaast] hoor ik muziek.|I hear music next door.', 'leuk je te ontmoeten': '[Leuk je te ontmoeten]!|Nice to meet you!', 'wonen': 'Ik [woon] pas twee weken in Utrecht.|I have only lived in Utrecht for two weeks.',
     'pas': 'Ik woon [pas] twee weken in Utrecht.|I have only lived in Utrecht for two weeks.', 'komen uit': 'Ik [kom uit] Engeland.|I come from England.', 'het bedrijf': 'Ik werk bij een [bedrijf] in de stad.|I work at a company in town.',
     'spreken': '[Spreek] je al een beetje Nederlands?|Do you speak a little Dutch yet?', 'een beetje': 'Ik spreek nog maar [een beetje] Nederlands.|I only speak a little Dutch so far.', 'de buurvrouw': 'Ik ben Els, je [buurvrouw].|I am Els, your neighbour.',
     'sinds': 'Ik werk [sinds] maandag in een ziekenhuis.|I have worked at a hospital since Monday.', 'de kinderen': 'Aan de overkant spelen twee [kinderen].|Two children are playing across the street.', 'de verpleegkundige': 'Ik ben [verpleegkundige].|I am a nurse.',
-    'uitnodigen': 'Mag ik je [uitnodigen]?|May I invite you?', 'gezellig': 'Kom [gezellig] koffie drinken.|Come for a nice cup of coffee.', 'het woord': 'Ik leer elke dag tien [woorden].|I learn ten words every day.',
+    'uitnodigen': 'Mag ik je [uitnodigen]?|May I invite you?', 'gezellig': 'Mijn huis is klein, maar [gezellig].|My house is small but cosy.', 'het woord': 'Ik leer elke dag tien [woorden].|I learn ten words every day.',
     'volgende week': 'Zaterdag of [volgende week].|Saturday or next week.' };
   u.words = u.words.map(w => { const e = ex[w.nl]; if (!e) return w; const [nl, en] = e.split('|'); return W(`${w.nl}|${w.en}|${nl}|${en}`, { deck: u.id }); });
-  window.NL_LEARN.u1 = { ev: { t: [0, 2, 5, 6], d: [3, 6, 8, 10] }, gist: ['Buying coffee in a café', 'A first day at work'],
-    no: { 1: ['Hoi Els, ik ben Tom. Tot ziens!', 'Nee, dank je. Ik drink geen koffie.'], 3: ['Ja, ik woon hier al tien jaar.', 'Nee, ik woon niet in Nederland.'], 5: ['Ik woon in een ziekenhuis.', 'Ik ben twee weken. En jij?'], 7: ['Nee, ik ben geen Els.', 'Ja, ik woon hiernaast.'], 9: ['Zaterdag? Nee, ik ben Sam.', 'Ja, ik werk bij een bedrijf.'] },
-    new: ['I am Sam.|Ik ben Sam.', 'I live in Utrecht.|Ik woon in Utrecht.', 'I am new here.|Ik ben hier nieuw.||Ik ben nieuw hier.', 'I work in a hospital.|Ik werk in een ziekenhuis.', 'I have a card.|Ik heb een kaartje.||Ik heb een kaart.', 'Els and Tom live next door.|Els en Tom wonen hiernaast.', 'Are you my neighbour?|Ben je mijn buur?||Ben jij mijn buur?||Ben je mijn buurvrouw?||Ben je mijn buurman?||Bent u mijn buur?', 'Do you live here?|Woon je hier?||Woon jij hier?||Woont u hier?'],
+  window.NL_LEARN.u1 = { ev: { t: [2, 4, 7, 11], d: [0, 8, 10, 10] }, gist: ['Buying coffee in a café', 'A first day at work'],
+    no: { 1: ['Nee, dank je. Ik drink geen koffie.', 'Hoi Els, ik ben Tom. Tot ziens!'], 3: ['Ik woon op nummer twaalf.', 'Nee, ik spel niet.'], 5: ['Ik ga naar Engeland. Dag!', 'Ik ben twee weken. En jij?'], 7: ['Ik woon in een ziekenhuis.', 'Ja, ik heb een kaartje.'], 9: ['Nee, ik ben geen Els.', 'Ja, ik drink thee. Tot ziens!'], 11: ['Zaterdag? Nee, ik ben Sam.', 'Ik werk bij een bedrijf.'] },
+    new: ['I am Sam.|Ik ben Sam.', 'Where do you live?|Waar woon je?||Waar woon jij?||Waar woont u?', 'I am new here.|Ik ben hier nieuw.||Ik ben nieuw hier.', 'Where do you come from?|Waar kom je vandaan?||Waar kom jij vandaan?||Waar komt u vandaan?', 'I have a small house.|Ik heb een klein huis.', 'What do you do for work?|Wat doe je voor werk?||Wat doe jij voor werk?||Wat doet u voor werk?', 'Are you my neighbour?|Ben je mijn buur?||Ben jij mijn buur?||Ben je mijn buurvrouw?||Ben je mijn buurman?||Bent u mijn buur?', 'I live in Utrecht.|Ik woon in Utrecht.'],
     order: ['Ik ben nieuw in de straat.', 'Ik woon pas twee weken in Utrecht.||Pas twee weken woon ik in Utrecht.'] };
-  window.NL_CONV.u1 = ['Fatima', 'Hoi! Jij bent de nieuwe buur, toch? Hoe heet jij?', 'Say your name|Hoi! Ik heet Sam. En jij?', 'Ik ben Fatima. Ik woon aan de overkant, met mijn twee kinderen.', 'Say: nice to meet you|Leuk je te ontmoeten, Fatima.', 'Insgelijks. Sorry, hoe spel je je naam?', 'Spell your name|S, A, M. Sam.', 'Dank je. Waar kom je vandaan, Sam?', 'Say your country|Ik kom uit Engeland.', 'O, leuk! En waar woon je nu?', 'Say where you live|Ik woon nu in Utrecht, hier in de straat.', 'Fijn, een nieuwe buur! Wat doe je voor werk?', 'Say your job|Ik werk als verpleegkundige in het ziekenhuis.', 'Wat een mooi werk! Heb jij nog een vraag voor mij?', 'Ask if the card is from Fatima|Ja. Is dit kaartje van jou?', 'Nee, niet van mij. Wat gek! Wil je nog koffie?', 'Say yes and thank Fatima|Ja, graag. Dank je wel!'];
+  window.NL_CONV.u1 = ['Fatima', 'Hoi! Jij bent de nieuwe buur, toch? Hoe heet jij?', 'Say your name|Hoi! Ik heet Sam.', 'Ik ben Fatima. Ik woon aan de overkant, met mijn twee kinderen.', 'Say: nice to meet you|Leuk je te ontmoeten, Fatima.', 'Insgelijks. Waar kom je vandaan?', 'Say your country, and ask her back|Ik kom uit Engeland. En jij?', 'Ik kom uit Marokko, maar ik woon hier al lang.', 'Ask what she does for work|Wat doe je voor werk?', 'Ik werk als lerares. En jij?', 'Say your job|Ik werk als verpleegkundige in het ziekenhuis.', 'Wat een mooi werk! Heb jij nog een vraag voor mij?', 'Ask if the card is from her|Ja. Is dit kaartje van jou?', 'Nee, niet van mij. Wat gek! Wil je nog koffie?', 'Say yes and thank her|Ja, graag. Dank je wel!'];
   Object.assign(writing[u.write], { title: 'Reply to the card', prompt: 'Je weet niet van wie het kaartje is. Schrijf een briefje voor op je deur, 5–6 zinnen: bedank de buur, zeg je naam, je land, waar je woont en je werk of studie, en vraag wie de buur is.',
     model: 'Hallo buur! Dank je wel voor het kaartje. Ik ben Sam en ik kom uit Engeland. Ik woon op nummer twaalf. Ik werk als verpleegkundige. Wie ben jij? Kom je een keer koffie drinken?' });
   Object.assign(transfers.u1, { title: 'Coffee at Els and Tom\'s', who: 'Fatima, a neighbour you have not met', sit: 'You are having coffee at Els and Tom\'s. A neighbour from across the street sits next to you.',
@@ -5243,136 +5014,6 @@ function unitMap() {
   window.NL_TASKS.u1[4] = 'Hallo allemaal! Ik heet Sam en ik kom uit Engeland. Ik woon sinds twee weken in Utrecht. Ik ben verpleegkundige en ik leer elke dag Nederlands. Tot volgende week!';
 }
 indexWords();
-{ const sp = stepParts; stepParts = function (u, k) {
-  let P = sp(u, k).filter(p => p.n !== GNAME.verb);
-  if (u.id !== 'u1') return P;
-  P = P.filter(p => p.n !== 'Story' && p.n !== GNAME.knm); // the civics questions do not belong to this story
-  if (k === 'transfer') P = P.map(p => p.n !== 'Chat with Ria' ? p : { n: 'Chat with Els', go: () => { const r = roleplays.find(x => x.id === u.rp); st.uk = 'transfer'; Object.assign(st.s, { tab: 'chat', rp: r.id, chat: [{ text: r.start, en: '' }], wait: false, src: null, stage: null }); go('speak'); }, on: () => view === 'speak' && st.uk === 'transfer' && st.s.rp === u.rp });
-  return P;
-}; }
-{ const vs = V.speak; V.speak = () => { vs(); if (inUnit() && st.uk === 'transfer' && st.unit === 'u1' && st.s.rp === units[0].rp) main.querySelectorAll('.tabs, [data-a=rpend]').forEach(x => x.remove()); }; }
-{ const vm = V.umission; V.umission = () => { vm(); if (st.unit === 'u1') main.querySelectorAll('.jokecard').forEach(x => x.remove()); }; }
-
-/* real life is the end of the unit: answer from the Dutch; English only if asked for (hint, then the answer) */
-{ const vt = V.transfer; V.transfer = () => { vt(); main.querySelectorAll('.rl .cue').forEach(b => { b.dataset.cue = b.textContent; b.textContent = 'Hint'; }); }; }
-{ const sh = A.rlshow; A.rlshow = b => { if (b.dataset.cue && b.textContent === 'Hint') { b.textContent = b.dataset.cue; return; } sh(b); }; }
-
-{ const vl = V.ladder; V.ladder = () => { vl(); main.querySelectorAll('#ldst5').forEach(e => e.remove()); }; }
-// learners who already finished the four remaining stages keep the step
-units.forEach(u => { if (ladderDone(u.id) >= 4 && !((S.units[u.id] || {}).done || {}).speak) markUnit(x => x === u, 'speak'); });
-
-/* ====================== Unit 1 as a chapter in four parts: story, then practice ====================== */
-const BOOK = [
-{ t: 'Een nieuwe straat', en: 'A new street', goal: 'introduce yourself: your name, where you are from and where you live', blocks: [
-  ['listen', 'The story', 'Listen first without reading, then read along. Tap a word to see what it means.', [[0, 'Hallo! Ik ben Sam.'], [0, 'Ik kom uit Engeland en ik ben nieuw in Nederland.'], [0, 'Ik woon nu in Utrecht, op nummer twaalf.'], [0, 'Ik werk sinds maandag als verpleegkundige in een ziekenhuis.'], [0, 'Mijn huis is klein, maar gezellig.'], [0, 'Ik heb een bed, een tafel en een grote koffer.'], [0, 'Ik heb nog geen stoelen!'], [0, 'Hiernaast hoor ik muziek.'], [0, 'Aan de overkant spelen twee kinderen.'], [0, 'Ik ken mijn buren nog niet.'], [0, 'Ik spreek een beetje Nederlands, en ik leer elke dag tien woorden.']],
-    [['Where is Sam from?', 'England', 'Utrecht', 'Belgium'], ['What is Sam’s job?', 'Nurse', 'Teacher', 'Programmer'], ['What does Sam not have yet?', 'Chairs', 'A bed', 'A table'], ['Does Sam know the neighbours?', 'Not yet', 'Yes, all of them', 'Only the children']]],
-  ['words', 'Words from the story', [['nieuw', 'new'], ['wonen', 'to live'], ['werken', 'to work'], ['sinds', 'since'], ['de verpleegkundige', 'nurse'], ['het ziekenhuis', 'hospital'], ['gezellig', 'cosy, nice'], ['de tafel', 'table'], ['de stoel', 'chair'], ['de koffer', 'suitcase'], ['hiernaast', 'next door'], ['de buren', 'neighbours'], ['de overkant', 'other side of the street'], ['het woord', 'word']]],
-  ['gaps', 'Ben or heb?', 'Sam says ik ben (I am) and ik heb (I have). Choose.', [['Ik ___ Sam.', 'ben', 'heb'], ['Ik ___ een grote koffer.', 'heb', 'ben'], ['Ik ___ nieuw in Nederland.', 'ben', 'heb'], ['Ik ___ geen stoelen.', 'heb', 'ben'], ['Jij ___ mijn buur.', 'bent', 'ben'], ['___ jij nieuw hier?', 'Ben', 'Bent'], ['Het huis ___ klein.', 'is', 'ben'], ['De buurvrouw ___ een hond.', 'heeft', 'heb'], ['Wij ___ buren.', 'zijn', 'is'], ['De kinderen ___ een bal.', 'hebben', 'heeft']],
-    [['', 'zijn', 'hebben'], ['ik', 'ben', 'heb'], ['jij', 'bent (ben jij?)', 'hebt (heb jij?)'], ['hij, zij, het', 'is', 'heeft'], ['wij, jullie, zij', 'zijn', 'hebben']]],
-  ['type', 'Now write it', 'Write in Dutch.', [['I am new here.', 'Ik ben hier nieuw|Ik ben nieuw hier'], ['I have a small house.', 'Ik heb een klein huis'], ['Are you a nurse?', 'Ben je verpleegkundige|Ben jij verpleegkundige|Bent u verpleegkundige'], ['We have two children.', 'Wij hebben twee kinderen|We hebben twee kinderen']]],
-  ['sounds', 'Sound it out', [['ui', ['huis', 'uit', 'buurvrouw']], ['ij · ei', ['zijn', 'klein', 'tijd']], ['g · ch', ['nog', 'geen', 'gezellig']], ['oe', ['hoor', 'woord', 'koe']]].slice(0, 3)],
-  ['free', 'Now you', 'Introduce yourself in three sentences.', [['name', 'Ik ben', 'Sam'], ['country', 'Ik kom uit', 'Engeland'], ['city', 'Ik woon in', 'Utrecht']]],
-  ['hook', 'That evening there is something on the doormat.', 'Een kaartje… van wie?']] },
-{ t: 'Het kaartje', en: 'The card', goal: 'say what people do and where they live', blocks: [
-  ['recall', [['I am new.', 'Ik ben nieuw'], ['I have a suitcase.', 'Ik heb een koffer'], ['I live in Utrecht.', 'Ik woon in Utrecht']]],
-  ['card', 'Welkom in de straat! Het is hier heel gezellig. Drink je koffie of thee? Groetjes, een buur.'],
-  ['listen', 'Who sent it?', 'Read and listen.', [[0, 'Op de mat ligt een kaartje.'], [0, 'Er staat geen naam op.'], [0, 'Van wie is het?'], [0, 'Ik kijk uit het raam.'], [0, 'Links woont een vrouw met een hond.'], [0, 'Zij werkt in de tuin.'], [0, 'Rechts woont een man. Hij drinkt koffie bij het raam.'], [0, 'Aan de overkant spelen de kinderen met een bal.'], [0, 'Hun moeder roept: “Kom je eten?”'], [0, 'Ik wil het vragen, maar ik durf niet goed.']],
-    [['Is there a name on the card?', 'No', 'Yes, Els', 'Yes, Tom'], ['Who works in the garden?', 'The woman with the dog', 'The man', 'Sam'], ['Where does the man drink coffee?', 'By the window', 'In the garden', 'At work'], ['What does the mother ask?', 'Are you coming to eat?', 'Where is the ball?', 'Do you want coffee?']]],
-  ['words', 'New words', [['het kaartje', 'card'], ['de naam', 'name'], ['het raam', 'window'], ['links', 'on the left'], ['rechts', 'on the right'], ['de vrouw', 'woman'], ['de man', 'man'], ['de hond', 'dog'], ['de tuin', 'garden'], ['drinken', 'to drink'], ['eten', 'to eat'], ['vragen', 'to ask']]],
-  ['spell', 'Spell it', [['Ik ___ in Utrecht.', 'woon', 'live'], ['Ik werk in een ___.', 'ziekenhuis', 'hospital'], ['Mijn huis is klein, maar ___.', 'gezellig', 'cosy'], ['Ik ken mijn ___ nog niet.', 'buren', 'neighbours'], ['Ik kijk uit het ___.', 'raam', 'window']]],
-  ['gaps', 'He lives, we live', 'Look at the story: ik woon, zij woont, de kinderen spelen. Choose.', [['Ik ___ in Utrecht.', 'woon', 'woont'], ['De vrouw ___ in de tuin.', 'werkt', 'werk'], ['De man ___ koffie.', 'drinkt', 'drinken'], ['De kinderen ___ met een bal.', 'spelen', 'speelt'], ['Ik ___ uit het raam.', 'kijk', 'kijkt'], ['Jij ___ goed Nederlands.', 'spreekt', 'spreek'], ['___ jij koffie?', 'Drink', 'Drinkt'], ['Wij ___ elke dag.', 'leren', 'leer']],
-    [['', 'wonen', 'werken'], ['ik', 'woon', 'werk'], ['jij, hij, zij', 'woont', 'werkt'], ['wij, jullie, zij', 'wonen', 'werken'], ['question', 'woon jij?', 'werk jij?']]],
-  ['order', 'Put it in order', 'The verb comes second.', ['Links woont een vrouw.', 'Ik leer elke dag tien woorden.', 'De man drinkt koffie bij het raam.', 'Woon jij in Utrecht?']],
-  ['type', 'Write it', 'Write in Dutch.', [['She works in the garden.', 'Zij werkt in de tuin|Ze werkt in de tuin'], ['He drinks coffee.', 'Hij drinkt koffie'], ['Do you live here?', 'Woon je hier|Woon jij hier|Woont u hier'], ['The children are playing.', 'De kinderen spelen']]],
-  ['hook', 'The doorbell rings.', 'Ding-dong!']] },
-{ t: 'Aan de deur', en: 'At the door', goal: 'greet someone, ask them questions and spell your name', blocks: [
-  ['recall', [['He drinks coffee.', 'Hij drinkt koffie'], ['Do you live here?', 'Woon je hier|Woon jij hier|Woont u hier'], ['I have no chairs.', 'Ik heb geen stoelen']]],
-  ['listen', 'Els at the door', 'Listen twice before you look at the text.', [[0, 'Hallo! Ik ben Els, je buurvrouw. Ik woon hiernaast.'], [1, 'Hoi Els, ik ben Sam. Leuk je te ontmoeten!'], [0, 'Insgelijks. Hoe spel je je naam?'], [1, 'S, A, M.'], [0, 'Waar kom je vandaan, Sam?'], [1, 'Ik kom uit Engeland. En jij?'], [0, 'Ik kom uit Utrecht. Wat doe je voor werk?'], [1, 'Ik ben verpleegkundige. En wat doe jij?'], [0, 'Ik werk bij een bedrijf in de stad.'], [1, 'Is dit kaartje van jou?'], [0, 'Nee, niet van mij. Mag ik je uitnodigen?'], [0, 'Kom zaterdag gezellig koffie drinken.'], [1, 'Ja, graag! Tot zaterdag!']],
-    [['Where does Els live?', 'Next door', 'Across the street', 'In England'], ['Where does Els work?', 'At a company', 'At a hospital', 'At a school'], ['Is the card from Els?', 'No', 'Yes', 'We don’t know'], ['When is coffee?', 'Saturday', 'Today', 'Monday']], true],
-  ['words', 'Useful phrases', [['Leuk je te ontmoeten.', 'Nice to meet you.'], ['Insgelijks.', 'Likewise.'], ['Hoe spel je dat?', 'How do you spell that?'], ['Waar kom je vandaan?', 'Where are you from?'], ['Wat doe je voor werk?', 'What do you do for work?'], ['En jij?', 'And you?'], ['Kun je dat herhalen?', 'Can you repeat that?'], ['Iets langzamer, alsjeblieft.', 'A bit slower, please.'], ['Ja, graag!', 'Yes, please!'], ['Tot zaterdag!', 'See you Saturday!']]],
-  ['repeat', 'Say Sam’s lines', 'Press play. After each of your lines there is a pause: say it.'],
-  ['gaps', 'Ask the question', 'Choose the first word.', [['___ heet je?', 'Hoe', 'Waar'], ['___ kom je vandaan?', 'Waar', 'Wat'], ['___ doe je voor werk?', 'Wat', 'Wie'], ['___ woon je?', 'Waar', 'Hoe'], ['___ is dat? Dat is Els.', 'Wie', 'Waar']]],
-  ['type', 'Ask it yourself', 'Els answers. What was the question?', [['“Ik heet Els.”', 'Hoe heet je|Hoe heet jij'], ['“Ik woon hiernaast.”', 'Waar woon je|Waar woon jij'], ['“Ik kom uit Utrecht.”', 'Waar kom je vandaan|Waar kom jij vandaan'], ['“Ik werk bij een bedrijf.”', 'Wat doe je voor werk|Wat doe jij voor werk|Waar werk je|Waar werk jij']]],
-  ['letters', 'Spell your name'],
-  ['hook', 'Saturday, ten o’clock. Els has another guest.', 'Wie is dat?']] },
-{ t: 'Koffie bij Els', en: 'Coffee at Els’s', goal: 'have a short conversation without help', blocks: [
-  ['recall', [['Where are you from?', 'Waar kom je vandaan|Waar kom jij vandaan|Waar komt u vandaan'], ['What do you do for work?', 'Wat doe je voor werk|Wat doe jij voor werk|Wat doet u voor werk'], ['Nice to meet you.', 'Leuk je te ontmoeten|Leuk om je te ontmoeten|Aangenaam']]],
-  ['talk', 'Meet Fatima', 'Answer from what she says. No English unless you ask for it.', [['Hoi! Jij bent de nieuwe buur, toch? Hoe heet jij?', 'Say your name', 'Ik ben Sam.'], ['Ik ben Fatima. Ik woon aan de overkant, met mijn twee kinderen.', 'Say: nice to meet you', 'Leuk je te ontmoeten, Fatima.'], ['Insgelijks. Waar kom je vandaan?', 'Say your country, and ask her back', 'Ik kom uit Engeland. En jij?'], ['Ik kom uit Marokko, maar ik woon hier sinds maart.', 'Ask what she does for work', 'Wat doe je voor werk?'], ['Ik werk als lerares. En jij?', 'Say your job', 'Ik ben verpleegkundige.'], ['Wat een mooi werk! Heb jij nog een vraag voor mij?', 'Ask if the card is from her', 'Ja. Is dit kaartje van jou?'], ['Nee, niet van mij. Wat gek! Wil je nog koffie?', 'Say yes and thank her', 'Ja, graag. Dank je wel!']]],
-  ['els', 'Keep talking (optional)'],
-  ['write', 'Leave a note on your door', 'Not Els, not Fatima… Write 4–6 sentences to the unknown neighbour: thank them, say who you are, and ask who they are.', 'Hallo buur! Dank je wel voor het kaartje. Ik ben Sam en ik kom uit Engeland. Ik woon op nummer twaalf. Wie ben jij? Kom je een keer koffie drinken?', ['I thanked the neighbour', 'I said my name and where I am from', 'I said where I live or what I do', 'I asked a question']],
-  ['can', 'What can you do now?', ['Say who you are, where you are from and where you live', 'Say what you do', 'Ask someone about themselves', 'Spell your name']],
-  ['hook', 'The next morning your note is gone. Under the door lies a new card.', '“Kijk in de tuin.”']] }
-];
-const BGL = { hallo: 'hello', ik: 'I', ben: 'am', kom: 'come', uit: 'from, out of', engeland: 'England', en: 'and', nieuw: 'new', nederland: 'the Netherlands', woon: 'live', nu: 'now', op: 'on, at', nummer: 'number', twaalf: 'twelve', werk: 'work', sinds: 'since', maandag: 'Monday', als: 'as', verpleegkundige: 'nurse', een: 'a', ziekenhuis: 'hospital', mijn: 'my', huis: 'house', is: 'is', klein: 'small', maar: 'but', gezellig: 'cosy', heb: 'have', bed: 'bed', tafel: 'table', grote: 'big', koffer: 'suitcase', nog: 'yet', geen: 'no', stoelen: 'chairs', hiernaast: 'next door', hoor: 'hear', muziek: 'music', aan: 'on', de: 'the', overkant: 'other side', spelen: 'play', twee: 'two', kinderen: 'children', ken: 'know', buren: 'neighbours', niet: 'not', spreek: 'speak', beetje: 'bit', leer: 'learn', elke: 'every', dag: 'day', tien: 'ten', woorden: 'words', mat: 'doormat', ligt: 'lies', kaartje: 'card', er: 'there', staat: 'stands', naam: 'name', van: 'of, from', wie: 'who', het: 'it, the', kijk: 'look', raam: 'window', links: 'on the left', rechts: 'on the right', woont: 'lives', vrouw: 'woman', man: 'man', met: 'with', hond: 'dog', zij: 'she', werkt: 'works', in: 'in', tuin: 'garden', hij: 'he', drinkt: 'drinks', koffie: 'coffee', bij: 'by, at', bal: 'ball', hun: 'their', moeder: 'mother', roept: 'calls', je: 'you', eten: 'eat', wil: 'want', vragen: 'ask', durf: 'dare', goed: 'really, good' };
-const bk = () => st.bk || (st.bk = { i: (S.book || {}).i || 0, v: {} });
-const bkw = line => line.split(' ').map(w => { const g = BGL[w.toLowerCase().replace(/[^a-zà-ÿ]/g, '')]; return g ? `<button class="p1w" data-a="bkword" data-en="${esc(g)}">${esc(w)}</button>` : esc(w); }).join(' ');
-const bkOK = (v, a) => a.split('|').some(x => norm(x) === norm(v));
-const bkField = (b, i, attrs = '') => `<input type="text" data-bk="${b}-${i}" autocomplete="off" autocapitalize="off" spellcheck="false" ${attrs}>`;
-function bkBlock(B, b, P) {
-  const [type, a, c, d, e] = B, btns = (list, k, i) => list.map(o => `<button class="ghost sm" data-a="bkpick" data-b="${k}" data-i="${i}" data-v="${esc(o)}">${esc(o)}</button>`).join('');
-  const H = t => `<h2>${esc(t)}</h2>`, lead = t => `<p class="muted">${esc(t)}</p>`;
-  const typed = (rows, label) => rows.map(([en, ans, hint], i) => `<div class="bkrow"><label lang="nl">${esc(en)}${hint ? ` <span class="small muted">${esc(hint)}</span>` : ''}</label><div class="row">${bkField(b, i, `aria-label="${esc(label)}"`)}<button class="ghost sm" data-a="bkcheck" data-b="${b}" data-i="${i}">Check</button></div><p class="bkfb" aria-live="polite"></p></div>`).join('');
-  if (type === 'listen') { const two = c.length > 0 && d.some(l => l[0] === 1); return H(a) + lead(c) + `<div class="row"><button class="pri" data-a="bkplay" data-b="${b}">${ICON('play')} Play</button><button class="ghost" data-a="bkshow" aria-expanded="false">Show the text</button></div><div class="bkstory" lang="nl" hidden>${d.map((l, i) => `<p data-i="${i}">${playBtn(l[1], 'sm')}<span>${two ? `<b>${l[0] ? 'Sam' : 'Els'}:</b> ` : ''}${bkw(l[1])}</span></p>`).join('')}</div><p class="bkgl muted" aria-live="polite"></p>${e.map(([q, ...o], i) => `<div class="bkrow"><b>${esc(q)}</b><div class="row">${btns(shuffle(o.slice()), b, i)}</div></div>`).join('')}`; }
-  if (type === 'words') return H(a) + `<div class="bkwords">${c.map(([nl, en]) => `<div class="bkword" data-a="bkflip" role="button" tabindex="0" aria-expanded="false">${playBtn(nl, 'sm')}<b lang="nl">${esc(nl)}</b><small hidden>${esc(en)}</small></div>`).join('')}</div>`;
-  if (type === 'gaps') return H(a) + lead(c) + d.map((g, i) => `<div class="p1gap" lang="nl"><span>${esc(g[0]).replace('___', '<i>…</i>')}</span><span class="row">${btns(i % 2 ? [g[2], g[1]] : [g[1], g[2]], b, i)}</span></div>`).join('') + (e ? `<table class="p1tab" lang="nl" hidden>${e.map((r, i) => `<tr>${r.map(x => i ? `<td>${x}</td>` : `<th>${x}</th>`).join('')}</tr>`).join('')}</table>` : '');
-  if (type === 'type') return H(a) + lead(c) + typed(d, 'Your Dutch');
-  if (type === 'recall') return H('From last time') + typed(a, 'Your Dutch');
-  if (type === 'spell') return H(a) + typed(c.map(([s, w, en]) => [s, w, en]), 'Missing word');
-  if (type === 'order') return H(a) + lead(c) + d.map((s, i) => { const w = s.replace(/[.?!]$/, '').split(' '); let m = shuffle(w.slice()); if (m.join() === w.join()) m = m.reverse(); return `<div class="bkrow bkorder" data-b="${b}" data-i="${i}"><div class="bkline" lang="nl"></div><div class="row">${m.map(x => `<button class="ghost sm" data-a="bktile">${esc(x)}</button>`).join('')}<button class="ghost sm" data-a="bkundo">Undo</button></div><p class="bkfb"></p></div>`; }).join('');
-  if (type === 'sounds') return H(a) + `<div class="p1snd" lang="nl">${c.map(([s, ws]) => `<div><b>${s}</b>${ws.map(w => `<span class="row">${playBtn(w, 'sm')}${w}</span>`).join('')}</div>`).join('')}</div>`;
-  if (type === 'free') return H(a) + lead(c) + d.map(([k, start, eg]) => `<label class="p1me" lang="nl"><span>${start}</span><input type="text" data-me="${k}" placeholder="${eg}" value="${esc((S.profile || {})[k] || '')}" autocomplete="off"></label>`).join('') + `<button class="blue" data-a="bkme">${ICON('ear')} Hear my introduction</button><p class="p1mineout" lang="nl" aria-live="polite"></p>`;
-  if (type === 'card') return `<div class="bkcard" lang="nl">${playBtn(a, 'sm')}<p>${bkw(a)}</p></div><p class="bkgl muted" aria-live="polite"></p>`;
-  if (type === 'repeat') return H(a) + lead(c) + `<button class="pri" data-a="bkrepeat">${ICON('play')} Play with pauses</button>`;
-  if (type === 'letters') return H(a) + `<div class="row"><input type="text" id="bkname" placeholder="Your name" value="${esc((S.profile || {}).name || 'Sam')}" autocomplete="off"><button class="blue" data-a="bkletters">${ICON('ear')} Hear the letters</button></div><p class="p1mineout" aria-live="polite"></p><p class="muted small">Say them after the voice.</p>`;
-  if (type === 'talk') return H(a) + lead(c) + d.map(([line, cue, model], i) => `<div class="bkturn"><div class="bkher" lang="nl">${playBtn(line, 'sm')}<span>${esc(line)}</span></div><div class="row">${bkField(b, i, 'placeholder="Your answer" aria-label="Your answer"')}<button class="ghost sm" data-a="bkhint" data-b="${b}" data-i="${i}">Hint</button><button class="ghost sm" data-a="bksaid" data-b="${b}" data-i="${i}">Done</button></div><p class="bkfb" aria-live="polite"></p></div>`).join('');
-  if (type === 'els') return `<div class="needs-ai">${H(a)}<button class="ghost" data-a="bkels">Chat with Els</button></div>`;
-  if (type === 'write') return H(a) + lead(c) + `<textarea id="bknote" rows="5" lang="nl" placeholder="Hallo buur!…">${esc((S.book || {}).note || '')}</textarea><div class="row"><button class="blue" data-a="bknote">Check my note</button></div><div class="bkout" aria-live="polite"></div>`;
-  if (type === 'can') return H(a) + c.map(x => `<label class="bkcan"><input type="checkbox"> ${esc(x)}</label>`).join('');
-  if (type === 'hook') return `<div class="p1end"><p>${esc(a)} <b lang="nl">${esc(c)}</b></p></div>`;
-  return '';
-}
-V.p1 = () => {
-  const K = bk(), P = BOOK[K.i], done = (S.book || {}).done || {};
-  main.innerHTML = `<article class="p1"><p class="small muted">Unit 1 · Kennismaken</p>
-  <div class="bktabs">${BOOK.map((x, i) => `<button class="${i === K.i ? 'on' : ''}" data-a="bkpart" data-i="${i}">${done[i] ? '✓ ' : ''}${i + 1}. ${esc(x.en)}</button>`).join('')}</div>
-  <h1 lang="nl">${esc(P.t)}</h1><p class="p1goal">After this part you can ${esc(P.goal)}.</p>
-  ${P.blocks.map((B, b) => `<section data-sec="${b}">${bkBlock(B, b, P)}</section>`).join('')}
-  <div class="row bkfoot">${K.i ? `<button class="ghost" data-a="bkpart" data-i="${K.i - 1}">← Previous part</button>` : ''}<button class="pri" data-a="bkdone">${K.i < 3 ? 'Next part →' : 'Finish: take the unit test'}</button></div></article>`;
-};
-const bkData = b => BOOK[bk().i].blocks[b];
-const bkAnswer = (B, i) => B[0] === 'recall' ? B[1][i][1] : B[0] === 'spell' ? B[2][i][1] : B[3][i][1];
-Object.assign(A, {
-  p1open: () => go('p1'),
-  bkpart: b => { const K = bk(); K.i = +b.dataset.i; S.book = { ...(S.book || {}), i: K.i }; save(); stopVoice(); V.p1(); window.scrollTo(0, 0); },
-  bkdone: () => { const K = bk(); S.book = { ...(S.book || {}), done: { ...((S.book || {}).done || {}), [K.i]: true } }; save(); if (K.i < 3) return A.bkpart({ dataset: { i: K.i + 1 } }); A.ugo({ dataset: { u: 'u1', k: 'test' } }); },
-  bkplay: b => { const L = bkData(+b.dataset.b)[3], sec = b.closest('section'); toggleAudio(b, () => sayLines(L, i => sec.querySelectorAll('.bkstory p').forEach(p => p.classList.toggle('on', +p.dataset.i === i)))); },
-  bkshow: b => { const s = b.closest('section').querySelector('.bkstory'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', !s.hidden); b.textContent = s.hidden ? 'Show the text' : 'Hide the text'; },
-  bkword: b => { b.closest('section').querySelector('.bkgl').textContent = `${b.textContent.replace(/[.,!?:“”"]/g, '')} = ${b.dataset.en}`; },
-  bkflip: b => { const m = b.querySelector('small'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); },
-  bkpick: b => { const B = bkData(+b.dataset.b), i = +b.dataset.i, right = B[0] === 'listen' ? B[4][i][1] : B[3][i][1], row = b.parentElement; if (b.dataset.v !== right) return b.classList.add('wrong');
-    b.classList.add('right'); row.querySelectorAll('button').forEach(x => x.disabled = true); const gap = b.closest('.p1gap'); if (!gap) return; gap.querySelector('i').textContent = right; gap.classList.add('done'); say(B[3][i][0].replace('___', right));
-    const sec = b.closest('section'), t = sec.querySelector('.p1tab'); if (t && sec.querySelectorAll('.p1gap.done').length === B[3].length) t.hidden = false; },
-  bkcheck: b => { const B = bkData(+b.dataset.b), i = +b.dataset.i, row = b.closest('.bkrow'), v = row.querySelector('input').value, ans = bkAnswer(B, i), fb = row.querySelector('.bkfb'); if (!v.trim()) return;
-    const ok = bkOK(v, ans); fb.className = 'bkfb ' + (ok ? 'ok' : 'bad'); fb.textContent = ok ? '✓ Right.' : `Not yet. ${ans.split('|')[0]}`; if (ok) say(B[0] === 'spell' ? B[2][i][0].replace('___', ans) : ans.split('|')[0]); },
-  bktile: b => { const box = b.closest('.bkorder'), line = box.querySelector('.bkline'), B = bkData(+box.dataset.b), goal = B[3][+box.dataset.i]; b.hidden = true; (box.__used || (box.__used = [])).push(b); line.textContent = box.__used.map(x => x.textContent).join(' ');
-    if (box.__used.length === goal.split(' ').length) { const ok = norm(line.textContent) === norm(goal), fb = box.querySelector('.bkfb'); fb.className = 'bkfb ' + (ok ? 'ok' : 'bad'); fb.textContent = ok ? '✓ Right.' : `Not yet. ${goal}`; if (ok) say(goal); } },
-  bkundo: b => { const box = b.closest('.bkorder'), x = (box.__used || []).pop(); if (!x) return; x.hidden = false; box.querySelector('.bkline').textContent = box.__used.map(y => y.textContent).join(' '); box.querySelector('.bkfb').textContent = ''; },
-  bkme: () => { const v = {}; main.querySelectorAll('[data-me]').forEach(i => v[i.dataset.me] = i.value.trim().replace(/[.!]+$/, '')); const lines = [['name', 'Ik ben'], ['country', 'Ik kom uit'], ['city', 'Ik woon in']].filter(([k]) => v[k]).map(([k, s]) => `${s} ${v[k]}.`);
-    if (!lines.length) return toast('Write at least one sentence first.'); S.profile = { ...(S.profile || {}), ...Object.fromEntries(Object.entries(v).filter(x => x[1])) }; save(); main.querySelector('.p1mineout').textContent = lines.join(' '); say(lines.join(' ')); },
-  bkrepeat: b => { const L = BOOK[bk().i].blocks.find(B => B[0] === 'listen')[3], box = main.querySelector('.bkstory'); box.hidden = false;
-    toggleAudio(b, () => playWithGaps(L, [...box.querySelectorAll('p')], 1).finally(() => box.querySelectorAll('p').forEach(p => p.classList.remove('speaking')))); },
-  bkletters: b => { const n = (main.querySelector('#bkname').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (!n) return; b.closest('section').querySelector('.p1mineout').textContent = n.split('').join(', '); say(n.split('').join('. ') + '.', { rate: 0.8 }); },
-  bkhint: b => { const B = bkData(+b.dataset.b), [, cue, model] = B[3][+b.dataset.i], fb = b.closest('.bkturn').querySelector('.bkfb'); fb.className = 'bkfb'; if (b.textContent === 'Hint') { fb.textContent = cue; b.textContent = 'Answer'; } else { fb.textContent = model; say(model); } },
-  bksaid: b => { const B = bkData(+b.dataset.b), model = B[3][+b.dataset.i][2], fb = b.closest('.bkturn').querySelector('.bkfb'); fb.className = 'bkfb'; fb.textContent = 'For example: ' + model; say(model); },
-  bkels: () => { A.ugo({ dataset: { u: 'u1', k: 'transfer' } }); const r = roleplays.find(x => x.id === units[0].rp); Object.assign(st.s, { tab: 'chat', rp: r.id, chat: [{ text: r.start, en: '' }], wait: false, src: null, stage: null }); go('speak'); },
-  bknote: async b => { const t = main.querySelector('#bknote').value.trim(), out = main.querySelector('.bkout'), B = BOOK[3].blocks.find(x => x[0] === 'write'); if (!t) return; S.book = { ...(S.book || {}), note: t }; save();
-    const own = `<p class="small muted">One way to write it:</p><p lang="nl">${esc(B[3])}</p>${B[4].map(x => `<label class="bkcan"><input type="checkbox"> ${esc(x)}</label>`).join('')}`; out.innerHTML = own; if (!AI) return; b.disabled = true; out.insertAdjacentHTML('afterbegin', '<p class="muted bkai">Checking…</p>');
-    try { const j = await askJSON(`A complete beginner (CEFR A1) wrote this Dutch note to a neighbour. Correct only real errors. Note: ${JSON.stringify(t)}\nReturn JSON: {"corrected": "the note in correct, natural, simple Dutch", "tip": "one short, kind sentence in English about the most important point"}`); const el = out.querySelector('.bkai'); if (el) el.outerHTML = `<div class="res ok"><p lang="nl">${esc(String(j.corrected || ''))}</p><p class="small">${esc(String(j.tip || ''))}</p></div>`; }
-    catch (x) { const el = out.querySelector('.bkai'); if (el) el.textContent = aiErr(x); } b.disabled = false; }
-});
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' || view !== 'p1' || !e.target.dataset || !e.target.dataset.bk) return; e.preventDefault(); const row = e.target.closest('.row'), btn = row && row.querySelector('[data-a=bkcheck], [data-a=bksaid]'); btn && btn.click(); });
-{ const um = unitMap; unitMap = function () { um(); const box = $('#unitmap'); if (box && !box.querySelector('.um-sample') && /Unit 1 ·/.test(box.textContent)) box.insertAdjacentHTML('afterbegin', '<button class="um-step um-sample" data-a="p1open"><span>Unit 1 as a chapter</span></button>'); }; }
-{ const vh = V.home; V.home = () => { vh(); if (!main.querySelector('.p1link')) main.insertAdjacentHTML('afterbegin', `<button class="card p1link" data-a="p1open"><b>Unit 1 as a chapter</b><span class="small muted">Four parts: story, then practice</span></button>`); }; V.course = V.home; }
 
 checkUnitGrammar();
 route();
