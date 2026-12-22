@@ -537,6 +537,42 @@ input.tg{max-width:100%}input.tg.yes{border-bottom-color:var(--ok);background:va
 .um-unit>summary::after{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;opacity:.45;transform:rotate(-45deg);transition:transform .15s;margin-inline-end:4px}
 .um-unit[open]>summary::after{transform:rotate(45deg)}
 .um-unit>summary:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
+/* ====================== Design pass: calmer chrome, one action colour, one layout ====================== */
+/* progress: one thin, quiet line; skipped steps look like steps still to do, not warnings */
+#flowbar .seg.sm{height:4px!important;border-radius:2px}
+#flowbar .seg.skip,.seg.skip,#flowbar .seg.todo,.seg.todo{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+#flowbar .seg.done,.seg.done{background:color-mix(in srgb,var(--blue) 45%,transparent)}
+#flowbar .seg.cur{outline:0}#flowbar .seg.on,.seg.on{background:var(--blue)}
+/* previous and next: quiet text buttons, so the page's own action stands out */
+.navbtn{background:transparent;border-color:transparent;color:var(--mute);box-shadow:none}
+.navbtn:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);border-color:transparent;color:var(--ink)}
+.partbar{justify-content:space-between;margin-bottom:22px}.pwhere{color:var(--mute);font-size:14px}.pwhere b{font-weight:600}
+@media(min-width:861px){.partbar .pdots{display:none}}
+.partbar .navbtn.dup{visibility:hidden}
+/* orange means "do this"; blue means sound and what is selected */
+button.blue:not([data-a="say"]):not([data-a="readall"]):not([data-a*="play"]){background:var(--orbg);color:#fff}
+button.pri,button.blue{box-shadow:none}
+/* fewer boxes: flat cards, and no box inside a box */
+.card{box-shadow:none;border:1px solid var(--line);border-radius:14px}
+.card .card{border:0;background:var(--panel2)}
+.pane-text,.pane-q .quiz,.reader{box-shadow:none}
+/* one column, one heading rhythm */
+main{max-width:980px}
+.lesson{margin-inline:auto;width:100%}
+main h1{font-size:28px;line-height:1.2;margin:0 0 16px}
+main .lesson>h2,main h2.wprompt,#main .lesson h2{font-size:19px;line-height:1.45}
+main .lesson p{line-height:1.6}
+/* top bar: plain text and a hairline, no pills or boxed menus */
+#topbar{border-bottom-color:color-mix(in srgb,var(--line) 55%,transparent);min-height:52px}
+#lvlbar,#lvlbar:hover{border:0;background:none;padding:0;gap:10px;color:var(--mute);font-size:12.5px}
+#lvlbar:hover{color:var(--ink)}#lvlbar .lt{font-weight:600;letter-spacing:.02em}#lvlbar b{font-weight:600;font-variant-numeric:tabular-nums}
+#lvlbar .lb{height:3px;border-radius:2px;width:120px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+#audiobar label{font-size:12.5px}
+#audiobar select{border:0;background-color:transparent;color:var(--mute);font-size:13px;font-weight:600;min-height:32px;padding:2px 4px;cursor:pointer;box-shadow:none}
+#audiobar select:hover{color:var(--ink)}#audiobar select option{background:var(--panel);color:var(--ink)}
+body.onprogress #lvlbar{visibility:hidden}
+#audiobar select{width:auto!important;min-width:0}
+#main p.big{font:500 17px/1.55 inherit!important;font-family:inherit!important;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -5429,6 +5465,17 @@ unitMap = function () {
 document.addEventListener('toggle', e => { const d = e.target; if (!d.classList || !d.classList.contains('um-unit')) return;
   if (d.open === UM.open.has(d.dataset.u)) return; d.open ? UM.open.add(d.dataset.u) : UM.open.delete(d.dataset.u); unitMap(); }, true);
 unitMap();
+
+/* one way forward per screen: hide the bar's arrow when the page has its own "next" button */
+{ let pend = 0; const run = () => { pend = 0;
+    const top = main.querySelector('.partbar [data-a=partnext], .partbar [data-a=unext], .partbar .navbtn:last-child');
+    if (!top) return;
+    const own = [...main.querySelectorAll('button')].some(b => !b.closest('.partbar') && b.offsetParent && !b.disabled && /^(Next|Continue)\b/.test(b.textContent.trim()));
+    if (top.classList.contains('dup') !== own) top.classList.toggle('dup', own); };
+  new MutationObserver(() => { if (!pend) pend = requestAnimationFrame(run); }).observe(main, { childList: true, subtree: true }); }
+
+{ const vp = V.progress; V.progress = () => { vp(); document.body.classList.add('onprogress'); }; }
+window.addEventListener('hashchange', () => document.body.classList.toggle('onprogress', location.hash === '#progress'));
 
 checkUnitGrammar();
 route();
