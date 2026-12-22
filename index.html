@@ -596,6 +596,18 @@ aside nav details.more[open] summary::after{transform:rotate(45deg)}
 details.vquiz{margin-top:14px}
 details.vquiz>summary{cursor:pointer;font-weight:700;list-style:none;display:inline-block;border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 16px}
 details.vquiz>summary::-webkit-details-marker{display:none}
+
+.kwbank{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;position:sticky;top:64px;z-index:2;padding:6px 0;background:var(--bg,inherit);min-height:44px}
+.kwchip{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1.5px solid var(--blue);background:transparent;color:inherit;cursor:grab}
+.kwchip.sel{background:var(--blue);color:#fff}
+.kwrows{display:grid;gap:10px}
+.kwrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;line-height:2.2;font-size:17px}
+.kwgap{font:inherit;font-weight:700;line-height:1.5;min-height:0!important;height:1.7em;box-sizing:border-box;display:inline-block;padding:0 6px;margin:0 2px;border:0;border-bottom:2px dashed currentColor;border-radius:4px;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;cursor:pointer;vertical-align:baseline}
+.kwgap.sel{outline:2px solid var(--blue)}
+/* the sentence can be heard once it is complete, so the audio does not give the answer away */
+.kwrow:has(.kwgap:not(.ok))>:last-child{visibility:hidden}
+.kwgap.no{background:color-mix(in srgb,#d33 30%,transparent)}
+.kwgap.ok{border-bottom:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
 </style>
 </head>
 <body>
@@ -6051,6 +6063,45 @@ zullen~t~I am going to write a card.~ik ga een kaart schrijven`.split('\n').forE
 /* videos chosen to fit each unit (checked against transcripts where the library has them, otherwise by title) */
 Object.assign(SPVID, { u11: 'H0kvXI0qWOU', u12: 'FoIRbGXTeCM', u13: 't3H2SdVHIQ4', u14: 'YLkObqFi4ZE', u15: '0dPJ92BUOdE', u16: 'cr3LFQwJDUA', u17: 'S4L_4W_8OdQ', u18: 'R6hfVLXXQYs', u20: 'LLonEhVYqZM', u21: 'VwbXvp1xbHg' });
 Object.assign(GVID, { objpron1: 'F6SHgB7Ya-U', formeel: 'lFMkB6uBMuY' });
+
+/* key words: put each word back into its own sentence (drag it, or tap the word and then the gap) */
+{
+  const old = kwScreen, SIZE = 4;
+  kwScreen = function (k, recap) {
+    if (!recap) return old(k, recap);
+    const u = units.find(x => x.id === st.unit), L = kwList(u, k).filter(w => w.ex && w.cz);
+    if (!L.length) return old(k, recap);
+    // words that share a sentence become gaps in that one sentence
+    const rows = []; L.forEach(w => { let r = rows.find(x => x.ex === w.ex); if (!r) rows.push(r = { ex: w.ex, gaps: [] }); if (!r.gaps.some(g => w.cz.s < g.e && w.cz.e > g.s)) r.gaps.push({ s: w.cz.s, e: w.cz.e, en: w.en, form: w.ex.slice(w.cz.s, w.cz.e) }); });
+    const sets = [[]];
+    rows.forEach(r => { r.gaps.sort((a, b) => a.s - b.s); const last = sets[sets.length - 1]; if (last.length && last.reduce((n, x) => n + x.gaps.length, 0) + r.gaps.length > SIZE) sets.push([r]); else last.push(r); });
+    let at = 0;
+    const draw = () => {
+      const set = sets[at], gaps = set.flatMap(r => r.gaps);
+      main.innerHTML = `<div class="lesson"><h1>Key words</h1>${sets.length > 1 ? `<div class="small muted">${at + 1} / ${sets.length}</div>` : ''}
+        <div class="kwbank" lang="nl">${shuffle(gaps.map((g, i) => i)).map(i => `<button type="button" class="kwchip" draggable="true" data-w="${esc(gaps[i].form.toLowerCase())}">${esc(gaps[i].form)}</button>`).join('')}</div>
+        <div class="kwrows">${set.map(r => { let h = '', p = 0; r.gaps.forEach(g => { h += esc(r.ex.slice(p, g.s)) + `<button type="button" class="kwgap" data-i="${gaps.indexOf(g)}" aria-label="gap" style="min-width:${Math.max(4, g.form.length)}ch"></button>`; p = g.e; }); return `<div class="card kwrow"><span lang="nl">${h + esc(r.ex.slice(p))}</span>${playBtn(r.ex, 'sm')}</div>`; }).join('')}</div>
+        <div class="row kwend" style="margin-top:18px"></div></div>`;
+      const box = main.querySelector('.lesson'); let pick = null, gapPick = null, left = gaps.length;
+      const select = c => { box.querySelectorAll('.kwchip.sel').forEach(x => x.classList.remove('sel')); pick = c; if (c) c.classList.add('sel'); };
+      const selectGap = g => { box.querySelectorAll('.kwgap.sel').forEach(x => x.classList.remove('sel')); gapPick = g; if (g) g.classList.add('sel'); };
+      const put = (chip, gap) => {
+        const g = gaps[+gap.dataset.i];
+        if (chip.dataset.w !== g.form.toLowerCase()) { gap.classList.add('no'); setTimeout(() => gap.classList.remove('no'), 600); select(null); selectGap(null); return; }
+        gap.textContent = g.form; gap.classList.add('ok'); gap.title = g.en; chip.remove(); select(null); selectGap(null);
+        if (--left) return;
+        const end = box.querySelector('.kwend');
+        if (at < sets.length - 1) { end.innerHTML = '<button type="button" class="blue">More words →</button>'; end.firstChild.onclick = () => { at++; draw(); }; }
+        else end.innerHTML = nextBtn();
+      };
+      box.querySelector('.kwbank').onclick = e => { const c = e.target.closest('.kwchip'); if (!c) return; if (gapPick) return put(c, gapPick); select(pick === c ? null : c); };
+      box.querySelector('.kwrows').onclick = e => { const gap = e.target.closest('.kwgap'); if (!gap) return; if (gap.classList.contains('ok')) return toast(`${gap.textContent}: ${gap.title}`); if (pick) return put(pick, gap); selectGap(gapPick === gap ? null : gap); };
+      box.querySelectorAll('.kwchip').forEach(c => c.addEventListener('dragstart', e => { select(c); e.dataTransfer.setData('text/plain', c.dataset.w); }));
+      box.querySelectorAll('.kwgap').forEach(g => { g.addEventListener('dragover', e => { if (!g.classList.contains('ok')) e.preventDefault(); }); g.addEventListener('drop', e => { e.preventDefault(); if (pick) put(pick, g); }); });
+    };
+    draw();
+  };
+}
 
 checkUnitGrammar();
 route();
