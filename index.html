@@ -938,7 +938,7 @@ function asideH() { const a = document.querySelector('aside'); if (a) document.d
 window.addEventListener('resize', asideH);
 function route() {
   const h = location.hash.slice(1); routed = h; if (h !== 'games' && st.gm) st.gm = null;
-  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'u1test'].includes(h) ? h : 'home';
+  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'u1test', 'u1flyer', 'u1abc'].includes(h) ? h : 'home';
   const link = ([k, nl, en]) => `<a href="#${k}" class="${k === view ? 'on' : ''}" ${k === view ? 'aria-current="page"' : ''}>${nl}<small>${en}</small></a>`;
   const extra = NAV.slice(4), inExtra = extra.some(n => n[0] === view);
   $('#nav').innerHTML = NAV.slice(0, 4).map(link).join('') +
@@ -5049,8 +5049,8 @@ const T1 = (() => {
     q('write', 'Say what you do: your work or study.', /^(ik ben \S+|ik werk (als|bij|in) \S+|ik studeer)/, 'Ik ben verpleegkundige.'),
     q('write', 'Ask a new neighbour where they live.', /^(waar (woon (je|jij)|woont u))$/, 'Waar woon je?'),
     q('write', 'Ask what they do for work.', /^wat (voor werk doe (je|jij)|doe (je|jij) voor werk|doet u voor werk|voor werk doet u)$/, 'Wat doe je voor werk?'),
-    q('write', 'You see a photo. Ask who that is.', /^wie is (dat|die man|die oude man|dit)$/, 'Wie is dat?'),
-    q('write', 'Say that this is your house.', /^(dit|dat) is mijn huis$/, 'Dit is mijn huis.'),
+    q('write', 'Say you will see them the day after tomorrow.', /^tot overmorgen$/, 'Tot overmorgen!'),
+    q('write', 'Suggest going to the museum.', /^zullen we (zaterdag )?naar het museum( gaan)?( zaterdag)?$/, 'Zullen we naar het museum gaan?'),
     q('write', 'Ask someone how old they are.', /^hoe oud (ben (je|jij)|bent u)$/, 'Hoe oud ben je?'),
     q('write', 'Ask what time it is.', /^hoe laat is het$/, 'Hoe laat is het?'),
     q('write', 'Suggest a walk on Saturday.', /^zullen we (zaterdag )?(gaan )?wandelen( (op )?zaterdag)?$|^zullen we zaterdag gaan wandelen$/, 'Zullen we zaterdag wandelen?'),
@@ -5107,6 +5107,7 @@ const CARD1 = 'Welkom in de straat! Drink je koffie of thee? Groetjes, een buur.
 <p><b>Other questions:</b> question word, then the verb, then who.</p>
 <table><tr><th>Question word</th><th></th><th>Example</th></tr><tr><td>wie</td><td>who</td><td>Wie is dat?</td></tr><tr><td>wat</td><td>what</td><td>Wat doe je?</td></tr><tr><td>waar</td><td>where</td><td>Waar woon je?</td></tr><tr><td>hoe</td><td>how</td><td>Hoe heet je?</td></tr></table>`,
     ex: [F('___ heet jij? — Ik heet Sam.', 'Hoe', 'A name: hoe.'), F('___ is die man? — Dat is meneer De Vries.', 'Wie', 'A person: wie.'), F('___ woont hij? — Op nummer acht.', 'Waar', 'A place: waar.'), F('___ doe jij in het weekend? — Ik wandel.', 'Wat', 'A thing: wat.'), F('___ kom je vandaan? — Uit Engeland.', 'Waar', 'waar … vandaan.'), F('___ je thee? (willen) — Ja, graag.', 'Wil', 'Verb first.'), F('___ hij alleen? (wonen) — Ja.', 'Woont', 'hij keeps the -t.'), F('___ jij graag? (koken) — Nee.', 'Kook', 'No -t before jij.'), F('___ dat jouw foto? (zijn) — Ja.', 'Is', 'Verb first.'),
+      F('___ lang ben je in Nederland? — Drie weken.', 'Hoe', 'hoe lang: how long.'), F('Ik ___ Sam. (heten)', 'heet', 'heten: ik heet.'), F('Tom ___ op de bank. (zitten)', 'zit', 'No extra t.'), F('___ jij Fatima? (kennen)', 'Ken', 'No -t before jij.'), F('Ik ___ Nederlands. (studeren)', 'studeer', 'stude-ren → studeer.'),
       ['o', 'thee|je|Wil', 'Wil je thee', 'Verb first.'], ['o', 'woont|Waar|hij', 'Waar woont hij', 'Question word, then verb.'], ['o', 'is|Wie|dat', 'Wie is dat', 'Question word, then verb.']] },
   { id: 'bezit1', level: 'A1', title: 'My, your, his, her', goal: 'Say whose it is.',
     body: `<p class="small" lang="nl"><b>Bij Els:</b> Dit is <b>mijn</b> vrouw. Is dat <b>jouw</b> foto? <b>Haar</b> zoon heet Adam.</p>
@@ -5117,7 +5118,7 @@ const CARD1 = 'Welkom in de straat! Drink je koffie of thee? Groetjes, een buur.
   Object.assign(window.NL.transBank, { vragen1: [['Who is that?', 'wie is dat']], bezit1: [['This is my house.', 'dit is mijn huis']] });
 
   const text = { id: 'koffie', level: 'A1', title: 'Koffie bij Els en Tom',
-    text: 'Het is zaterdag en ik ga naar Els en Tom. Tom doet de deur open. Hij is de man van Els. Tom is kok, dus er is appeltaart!\nIn de kamer zit Fatima met haar kinderen. Haar zoon heet Adam en haar dochter heet Noor. Adam is zes jaar en Noor is vier.\nEls vraagt: "Wil je koffie of thee?" Ik neem thee. De appeltaart is heel lekker.\nOp de tafel staat een foto van de straat. Ik zie Els, Tom en Fatima. Ik zie ook een oude man met een hond. Wie is dat?',
+    text: 'Het is zaterdag en ik ga naar Els en Tom. Tom doet de deur open. Hij is de man van Els. Tom is kok, dus er is appeltaart!\nIn de kamer zit Fatima met haar kinderen. Haar zoon heet Adam en haar dochter heet Noor. Adam is zes jaar en Noor is vier.\nEls vraagt: "Wil je koffie of thee?" Ik neem thee. De appeltaart is heel lekker.\nOp de tafel staat een foto van de straat. Ik zie Els, Tom en Fatima. Ik zie ook een oude man met een hond. Wie is dat?\nEls en Tom zitten op de bank. Naast de bank staan een lamp en een kast. Ik zit op een stoel. Fatima komt uit Marokko en heeft nu de Nederlandse nationaliteit. Ik ken haar nu een beetje.',
     gloss: { zaterdag: 'Saturday', deur: 'door', man: 'husband, man', kok: 'cook', dus: 'so', appeltaart: 'apple pie', kamer: 'room', zoon: 'son', dochter: 'daughter', jaar: 'year', neem: 'take', lekker: 'tasty', foto: 'photo', oude: 'old', hond: 'dog' },
     qs: [['Who opens the door?', 'Els|Tom|Fatima', 1], ['What is Tom’s job?', 'Cook|Nurse|Teacher', 0], ['How old is Noor?', 'Six|Ten|Four', 2], ['What is on the table?', 'A card|A photo|A key', 1]] };
   const dlg = { id: 'koffie', level: 'A1', title: 'At the coffee table', who: ['Tom', 'Sam'], lines: [
@@ -5126,7 +5127,8 @@ const CARD1 = 'Welkom in de straat! Drink je koffie of thee? Groetjes, een buur.
     [0, 'Ja, dat is onze straat. Dit is mijn vrouw, en dat zijn de kinderen van Fatima.'], [1, 'En wie is die oude man?'],
     [0, 'Dat is meneer De Vries. Hij woont op nummer acht.'], [1, 'Woont hij alleen?'],
     [0, 'Ja, maar hij heeft een grote hond. Wat doe jij in het weekend?'], [1, 'Ik wandel graag. En jij?'],
-    [0, 'Ik kook graag. Kom je volgende keer eten?'], [1, 'Ja, graag! Dat is gezellig.']],
+    [0, 'Ik kook graag. Kom je volgende keer eten?'], [1, 'Ja, graag! Dat is gezellig.'],
+    [0, 'Hoe lang ben je nu in Nederland?'], [1, 'Drie weken. Ik ken nog niet veel mensen.'], [0, 'Nu ken je ons!']],
     qs: [['What does Sam drink?', 'Tea|Coffee|Juice', 0], ['Who is the old man?', 'Tom’s father|Meneer De Vries|A cook', 1], ['What does meneer De Vries have?', 'Two children|A cat|A big dog', 2], ['What does Sam like doing at the weekend?', 'Walking|Cooking|Working', 0]] };
   texts.push(text); dialogues.push(dlg);
   const words = [
@@ -5145,7 +5147,13 @@ const CARD1 = 'Welkom in de straat! Drink je koffie of thee? Groetjes, een buur.
     ['alleen', 'alone', 'Woont hij [alleen]?|Does he live alone?'],
     ['het weekend', 'weekend', 'Wat doe jij in het [weekend]?|What do you do at the weekend?'],
     ['wandelen', 'to walk', 'Ik [wandel] graag.|I like walking.'],
-    ['koken', 'to cook', 'Ik [kook] graag.|I like cooking.']
+    ['koken', 'to cook', 'Ik [kook] graag.|I like cooking.'],
+    ['de bank', 'sofa', 'Els en Tom zitten op de [bank].|Els and Tom are sitting on the sofa.'],
+    ['de lamp', 'lamp', 'Naast de bank staan een [lamp] en een kast.|Next to the sofa are a lamp and a cupboard.'],
+    ['de kast', 'cupboard', 'Naast de bank staan een lamp en een [kast].|Next to the sofa are a lamp and a cupboard.'],
+    ['de stoel', 'chair', 'Ik zit op een [stoel].|I am sitting on a chair.'],
+    ['de nationaliteit', 'nationality', 'Fatima komt uit Marokko en heeft nu de Nederlandse [nationaliteit].|Fatima comes from Morocco and now has Dutch nationality.'],
+    ['kennen', 'to know (a person)', 'Ik [ken] haar nu een beetje.|I know her a little now.']
   ].map(([nl, en, ex]) => W(`${nl}|${en}|${ex}`, { deck: 'u1b' }));
   writing.push({ level: 'A1', title: 'Thank Els', prompt: 'The evening after the coffee. Send Els a message in Dutch, 4–6 sentences: thank her, say something nice about the coffee or her house, and ask a question about meneer De Vries.',
     model: 'Hoi Els! Dank je wel voor de koffie. Jouw huis is heel gezellig en Tom kookt goed. Wie is meneer De Vries? Woont hij hier al lang? Groetjes, Sam.' });
@@ -5156,8 +5164,8 @@ const CARD1 = 'Welkom in de straat! Drink je koffie of thee? Groetjes, een buur.
   window.NL_TALK.u1b = { ...window.NL_TALK.u1, chunks: [['Aangenaam.', 'Pleased to meet you.', 'greeting'], ['Hebt u een hond?', 'Do you have a dog?', 'asking'], ['Woont u hier al lang?', 'Have you lived here long?', 'asking'], ['Tot morgen!', 'See you tomorrow!', 'leaving']] };
   const sen = sentences(text.text), at = x => sen.findIndex(s => s.includes(x));
   window.NL_LEARN.u1b = { ev: { t: [at('doet de deur'), at('Tom is kok'), at('Noor is vier'), at('staat een foto')], d: [1, 6, 8, 9] }, gist: ['Buying bread at the baker', 'At the doctor'],
-    no: { 1: ['Ik ben thee. Tot ziens!', 'Nee, ik woon op nummer acht.'], 3: ['Nee, ik heb geen foto van jou.', 'Ja, ik heet appeltaart.'], 5: ['En waar is mijn koffie?', 'Ik ben die oude man.'], 7: ['Woon jij alleen, hond?', 'Waar is nummer acht?'], 9: ['Ik ben het weekend.', 'Nee, ik heb een hond.'], 11: ['Nee, ik ben kok.', 'Ja, op nummer twaalf.'] },
-    new: ['Who is that man?|Wie is die man?||Wie is dat?', 'This is my house.|Dit is mijn huis.', 'Would you like coffee or tea?|Wil je koffie of thee?||Wilt u koffie of thee?', 'Her son is called Adam.|Haar zoon heet Adam.', 'Where does he live?|Waar woont hij?', 'Is that your photo?|Is dat jouw foto?||Is dat je foto?||Is dat uw foto?', 'Do you like walking?|Wandel je graag?||Wandel jij graag?||Wandelt u graag?', 'Our street is nice.|Onze straat is gezellig.||Onze straat is leuk.'],
+    no: { 1: ['Ik ben thee. Tot ziens!', 'Nee, ik woon op nummer acht.'], 3: ['Nee, ik heb geen foto van jou.', 'Ja, ik heet appeltaart.'], 5: ['En waar is mijn koffie?', 'Ik ben die oude man.'], 7: ['Woon jij alleen, hond?', 'Waar is nummer acht?'], 9: ['Ik ben het weekend.', 'Nee, ik heb een hond.'], 11: ['Nee, ik ben kok.', 'Ja, op nummer twaalf.'], 13: ['Ik ben drie mensen.', 'Nee, ik heet weken.'] },
+    new: ['Who is that man?|Wie is die man?||Wie is dat?', 'This is my house.|Dit is mijn huis.', 'Would you like coffee or tea?|Wil je koffie of thee?||Wilt u koffie of thee?', 'Her son is called Adam.|Haar zoon heet Adam.', 'Where does he live?|Waar woont hij?', 'Is that your photo?|Is dat jouw foto?||Is dat je foto?||Is dat uw foto?', 'Do you like walking?|Wandel je graag?||Wandel jij graag?||Wandelt u graag?', 'Our street is nice.|Onze straat is gezellig.||Onze straat is leuk.', 'How long have you been in the Netherlands?|Hoe lang ben je in Nederland?||Hoe lang ben jij in Nederland?||Hoe lang bent u in Nederland?', 'I am English.|Ik ben Engels.||Ik ben Engelse.||Ik ben Engelsman.'],
     order: ['Wil je een stuk appeltaart?', 'Haar dochter heet Noor.'] };
   units.splice(1, 0, { id: 'u1b', level: 'A1', title: 'Kennismaken, part 2', en: 'Meeting people, part 2', goal: 'Ask questions, say whose something is, and talk with a new neighbour.', dlg: 'koffie', text: 'koffie', gram: ['vragen1', 'bezit1'], rp: 'koffie', write: writing.length - 1, culture: u1.culture, words });
   unum = u => u && u.id === 'u1b' ? 1 : units.indexOf(u) === 0 ? 1 : units.indexOf(u);
@@ -5177,21 +5185,24 @@ indexWords();
     body: `<p class="small" lang="nl"><b>Op straat:</b> Hoe oud ben je? <b>Negenentwintig</b>. Waar woont u? Op nummer <b>acht</b>.</p>
 <table><tr><th>0–9</th><th>10–19</th><th>Tens</th></tr><tr><td>0 nul</td><td>10 tien</td><td>20 twintig</td></tr><tr><td>1 een</td><td>11 elf</td><td>30 dertig</td></tr><tr><td>2 twee</td><td>12 twaalf</td><td>40 veertig</td></tr><tr><td>3 drie</td><td>13 dertien</td><td>50 vijftig</td></tr><tr><td>4 vier</td><td>14 veertien</td><td>60 zestig</td></tr><tr><td>5 vijf</td><td>15 vijftien</td><td>70 zeventig</td></tr><tr><td>6 zes</td><td>16 zestien</td><td>80 tachtig</td></tr><tr><td>7 zeven</td><td>17 zeventien</td><td>90 negentig</td></tr><tr><td>8 acht</td><td>18 achttien</td><td>100 honderd</td></tr><tr><td>9 negen</td><td>19 negentien</td><td></td></tr></table>
 <p>From 21 on, say the last number first: <b>34</b> = <i>vierendertig</i> (four-and-thirty).</p>
+<p><b>Bigger:</b> 100 <i>honderd</i>, 250 <i>tweehonderdvijftig</i>, 1000 <i>duizend</i>.</p>
 <p><b>Age:</b> <i>Ik ben 29 (jaar).</i> <b>Address:</b> <i>Ik woon op de Kastanjelaan, nummer 12.</i> <b>Phone:</b> <i>Mijn telefoonnummer is 06 …</i></p>`,
-    ex: [F('3 = ___', 'drie', ''), F('8 = ___', 'acht', ''), F('12 = ___', 'twaalf', ''), F('15 = ___', 'vijftien', ''), F('20 = ___', 'twintig', ''), F('29 = ___', 'negenentwintig', 'nine-and-twenty.'), F('34 = ___', 'vierendertig', 'four-and-thirty.'), F('70 = ___', 'zeventig', ''), F('Hoe ___ ben je?', 'oud', 'age: hoe oud.'), F('Wat is je ___? — 06 12 34 50 78.', 'telefoonnummer|nummer', ''), F('Ik ___ 29 jaar. (zijn)', 'ben', 'Dutch uses zijn for age.')] },
+    ex: [F('3 = ___', 'drie', ''), F('8 = ___', 'acht', ''), F('12 = ___', 'twaalf', ''), F('15 = ___', 'vijftien', ''), F('20 = ___', 'twintig', ''), F('29 = ___', 'negenentwintig', 'nine-and-twenty.'), F('34 = ___', 'vierendertig', 'four-and-thirty.'), F('70 = ___', 'zeventig', ''), F('Hoe ___ ben je?', 'oud', 'age: hoe oud.'), F('100 = ___', 'honderd|eenhonderd', ''), F('250 = ___', 'tweehonderdvijftig|tweehonderd vijftig', ''), F('1000 = ___', 'duizend', ''), F('Wat is je ___? — 06 12 34 50 78.', 'telefoonnummer|nummer', ''), F('Ik ___ 29 jaar. (zijn)', 'ben', 'Dutch uses zijn for age.')] },
   { id: 'tijd1', level: 'A1', title: 'Days, months and time', goal: 'Say when: days, dates and the time.',
     body: `<p class="small" lang="nl"><b>Op straat:</b> Zaterdag <b>om</b> drie uur. Ik ben jarig <b>op</b> drie mei.</p>
 <p><b>Days:</b> <i>maandag, dinsdag, woensdag, donderdag, vrijdag, zaterdag, zondag</i>.</p>
 <p><b>Months:</b> <i>januari, februari, maart, april, mei, juni, juli, augustus, september, oktober, november, december</i>.</p>
 <table><tr><th>Time</th><th>Say</th></tr><tr><td>3:00</td><td>drie uur</td></tr><tr><td>3:15</td><td>kwart over drie</td></tr><tr><td>2:30</td><td>half drie</td></tr><tr><td>2:45</td><td>kwart voor drie</td></tr></table>
 <p><b>Careful:</b> <i>half drie</i> is half an hour <b>before</b> three: 2:30.</p>
+<p><b>Parts of the day:</b> <i>de ochtend, de middag, de avond, de nacht</i>. <i>\'s ochtends</i> = in the mornings; <i>vanavond</i> = tonight.</p>
+<p><b>Days around today:</b> <i>eergisteren, gisteren, vandaag, morgen, overmorgen</i>.</p>
 <p><b>om</b> + time, <b>op</b> + day or date, <b>in</b> + month.</p>`,
-    ex: [F('3:00 = ___ uur', 'drie', ''), F('2:30 = half ___', 'drie', 'half drie is 2:30.'), F('3:30 = half ___', 'vier', 'half vier is 3:30.'), F('3:15 = kwart ___ drie', 'over', ''), F('2:45 = kwart ___ drie', 'voor', ''), F('Na maandag komt ___.', 'dinsdag', ''), F('Na vrijdag komt ___.', 'zaterdag', ''), F('Ik kom ___ drie uur.', 'om', 'om + time.'), F('Ik kom ___ zaterdag.', 'op', 'op + day.'), F('Ik ben jarig ___ mei.', 'in', 'in + month.'),
+    ex: [F('3:00 = ___ uur', 'drie', ''), F('2:30 = half ___', 'drie', 'half drie is 2:30.'), F('3:30 = half ___', 'vier', 'half vier is 3:30.'), F('3:15 = kwart ___ drie', 'over', ''), F('2:45 = kwart ___ drie', 'voor', ''), F('Na maandag komt ___.', 'dinsdag', ''), F('Vandaag is het maandag. ___ was het zondag.', 'Gisteren', ''), F('Vandaag is het maandag. ___ is het woensdag.', 'Overmorgen', ''), F('Het is acht uur \'s ___. Goedemorgen!', 'ochtends', ''), F('Na vrijdag komt ___.', 'zaterdag', ''), F('Ik kom ___ drie uur.', 'om', 'om + time.'), F('Ik kom ___ zaterdag.', 'op', 'op + day.'), F('Ik ben jarig ___ mei.', 'in', 'in + month.'),
       ['m', 'It is 4:30. What do you say?', 'half vijf|half vier', 0, 'half vijf = 4:30.']] });
   Object.assign(window.NL.transBank, { getal1: [['How old are you?', 'hoe oud ben je|hoe oud ben jij']], tijd1: [['What time is it?', 'hoe laat is het']] });
 
   const text = { id: 'wandeling', level: 'A1', title: 'Een wandeling',
-    text: 'Het is woensdag. Ik wandel met meneer De Vries en zijn hond Bruno. Meneer De Vries is zeventig jaar.\nHij vraagt: "Hoe oud ben je?" Ik ben negenentwintig. Ik ben jarig op drie mei.\nMorgen heb ik om tien uur een afspraak op het gemeentehuis. Daar vul ik een formulier in met mijn voornaam, mijn achternaam en mijn telefoonnummer.\nMeneer De Vries vraagt: "Zullen we zaterdag weer wandelen?" Ja, graag! Om drie uur.',
+    text: 'Het is woensdag. Ik wandel met meneer De Vries en zijn hond Bruno. Meneer De Vries is zeventig jaar.\nHij vraagt: "Hoe oud ben je?" Ik ben negenentwintig. Ik ben jarig op drie mei.\nMorgen heb ik om tien uur een afspraak op het gemeentehuis. Daar vul ik een formulier in met mijn voornaam, mijn achternaam en mijn telefoonnummer.\nMeneer De Vries vraagt: "Zullen we zaterdag weer wandelen?" Ja, graag! Om drie uur.\nGisteren was het dinsdag en overmorgen is het vrijdag. \'s Ochtends werk ik, \'s middags wandel ik en \'s avonds leer ik Nederlands.\nZaterdag gaan we naar het park. Daarna gaan we misschien naar het museum of de bioscoop. Zondag ga ik zwemmen in het zwembad.',
     gloss: { woensdag: 'Wednesday', hond: 'dog', zeventig: 'seventy', oud: 'old', negenentwintig: 'twenty-nine', jarig: 'having a birthday', mei: 'May', morgen: 'tomorrow', uur: 'hour, o’clock', afspraak: 'appointment', gemeentehuis: 'town hall', formulier: 'form', voornaam: 'first name', achternaam: 'surname', telefoonnummer: 'phone number', zullen: 'shall', zaterdag: 'Saturday', weer: 'again' },
     qs: [['How old is meneer De Vries?', '29|70|17', 1], ['When is Sam’s birthday?', '3 May|13 May|3 March', 0], ['What does Sam have tomorrow at ten?', 'A walk|A party|An appointment', 2], ['When will they walk again?', 'Saturday at three|Sunday at ten|Wednesday at three', 0]] };
   const dlg = { id: 'loket', level: 'A1', title: 'At the town hall', who: ['Medewerker', 'Sam'], lines: [
@@ -5200,6 +5211,7 @@ indexWords();
     [0, 'Wat is uw geboortedatum?'], [1, 'Drie mei, negentienhonderd zevenennegentig.'],
     [0, 'En wat is uw adres?'], [1, 'Kastanjelaan twaalf in Utrecht.'],
     [0, 'Wat is uw telefoonnummer?'], [1, 'Nul zes, twaalf, vierendertig, vijftig, achtenzeventig.'],
+    [0, 'Wat is uw postcode?'], [1, 'Vijfendertig twaalf, H, Z.'], [0, 'En wat is uw nationaliteit?'], [1, 'Ik ben Engels.'],
     [0, 'Dank u wel. Kunt u vrijdag om half drie terugkomen?'], [1, 'Ja, dat is goed. Tot vrijdag!']],
     qs: [['What is Sam’s surname?', 'Green|Brown|De Vries', 1], ['Where does Sam live?', 'Kastanjelaan 12|Kastanjelaan 8|Kastanjelaan 20', 0], ['When must Sam come back?', 'Friday at 3:30|Monday at 2:30|Friday at 2:30', 2], ['What does the clerk ask Sam to spell?', 'The surname|The street|The town', 0]] };
   texts.push(text); dialogues.push(dlg);
@@ -5217,19 +5229,30 @@ indexWords();
     ['de geboortedatum', 'date of birth', 'Wat is uw [geboortedatum]?|What is your date of birth?'],
     ['het adres', 'address', 'En wat is uw [adres]?|And what is your address?'],
     ['terugkomen', 'to come back', 'Kunt u vrijdag om half drie [terugkomen]?|Can you come back on Friday at half past two?'],
-    ['vrijdag', 'Friday', 'Tot [vrijdag]!|See you Friday!']
+    ['vrijdag', 'Friday', 'Tot [vrijdag]!|See you Friday!'],
+    ['gisteren', 'yesterday', '[Gisteren] was het dinsdag en overmorgen is het vrijdag.|Yesterday was Tuesday and the day after tomorrow is Friday.'],
+    ['overmorgen', 'the day after tomorrow', 'Gisteren was het dinsdag en [overmorgen] is het vrijdag.|Yesterday was Tuesday and the day after tomorrow is Friday.'],
+    ['de ochtend', 'morning', "'s [Ochtends] werk ik, 's middags wandel ik en 's avonds leer ik Nederlands.|In the mornings I work, in the afternoons I walk and in the evenings I learn Dutch."],
+    ['de middag', 'afternoon', "'s Ochtends werk ik, 's [middags] wandel ik en 's avonds leer ik Nederlands.|In the mornings I work, in the afternoons I walk and in the evenings I learn Dutch."],
+    ['de avond', 'evening', "'s Ochtends werk ik, 's middags wandel ik en 's [avonds] leer ik Nederlands.|In the mornings I work, in the afternoons I walk and in the evenings I learn Dutch."],
+    ['het park', 'park', 'Zaterdag gaan we naar het [park].|On Saturday we are going to the park.'],
+    ['het museum', 'museum', 'Daarna gaan we misschien naar het [museum] of de bioscoop.|Afterwards we might go to the museum or the cinema.'],
+    ['de bioscoop', 'cinema', 'Daarna gaan we misschien naar het museum of de [bioscoop].|Afterwards we might go to the museum or the cinema.'],
+    ['zwemmen', 'to swim', 'Zondag ga ik [zwemmen] in het zwembad.|On Sunday I am going swimming at the pool.'],
+    ['het zwembad', 'swimming pool', 'Zondag ga ik zwemmen in het [zwembad].|On Sunday I am going swimming at the pool.'],
+    ['de postcode', 'postcode', 'Wat is uw [postcode]?|What is your postcode?']
   ].map(([nl, en, ex]) => W(`${nl}|${en}|${ex}`, { deck: 'u1c' }));
-  writing.push({ level: 'A1', title: 'Fill in the form', prompt: 'Fill in the town hall form, one line each: voornaam, achternaam, geboortedatum, adres, woonplaats, telefoonnummer. You can use invented details.',
-    model: 'Voornaam: Sam\nAchternaam: Brown\nGeboortedatum: 3 mei 1997\nAdres: Kastanjelaan 12\nWoonplaats: Utrecht\nTelefoonnummer: 06 12 34 50 78' });
+  writing.push({ level: 'A1', title: 'Fill in the form', prompt: 'Fill in the town hall form, one line each: voornaam, achternaam, geboortedatum, adres, postcode, woonplaats, nationaliteit, telefoonnummer. You can use invented details.',
+    model: 'Voornaam: Sam\nAchternaam: Brown\nGeboortedatum: 3 mei 1997\nAdres: Kastanjelaan 12\nPostcode: 3512 HZ\nWoonplaats: Utrecht\nNationaliteit: Engels\nTelefoonnummer: 06 12 34 50 78' });
   transfers.u1c = { title: 'Make an appointment', who: 'meneer De Vries', sit: 'Meneer De Vries wants to walk with you on Saturday. Agree a time and a place, and give your phone number.',
     goals: ['Say you have time', 'Suggest another time', 'Give your phone number', 'Agree where to meet'], open: 'Goedemiddag! Heeft u zaterdag tijd?', twist: 'Drie uur. Is dat goed?', m1: 'Ja, ik heb zaterdag tijd.', m2: 'Nee, drie uur kan niet. Kan het om half vier?' };
   roleplays.push({ id: 'wandeling', level: 'A1', title: 'A walk on Saturday', role: 'You are meneer De Vries. Make an appointment with your new neighbour for a walk with your dog Bruno.', start: 'Goedemiddag! Heeft u zaterdag tijd?' });
   window.NL_CONV.u1c = ['Meneer De Vries', 'Goedemiddag! Heb je zaterdag tijd?', 'Say you have time|Ja, ik heb zaterdag tijd.', 'Zullen we wandelen met Bruno?', 'Accept, and ask what time|Ja, graag! Hoe laat?', 'Om drie uur. Is dat goed?', 'Say three is not possible, suggest half past three|Nee, drie uur kan niet. Kan het om half vier?', 'Ja, prima. Wat is je telefoonnummer?', 'Give a number|Mijn nummer is nul zes, twaalf, vierendertig, vijftig, achtenzeventig.', 'Dank je. Waar spreken we af?', 'Suggest your house, number twelve|Bij mijn huis, op nummer twaalf.', 'Goed. Tot zaterdag!', 'Say goodbye|Tot zaterdag!'];
   window.NL_TALK.u1c = { ...window.NL_TALK.u1, chunks: [['Heb je zaterdag tijd?', 'Are you free on Saturday?', 'planning'], ['Hoe laat?', 'What time?', 'planning'], ['Waar spreken we af?', 'Where shall we meet?', 'planning'], ['Dat kan niet.', 'That is not possible.', 'planning']] };
   const sen = sentences(text.text), at = x => sen.findIndex(s => s.includes(x));
-  window.NL_LEARN.u1c = { ev: { t: [at('zeventig'), at('jarig'), at('afspraak'), at('wandelen?')], d: [1, 7, 10, 2] }, gist: ['At the doctor', 'Buying a train ticket'],
-    no: { 1: ['Ik woon in Utrecht.', 'Nee, dank u.'], 3: ['Drie mei.', 'Ik heb een hond.'], 5: ['Nummer twaalf.', 'Ik ben jarig vandaag, dag!'], 7: ['Mijn hond heet Bruno.', 'Half drie.'], 9: ['Zeventig jaar.', 'Kastanjelaan acht.'], 11: ['Nee, ik ben Brown.', 'Tot mijn adres!'] },
-    new: ['How old are you?|Hoe oud ben je?||Hoe oud ben jij?||Hoe oud bent u?', 'Are you free on Saturday?|Heb je zaterdag tijd?||Heb jij zaterdag tijd?||Heeft u zaterdag tijd?||Hebt u zaterdag tijd?', 'I am twenty-nine.|Ik ben negenentwintig.||Ik ben negenentwintig jaar.||Ik ben 29.', 'Shall we walk?|Zullen we wandelen?', 'My phone number is new.|Mijn telefoonnummer is nieuw.', 'What time is it?|Hoe laat is het?', 'What is your surname?|Wat is je achternaam?||Wat is uw achternaam?||Wat is jouw achternaam?', 'I have an appointment on Friday.|Ik heb vrijdag een afspraak.||Vrijdag heb ik een afspraak.||Ik heb een afspraak op vrijdag.'],
+  window.NL_LEARN.u1c = { ev: { t: [at('zeventig'), at('jarig'), at('afspraak'), at('wandelen?')], d: [1, 7, 14, 2] }, gist: ['At the doctor', 'Buying a train ticket'],
+    no: { 1: ['Ik woon in Utrecht.', 'Nee, dank u.'], 3: ['Drie mei.', 'Ik heb een hond.'], 5: ['Nummer twaalf.', 'Ik ben jarig vandaag, dag!'], 7: ['Mijn hond heet Bruno.', 'Half drie.'], 9: ['Zeventig jaar.', 'Kastanjelaan acht.'], 11: ['Nummer twaalf, H, Z.', 'Ik ben postcode.'], 13: ['Ik ben Engeland.', 'Ja, vrijdag.'], 15: ['Nee, ik ben Brown.', 'Tot mijn adres!'] },
+    new: ['How old are you?|Hoe oud ben je?||Hoe oud ben jij?||Hoe oud bent u?', 'Are you free on Saturday?|Heb je zaterdag tijd?||Heb jij zaterdag tijd?||Heeft u zaterdag tijd?||Hebt u zaterdag tijd?', 'I am twenty-nine.|Ik ben negenentwintig.||Ik ben negenentwintig jaar.||Ik ben 29.', 'Shall we walk?|Zullen we wandelen?', 'My phone number is new.|Mijn telefoonnummer is nieuw.', 'What time is it?|Hoe laat is het?', 'What is your surname?|Wat is je achternaam?||Wat is uw achternaam?||Wat is jouw achternaam?', 'I have an appointment on Friday.|Ik heb vrijdag een afspraak.||Vrijdag heb ik een afspraak.||Ik heb een afspraak op vrijdag.', 'Shall we go to the museum?|Zullen we naar het museum gaan?||Zullen we naar het museum?', 'See you the day after tomorrow.|Tot overmorgen.'],
     order: ['Ik heb om tien uur een afspraak.||Om tien uur heb ik een afspraak.', 'Zullen we om drie uur wandelen?'] };
   units.splice(2, 0, { id: 'u1c', level: 'A1', title: 'Kennismaken, part 3', en: 'Meeting people, part 3', goal: 'Give your details, say when, and make an appointment.', dlg: 'loket', text: 'wandeling', gram: ['getal1', 'tijd1'], rp: 'wandeling', write: writing.length - 1, culture: units[0].culture, words });
   unum = u => !u ? 0 : /^u1[bc]?$/.test(u.id) ? 1 : units.indexOf(u) - 1;
@@ -5244,6 +5267,25 @@ indexWords();
 
 /* grammar: practice comes straight after the explanation; the teacher video is last */
 { const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); return /^g\d$/.test(k) ? [...P.filter(p => p.n !== 'Teacher video'), ...P.filter(p => p.n === 'Teacher video')] : P; }; }
+
+/* Unit 1, episode 3: a real-life document to read, and the whole alphabet */
+const FLYER = ['Buurtcentrum De Kastanje', 'Open dag: zaterdag 30 augustus, van 10.00 tot 16.00 uur', 'Kastanjelaan 40, 3512 HZ Utrecht', 'Open: maandag t/m vrijdag 9.00–17.00 uur, zaterdag 10.00–13.00 uur', 'Activiteiten: koken, wandelen, Nederlands leren', 'Buurtkaart: € 10 per jaar', 'Telefoon: 030 123 45 67'];
+const FLYQ = [['When is the open day?', ['Saturday 30 August', 'Friday 13 August', 'Sunday 3 August'], 0], ['Is the centre open on Sunday?', ['Yes, all day', 'No', 'Only in the morning'], 1], ['What does the neighbourhood pass cost?', ['€ 40 a month', '€ 16 a year', '€ 10 a year'], 2], ['Which activity is not on the flyer?', ['Swimming', 'Cooking', 'Walking'], 0]];
+V.u1flyer = () => { main.innerHTML = `<div class="lesson"><h1>A flyer on the doormat</h1><div class="card card1" style="display:block" lang="nl"><b>${esc(FLYER[0])}</b>${FLYER.slice(1).map(l => `<p style="margin:4px 0">${esc(l)}</p>`).join('')}</div>
+  ${FLYQ.map(([q, o], i) => `<p style="margin:12px 0 6px"><b>${esc(q)}</b></p><div class="row" style="gap:8px;flex-wrap:wrap">${o.map((x, j) => `<button class="ghost sm" data-a="fly" data-q="${i}" data-j="${j}">${esc(x)}</button>`).join('')}</div>`).join('')}<div class="qactions">${nextBtn()}</div></div>`; };
+const ABC = ['BRUNO', 'UTRECHT', 'KASTANJE'];
+const spellOut = w => w.split('').join('. ') + '.';
+V.u1abc = () => { main.innerHTML = `<div class="lesson"><h1>The alphabet</h1><div class="row" style="gap:6px;flex-wrap:wrap">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => `<button class="ghost sm" data-a="say" data-t="${c}." style="min-width:44px">${c}</button>`).join('')}</div>
+  <h2 style="margin-top:18px">Listen and write the word</h2>${ABC.map((w, i) => `<div class="row" style="gap:8px;flex-wrap:nowrap;margin-bottom:8px">${playBtn(spellOut(w), 'sm', 0.7)}<input type="text" data-abc="${i}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Word ${i + 1}" style="flex:1;min-width:0"><button class="ghost sm" data-a="abc" data-i="${i}">Check</button></div>`).join('')}<div class="qactions">${nextBtn()}</div></div>`; };
+Object.assign(A, {
+  fly: b => { const ok = +b.dataset.j === FLYQ[+b.dataset.q][2]; b.classList.add(ok ? 'right' : 'wrong'); b.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'; if (ok) b.parentElement.querySelectorAll('button').forEach(x => x.disabled = true); },
+  abc: b => { const i = +b.dataset.i, inp = main.querySelector(`[data-abc="${i}"]`), ok = inp.value.trim().toUpperCase() === ABC[i]; if (!inp.value.trim()) return; inp.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'; toast(ok ? '✓ Right.' : 'Listen again.'); }
+});
+{ const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); if (u.id !== 'u1c') return P;
+  const own = (n, v) => ({ n, go: () => { st.uk = k; if (location.hash !== '#' + v) go(v); else V[v](); }, on: () => view === v });
+  if (k === 'read') { P.forEach(p => { const on = p.on; p.on = () => view !== 'u1flyer' && on(); }); P.push(own('Flyer', 'u1flyer')); }
+  if (k === 'listen') { P.forEach(p => { const on = p.on; p.on = () => view !== 'u1abc' && on(); }); P.push(own('Alphabet', 'u1abc')); }
+  return P; }; }
 
 checkUnitGrammar();
 route();
