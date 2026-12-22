@@ -469,14 +469,22 @@ input.cgap.no{border-bottom-color:var(--bad);background:var(--badbg)}
 .qcheck{margin-top:14px}
 .micb{width:var(--btnh);padding:0;border-radius:50%;flex:none}
 .lrc{margin:6px 0 0}.cline.r .lrc{justify-content:flex-end}
-.dline.yourturn .bub{outline:3px dashed var(--or)}
+/* dialogue playback: a soft fill shows the line; on your turn it turns warm, with a mic and a bar for the time left */
+.convo .dline.speaking,.convo .dline.yourturn{outline:none!important;background:none!important}
+.convo .dline.speaking .bub{outline:none;background:light-dark(#e3ebfd,#243050);border-color:transparent}
+.convo .dline .bub{position:relative;overflow:hidden;transition:background .25s}
+.convo .dline.yourturn .bub{outline:none;background:light-dark(#ffeadb,#3a2a1c);border-color:transparent}
+.convo .dline.yourturn .bub::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--or);transform-origin:left;animation:drain var(--pause,3s) linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
+.turnmic{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;align-self:center;border-radius:50%;background:var(--orbg);color:#fff;animation:pulse 1.2s infinite}
+@media (prefers-reduced-motion:reduce){.convo .dline.yourturn .bub::after{display:none}}
 .wordbar{background:var(--panel);border:1px solid var(--line);border-radius:var(--rs);padding:10px 14px}.wordbar summary{cursor:pointer}
 .wordbar .chips{margin-top:10px}.wchip{flex-direction:column;gap:0;min-height:var(--btnh-sm);padding:6px 12px}.wchip small{font-weight:400;color:var(--mute)}
 .rl{max-width:760px}.rl .convo .cline{max-width:90%}
 .cue{min-height:var(--btnh-sm);background:none;border:1.5px dashed var(--line);font-weight:600}
 .cue[aria-expanded=true]{border-style:solid}
 .bub .ans{display:inline-flex;gap:8px;align-items:center}.bub .ans[hidden]{display:none}
-.cline.r .bub{flex-wrap:wrap;justify-content:flex-end}
+.rl .cline.r .bub{flex-wrap:wrap;justify-content:flex-end}
 .drillbox{margin-top:12px}
 .kdline input.kdin,.lesson input.cgap{height:1.7em!important;min-height:0!important;line-height:1.3!important;vertical-align:baseline;margin:0 3px}
 .kdline input.kdin:focus,.lesson input.cgap:focus{box-shadow:none}
@@ -4653,20 +4661,26 @@ function oneMic() {
 /* repeat the dialogue: after every line there is a pause long enough to say it back */
 let SHGEN = 0;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const endTurn = r => { r.classList.remove('yourturn'); r.querySelectorAll('.turnmic').forEach(x => x.remove()); };
+async function yourTurn(row, ms) {
+  row.style.setProperty('--pause', ms + 'ms'); row.classList.remove('speaking'); row.classList.add('yourturn');
+  (row.querySelector('.bub') || row).insertAdjacentHTML('beforeend', `<span class="turnmic" role="status" aria-label="Your turn">${ICON('mic')}</span>`);
+  await wait(ms); endTurn(row);
+}
 async function playWithGaps(lines, rows, mine) {
   const gen = ++SHGEN, live = () => gen === SHGEN && rows.every(r => r.isConnected);
   for (let i = 0; i < lines.length && live(); i++) {
     rows.forEach((r, j) => r.classList.toggle('speaking', j === i)); rows[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     const words = lines[i][1].split(/\s+/).length;
-    if (mine != null && lines[i][0] === mine) { rows[i].classList.add('yourturn'); await wait(1500 + words * 600); rows[i].classList.remove('yourturn'); continue; }
+    if (mine != null && lines[i][0] === mine) { await yourTurn(rows[i], 1500 + words * 600); continue; }
     const t0 = Date.now(); await say(lines[i][1], { who: lines[i][0], rate: 0.95 }); if (!live()) break;
-    if (mine == null) { rows[i].classList.add('yourturn'); await wait(Math.max(1200 + words * 350, (Date.now() - t0) * 1.4)); rows[i].classList.remove('yourturn'); }
+    if (mine == null) await yourTurn(rows[i], Math.round(Math.max(1200 + words * 350, (Date.now() - t0) * 1.4)));
     else await wait(300);
   }
-  rows.forEach(r => r.classList.remove('speaking', 'yourturn'));
+  rows.forEach(r => { r.classList.remove('speaking'); endTurn(r); });
   return live();
 }
-{ const sv = stopVoice; stopVoice = function () { SHGEN++; sv(); }; }
+{ const sv = stopVoice; stopVoice = function () { SHGEN++; document.querySelectorAll('.yourturn').forEach(endTurn); sv(); }; }
 A.ldshplay = b => toggleAudio(b, async () => {
   const u = units.find(x => x.id === st.ld.u), rows = [...document.querySelectorAll('.convo.shadow .dline')];
   if (await playWithGaps(uDlg(u).lines, rows, null)) { ladderMark(u.id, 2); }
