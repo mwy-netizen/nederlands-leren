@@ -995,7 +995,7 @@ function uSteps(u) {
     { k: 'listen', n: 'Listen', t: `Dialogue + key words: ${d.title}`, d: 'Listen and answer the questions, then go over the new words and spell them.' },
     ...gs(1),
     { k: 'build', n: 'Write sentences', t: 'Build sentences with the words and grammar of this unit', d: 'English sentences into Dutch, one at a time, with an explanation of every mistake. Pass with 70%.' },
-    { k: 'speak', n: 'Speak', t: `Sounds, repeat → shadow → answer → role-play (${rp.title}) → speak for a minute, then speaking videos`, d: `From copying to speaking freely. ${ladderDone(u.id)}/5 done.` },
+    { k: 'speak', n: 'Speak', t: `Sounds, repeat → shadow → answer → role-play (${rp.title}) → speaking videos`, d: `From copying to speaking freely. ${ladderDone(u.id)}/4 done.` },
     ...gs(2),
     { k: 'write', n: 'Real life: write', t: w.title, d: w.prompt },
     { k: 'transfer', n: 'Real life: speak', t: (transfers[u.id] || {}).title || 'Use it in a new situation', d: 'Use what you learned in a real situation, with a change of plan halfway. No notes.' },
@@ -3380,8 +3380,8 @@ function speedItems() {
 
 /* ----- speaking ladder: compulsory in every unit ----- */
 const ladderOf = id => (S.ladder || {})[id] || {};
-const ladderDone = id => [1, 2, 3, 4, 5].filter(k => ladderOf(id)[k]).length;
-function ladderMark(id, k) { S.ladder = S.ladder || {}; const L = S.ladder[id] || (S.ladder[id] = {}); if (!L[k]) { L[k] = dkey(); gain(5, 'speak'); } if (ladderDone(id) >= 5) { markUnit(u => u.id === id, 'speak'); checkAch(); } save(); }
+const ladderDone = id => [1, 2, 3, 4].filter(k => ladderOf(id)[k]).length;
+function ladderMark(id, k) { S.ladder = S.ladder || {}; const L = S.ladder[id] || (S.ladder[id] = {}); if (!L[k]) { L[k] = dkey(); gain(5, 'speak'); } if (ladderDone(id) >= 4) { markUnit(u => u.id === id, 'speak'); checkAch(); } save(); }
 st.ld = null;
 const SPAIRS = [
   ['a / aa', 'Short a is quick, long aa is open and longer.', [['man', 'maan'], ['tak', 'taak'], ['bal', 'baal'], ['plat', 'plaat']]],
@@ -3527,8 +3527,8 @@ V.ladder = () => {
   LD.rep = LD.rep || {}; LD.ans = LD.ans || {};
   const qs = [T.open, rp.start].filter(Boolean).slice(0, 2);
   // inside a unit: one stage per page (the part bar above moves between them), like every other step
-  const one = inUnit() && st.uk === 'speak', cur = LD.part || LD.open || [1, 2, 4, 3, 5].find(x => !L[x]) || 1, SG = {};
-  const stage = (k, title, desc, inner) => { SG[k] = { title, desc, inner }; return `<details class="card" id="ldst${k}" style="margin:10px 0" ${LD.open === k || (!LD.open && !L[k] && [1, 2, 4, 3, 5].find(x => !L[x]) === k) ? 'open' : ''}><summary><b>${L[k] ? '✅' : k}. ${esc(title)}</b> <span class="small muted">${esc(desc)}</span></summary><div style="margin-top:10px">${inner}</div></details>`; };
+  const one = inUnit() && st.uk === 'speak', cur = LD.part || LD.open || [1, 2, 4, 3].find(x => !L[x]) || 1, SG = {};
+  const stage = (k, title, desc, inner) => { SG[k] = { title, desc, inner }; return `<details class="card" id="ldst${k}" style="margin:10px 0" ${LD.open === k || (!LD.open && !L[k] && [1, 2, 4, 3].find(x => !L[x]) === k) ? 'open' : ''}><summary><b>${L[k] ? '✅' : k}. ${esc(title)}</b> <span class="small muted">${esc(desc)}</span></summary><div style="margin-top:10px">${inner}</div></details>`; };
   const oneView = () => {
     const repair = `<div class="card" style="margin:0 0 12px"><b>🆘 When you don't understand</b>${REPAIR.map(([nl, en]) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:nowrap">${playBtn(nl, 'sm')}<b>${esc(nl)}</b> <span class="small muted">${esc(en)}</span></div>`).join('')}</div>`;
     const done = ladderDone(u.id) >= 5 ? `<div class="card" style="border:2px solid var(--blue);margin-top:12px"><h2 style="margin:0">Goed gedaan! 🎉</h2><p>The Speak step is complete.</p><div class="row">${nextBtn()}</div></div>` : '';
@@ -3538,7 +3538,7 @@ V.ladder = () => {
     const side = cur === 1 ? pairDrillHTML(u) : cur === 4 ? repair + chunksHTML(u) : cur === 3 ? repair : '';
     main.innerHTML = `${head}${side ? `<div class="gsplit sp"><div class="card">${S2.inner}${cur === 1 ? pct : ''}</div><div>${side}</div></div>` : `<div class="card">${S2.inner}</div>`}${done}`;
   };
-  const full = `<p><button class="ghost sm" data-a="unit" data-id="${u.id}">← Unit ${unum(u)}: ${esc(u.title)}</button></p><h1>Speaking ladder</h1><p class="muted">From copying to speaking freely. Finish all five steps to complete the Speak step of this unit. ${ladderDone(u.id)}/5 done.</p>
+  const full = `<p><button class="ghost sm" data-a="unit" data-id="${u.id}">← Unit ${unum(u)}: ${esc(u.title)}</button></p><h1>Speaking ladder</h1><p class="muted">From copying to speaking freely. Finish all four steps to complete the Speak step of this unit. ${ladderDone(u.id)}/4 done.</p>
   <div style="max-width:min(960px,100%)">
   <details class="card" style="margin:10px 0;border:2px solid var(--or)" ${units.indexOf(u) < 2 ? 'open' : ''}><summary><b>🆘 When you don't understand</b> <span class="small muted">${units.indexOf(u) < 2 ? 'Learn these first. They keep any conversation going.' : 'Reminder: in the conversation below, the other person will once speak too fast.'}</span></summary><div style="margin-top:8px">${REPAIR.map(([nl, en]) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:nowrap">${playBtn(nl, 'sm')}<b>${esc(nl)}</b> <span class="small muted">${esc(en)}</span></div>`).join('')}<p class="small muted" style="margin:8px 0 0">To friends and colleagues: <b>kun je</b> instead of <b>kunt u</b> (Kun je dat herhalen? Kun je iets langzamer praten?).</p></div></details>
   ${chunksHTML(u)}
@@ -4106,9 +4106,9 @@ function stepParts(u, k) {
   }
   if (k === 'speak') {
     const LD = () => st.ld && st.ld.u === u.id ? st.ld : (st.ld = { u: u.id }), L = ladderOf(u.id);
-    const cur = () => LD().part || LD().open || [1, 2, 4, 3, 5].find(x => !L[x]) || 1;
+    const cur = () => LD().part || LD().open || [1, 2, 4, 3].find(x => !L[x]) || 1;
     const stage = (n, s) => ({ n, go: () => { Object.assign(LD(), { open: s, part: s }); go('ladder'); setTimeout(() => { const el = document.getElementById('ldst' + s); el ? el.scrollIntoView({ block: 'start' }) : window.scrollTo(0, 0); }, 60); }, on: () => (view === 'ladder' && cur() === s) || (view === 'speak' && ((s === 2 && st.s.tab === 'shadow') || (s === 4 && st.s.tab === 'chat'))) });
-    const P = [stage('Listen and repeat', 1), stage('Repeat the dialogue', 2), stage('Conversation', 4), stage('Answer freely', 3), stage('Speak for a minute', 5)];
+    const P = [stage('Listen and repeat', 1), stage('Repeat the dialogue', 2), stage('Conversation', 4), stage('Answer freely', 3)];
     if (stepVids(u, 'speak').length) P.push({ n: 'Speaking video', go: () => { Object.assign(LD(), { part: 'v', open: null }); go('ladder'); setTimeout(() => { const el = document.getElementById('stepclips'); el && el.scrollIntoView({ block: 'start' }); }, 60); }, on: () => view === 'ladder' && LD().part === 'v' });
     return P;
   }
@@ -4624,7 +4624,7 @@ A.tfgoal = b => { st.tf.g = st.tf.g || {}; st.tf.g[+b.dataset.i] = b.checked; co
 /* ----- speaking ladder: inline shadowing, one question at a time, scripted then free, a big timer ----- */
 { const vl = V.ladder; V.ladder = () => {
   vl(); const LD = st.ld; if (!LD || !(inUnit() && st.uk === 'speak')) return;
-  const u = units.find(x => x.id === LD.u), d = uDlg(u), L = ladderOf(u.id), cur = LD.part || LD.open || [1, 2, 4, 3, 5].find(x => !L[x]) || 1, card = main.querySelector('.gsplit > .card, :scope > .card');
+  const u = units.find(x => x.id === LD.u), d = uDlg(u), L = ladderOf(u.id), cur = LD.part || LD.open || [1, 2, 4, 3].find(x => !L[x]) || 1, card = main.querySelector('.gsplit > .card, :scope > .card');
   if (!card) return;
   if (cur === 1) { // listen → record → compare for every line
     const lines = d.lines.slice(0, 3).map(l => l[1]);
@@ -4715,7 +4715,7 @@ A.ldshplay = b => toggleAudio(b, async () => {
 /* tidy the speaking steps after they are drawn */
 { const vl = V.ladder; V.ladder = () => {
   vl(); const LD = st.ld; if (!LD || !(inUnit() && st.uk === 'speak')) return;
-  const cur = LD.part || LD.open || [1, 2, 4, 3, 5].find(x => !ladderOf(LD.u)[x]) || 1;
+  const cur = LD.part || LD.open || [1, 2, 4, 3].find(x => !ladderOf(LD.u)[x]) || 1;
   if (cur === 2) { const card = main.querySelector('.convo.shadow'); if (card) { const box = card.parentElement; [...box.children].filter(x => x.tagName === 'P').forEach(x => x.remove()); const q = box.querySelector('.qactions'); if (q) { q.innerHTML = `<button class="blue" data-a="ldshplay">${ICON('play')}<span>Play all</span></button>`; q.style.margin = '0 0 14px'; box.prepend(q); } } }
   if (cur === 1 && D) main.querySelectorAll('.gsplit .recbox').forEach(x => x.remove());
 }; }
@@ -5236,6 +5236,10 @@ indexWords();
 /* real life is the end of the unit: answer from the Dutch; English only if asked for (hint, then the answer) */
 { const vt = V.transfer; V.transfer = () => { vt(); main.querySelectorAll('.rl .cue').forEach(b => { b.dataset.cue = b.textContent; b.textContent = 'Hint'; }); }; }
 { const sh = A.rlshow; A.rlshow = b => { if (b.dataset.cue && b.textContent === 'Hint') { b.textContent = b.dataset.cue; return; } sh(b); }; }
+
+{ const vl = V.ladder; V.ladder = () => { vl(); main.querySelectorAll('#ldst5').forEach(e => e.remove()); }; }
+// learners who already finished the four remaining stages keep the step
+units.forEach(u => { if (ladderDone(u.id) >= 4 && !((S.units[u.id] || {}).done || {}).speak) markUnit(x => x === u, 'speak'); });
 
 checkUnitGrammar();
 route();
