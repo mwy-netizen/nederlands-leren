@@ -650,7 +650,7 @@ mark.kwm{background:color-mix(in srgb,var(--or) 22%,transparent);color:inherit;b
     <button id="setBtn" data-a="settings">Settings</button>
   </div>
 </aside>
-<div class="mainwrap" style="flex:1;min-width:0"><div id="topbar"><button id="lvlbar" type="button" data-a="lvlinfo" aria-label="Progress from A1 to A2"><span class="lt">A1 → A2</span><span class="lb"><i id="lvlfill"></i></span><b id="lvlpct">0%</b></button><div id="flowbar" hidden></div><div id="audiobar" role="group" aria-label="Audio"><span id="abstat" class="small muted" aria-live="polite"></span><label class="small muted" for="abrate">Speed</label><select id="abrate" aria-label="Speaking speed"><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1">1×</option><option value="1.15">1.15×</option><option value="1.25">1.25×</option><option value="1.35">1.35×</option><option value="1.5">1.5×</option></select><button class="ghost sm" id="abstop" type="button">■ Stop audio</button></div></div><main id="main"><h1>Nederlands leren</h1><p>Loading your course…</p></main></div>
+<div class="mainwrap" style="flex:1;min-width:0"><div id="topbar"><button id="lvlbar" type="button" data-a="lvlinfo" aria-label="Progress from A0 to A1"><span class="lt">A0 → A1</span><span class="lb"><i id="lvlfill"></i></span><b id="lvlpct">0%</b></button><div id="flowbar" hidden></div><div id="audiobar" role="group" aria-label="Audio"><span id="abstat" class="small muted" aria-live="polite"></span><label class="small muted" for="abrate">Speed</label><select id="abrate" aria-label="Speaking speed"><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1">1×</option><option value="1.15">1.15×</option><option value="1.25">1.25×</option><option value="1.35">1.35×</option><option value="1.5">1.5×</option></select><button class="ghost sm" id="abstop" type="button">■ Stop audio</button></div></div><main id="main"><h1>Nederlands leren</h1><p>Loading your course…</p></main></div>
 </div>
 <div id="modal" hidden><div class="box" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div id="pop" hidden></div>
@@ -999,14 +999,14 @@ function a2Progress() {
 }
 function a2HTML() {
   const P = a2Progress();
-  return `<h2 style="margin-top:0">From A1 to A2: ${P.pct}%</h2>
+  return `<h2 style="margin-top:0">From A0 to A1: ${P.pct}%</h2>
   ${P.pl ? `<p class="small">Placement test: <b>${thetaLabel(P.pl.avg)}</b> (${esc(P.pl.d)}). This shows where you started; it does not fill the bar.</p>` : ''}
   <p class="muted small">Everything on the A1 path counts. Weights in brackets: the units count most, and you can only reach 100% by passing the A1 final test.</p>
   ${P.parts.map(x => `<div class="pp"><div><b>${esc(x.n)}</b> <span class="muted small">(${x.w}%)</span><div class="small muted">${esc(x.d)}</div></div><div class="lb"><i style="width:${Math.round(x.v * 100)}%"></i></div><b>${Math.round(x.v * 100)}%</b></div>`).join('')}
   <p class="small muted">${P.pct >= 100 ? 'You have completed the A1 path. Time for A2!' : (() => { const t = P.parts.filter(x => x.w).sort((a, b) => (1 - b.v) * b.w - (1 - a.v) * a.w)[0]; return `Biggest gain now: <b>${esc(t.n)}</b>.`; })()}</p>`;
 }
 function side() {
-  { const P = a2Progress(), f = $('#lvlfill'); if (f) { f.style.width = P.pct + '%'; $('#lvlpct').textContent = P.pct + '%'; $('#lvlbar').title = `A1 → A2: ${P.pct}%. Click for details.`; } }
+  { const P = a2Progress(), f = $('#lvlfill'); if (f) { f.style.width = P.pct + '%'; $('#lvlpct').textContent = P.pct + '%'; $('#lvlbar').title = `A0 → A1: ${P.pct}%. Click for details.`; } }
   const all = units.reduce((n, u) => n + uSteps(u).length, 0), done = units.reduce((n, u) => n + uSteps(u).filter(x => stepDone(u, x.k)).length, 0), cu = curUnit();
   $('#streak').textContent = `Unit ${unum(cu)} of ${units.length}`;
   $('#xpbar').style.width = (done / all * 100) + '%';
