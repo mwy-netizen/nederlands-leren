@@ -570,7 +570,7 @@ const NLc = window.NL;
 const { units, decks, grammar, dictation, dialogues, pairs, sounds, texts, writing, roleplays, resources } = NLc;
 // extra A1 grammar practice (a1gramx.js): added to each lesson, so every practice round can draw a different mix
 grammar.forEach(l => { const x = (window.NL_GRAMX || {})[l.id]; if (x && !l.__gx) { l.ex.push(...x); l.__gx = true; } });
-const unum = u => units.indexOf(u) + 1;
+let unum = u => units.indexOf(u) + 1;
 const transfers = NLc.transfer || {}, stories = NLc.stories || [], missions = NLc.missions || [];
 // Each unit's transfer task can also be done as an AI conversation: register it as a role-play.
 for (const [uid, T] of Object.entries(transfers)) roleplays.push({ id: 'tf-' + uid, level: (units.find(u => u.id === uid) || {}).level || 'A1', title: T.title, hidden: true, start: T.open,
@@ -898,7 +898,7 @@ function a2HTML() {
 function side() {
   { const P = a2Progress(), f = $('#lvlfill'); if (f) { f.style.width = P.pct + '%'; $('#lvlpct').textContent = P.pct + '%'; $('#lvlbar').title = `A1 → A2: ${P.pct}%. Click for details.`; } }
   const all = units.reduce((n, u) => n + uSteps(u).length, 0), done = units.reduce((n, u) => n + uSteps(u).filter(x => stepDone(u, x.k)).length, 0), cu = curUnit();
-  $('#streak').textContent = `Unit ${unum(cu)} of ${units.length}`;
+  $('#streak').textContent = `Unit ${unum(cu)} of ${units.length - 1}`;
   $('#xpbar').style.width = (done / all * 100) + '%';
   $('#xptxt').textContent = `${done} of ${all} course steps done`;
 }
@@ -1562,7 +1562,7 @@ function kwList(u, k) {
   const inSrc = w => { const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')); return a && N.includes(a.split(' ')[0].slice(0, Math.max(4, a.split(' ')[0].length - 2))); };
   let L = u.words.filter(inSrc); const other = k === 'read' ? [] : u.words.filter(w => { const T = cqNorm(uTextStr(u)); const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')).split(' ')[0]; return T.includes(a.slice(0, Math.max(4, a.length - 2))); });
   if (k === 'listen') { const o = new Set(other.map(w => w.nl)); const nw = L.filter(w => !o.has(w.nl)); if (nw.length >= 4) L = nw; }
-  if (u.id === 'u1') L = u.words.filter(w => (k === 'read' ? uTextStr(u) : uDlg(u).lines.map(x => x[1]).join(' ')).includes(w.ex));
+  if (/^u1b?$/.test(u.id)) L = u.words.filter(w => (k === 'read' ? uTextStr(u) : uDlg(u).lines.map(x => x[1]).join(' ')).includes(w.ex));
   if (L.length < 4) L = k === 'read' ? u.words.slice(0, Math.ceil(u.words.length / 2)) : u.words.slice(Math.ceil(u.words.length / 2));
   return L;
 }
@@ -1571,7 +1571,7 @@ function kwScreen(k, recap) {
   const inSrc = w => { const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')); return a && N.includes(a.split(' ')[0].slice(0, Math.max(4, a.split(' ')[0].length - 2))); };
   let L = u.words.filter(inSrc); const other = k === 'read' ? [] : u.words.filter(w => { const T = cqNorm(uTextStr(u)); const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')).split(' ')[0]; return T.includes(a.slice(0, Math.max(4, a.length - 2))); });
   if (k === 'listen') { const o = new Set(other.map(w => w.nl)); const nw = L.filter(w => !o.has(w.nl)); if (nw.length >= 4) L = nw; }
-  if (u.id === 'u1') L = u.words.filter(w => (k === 'read' ? uTextStr(u) : uDlg(u).lines.map(x => x[1]).join(' ')).includes(w.ex));
+  if (/^u1b?$/.test(u.id)) L = u.words.filter(w => (k === 'read' ? uTextStr(u) : uDlg(u).lines.map(x => x[1]).join(' ')).includes(w.ex));
   if (L.length < 4) L = k === 'read' ? u.words.slice(0, Math.ceil(u.words.length / 2)) : u.words.slice(Math.ceil(u.words.length / 2));
   if (recap) {
     main.innerHTML = `<div class="lesson"><h1>Key words</h1>
@@ -4937,7 +4937,7 @@ units.forEach(u => { if (ladderDone(u.id) >= 4 && !((S.units[u.id] || {}).done |
   const gi = u.gram.indexOf(b.dataset.id), L = LEARN(u.id), all = L.new || []; if (gi < 0 || !all.length) return;
   const l = grammar.find(x => x.id === b.dataset.id);
   const own = all.filter((s, i) => i % u.gram.length === gi).map(s => { const [en, ...nl] = s.split('|').filter(Boolean); return { e: ['t', en, nl.join('|'), ''], l, part: 2, nbKey: 'bd:' + en }; });
-  const gram = u.id === 'u1' ? [] : Q.items.slice(Q.parts[0]).slice(0, 2);
+  const gram = /^u1b?$/.test(u.id) ? [] : Q.items.slice(Q.parts[0]).slice(0, 2);
   Q.items.splice(Q.parts[0], Q.items.length, ...gram, ...own); Q.parts[1] = gram.length + own.length;
   const o = (L.order || [])[gi]; if (o) { const alts = o.split('||'), w = alts[0].replace(/[.,?!]/g, '').split(' '); if (!/^(Ik|Utrecht|Nederlands|Zwolle)$/.test(w[0])) w[0] = w[0].toLowerCase(); Q.items.splice(Q.parts[0], 0, { e: ['o', w.join('|'), alts.join('||'), ''], l, part: 1, tiles: true, nbKey: 'wo:' + u.id + gi }); Q.parts[0]++; }
   renderQuiz(); }; }
@@ -5028,16 +5028,16 @@ indexWords();
   if (u && u.id === 'u1' && l.id === 'zijn') return { from: 'text', list: ['Ik <b>ben</b> Sam.', 'Mijn huis <b>is</b> klein, maar gezellig.', 'Ik <b>heb</b> al een bed en een tafel.'] };
   if (u && u.id === 'u1' && l.id === 'present') return { from: 'dlg', list: ['Ik <b>woon</b> hiernaast.', 'Ik <b>kom</b> uit Utrecht.', 'Ik <b>werk</b> bij een bedrijf in de stad.'] };
   return le(u, l, from); }; }
-{ const vt = V.transfer; V.transfer = () => { vt(); if (st.unit === 'u1') main.querySelectorAll('[data-a=tfchat], [data-a=bossgo]').forEach(x => x.remove()); }; }
-{ const vl = V.ladder; V.ladder = () => { vl(); if (st.ld && st.ld.u === 'u1') main.querySelectorAll('.optch').forEach(x => x.remove()); }; }
+{ const vt = V.transfer; V.transfer = () => { vt(); if (/^u1b?$/.test(st.unit)) main.querySelectorAll('[data-a=tfchat], [data-a=bossgo]').forEach(x => x.remove()); }; }
+{ const vl = V.ladder; V.ladder = () => { vl(); if (st.ld && /^u1b?$/.test(st.ld.u)) main.querySelectorAll('.optch').forEach(x => x.remove()); }; }
 
 /* Unit 1 speaking: one dialogue practice with pauses, then the video. No sound drill, script picking or question rounds */
-{ const pd = pairDrillHTML; pairDrillHTML = u => u.id === 'u1' ? '' : pd(u); }
-{ const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); return u.id === 'u1' && k === 'speak' ? P.filter(p => p.n === 'Repeat the dialogue' || p.n === 'Speaking video') : P; }; }
-{ const vl = V.ladder; V.ladder = () => { const LD = st.ld; if (LD && LD.u === 'u1' && LD.part !== 'v') { LD.part = 2; LD.open = 2; } vl(); }; }
-{ const lm = ladderMark; ladderMark = function (id, k) { lm(id, k); if (id === 'u1' && k === 2) { markUnit(u => u.id === 'u1', 'speak'); save(); } }; }
+{ const pd = pairDrillHTML; pairDrillHTML = u => /^u1b?$/.test(u.id) ? '' : pd(u); }
+{ const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); return /^u1b?$/.test(u.id) && k === 'speak' ? P.filter(p => p.n === 'Repeat the dialogue' || p.n === 'Speaking video') : P; }; }
+{ const vl = V.ladder; V.ladder = () => { const LD = st.ld; if (LD && /^u1b?$/.test(LD.u) && LD.part !== 'v') { LD.part = 2; LD.open = 2; } vl(); }; }
+{ const lm = ladderMark; ladderMark = function (id, k) { lm(id, k); if (/^u1b?$/.test(id) && k === 2) { markUnit(u => u.id === id, 'speak'); save(); } }; }
 if (ladderOf('u1')[2]) markUnit(u => u.id === 'u1', 'speak');
-{ const us = uSteps; uSteps = u => us(u).map(x => u.id === 'u1' && x.k === 'speak' ? { ...x, t: 'Repeat the dialogue, then a speaking video', d: 'Take your side of the conversation at the door.' } : x); }
+{ const us = uSteps; uSteps = u => us(u).map(x => /^u1b?$/.test(u.id) && x.k === 'speak' ? { ...x, t: u.id === 'u1' ? 'Repeat the dialogue, then a speaking video' : 'Repeat the dialogue', d: 'Take your side of the conversation at the door.' } : x); }
 
 /* ====================== Unit 1 test: use what you learned, in writing and speaking ====================== */
 const T1 = (() => {
@@ -5059,6 +5059,10 @@ const T1 = (() => {
     q('speak', 'Accept the invitation.', /^(ja\b.*|graag\b.*|(dat is )?goed\b.*|leuk\b.*|prima\b.*)/, 'Ja, graag! Tot zaterdag!', 'Kom je zaterdag koffie drinken?'),
     q('speak', 'Spell your name.', /^([a-z] ){1,}[a-z]( [a-zà-ÿ]{2,})?$/, 'S, A, M.', 'Hoe spel je je naam?'),
     q('speak', 'Ask Els if the card is from her.', /is (dit|dat|het) kaartje van (jou|u)$|komt (dit|het) kaartje van (jou|u)$/, 'Is dit kaartje van jou?'),
+    q('write', 'You see a photo. Ask who that is.', /^wie is (dat|die man|die oude man|dit)$/, 'Wie is dat?'),
+    q('write', 'Say that this is your house.', /^(dit|dat) is mijn huis$/, 'Dit is mijn huis.'),
+    q('speak', 'Ask the older neighbour where he lives. Use u.', /^waar woont u$/, 'Waar woont u?', 'Aangenaam, ik ben meneer De Vries.'),
+    q('speak', 'Say that you like walking.', /(ik wandel graag|ik (hou|houd) van wandelen)/, 'Ja, ik wandel graag.', 'Houdt u van wandelen?'),
     q('note', 'You don’t know who sent the card. Write a short note to that neighbour: thank them, say who you are, and ask a question.', null, 'Hallo buur! Dank je wel voor het kaartje. Ik ben Sam en ik woon op nummer twaalf. Wie ben jij?')
   ];
 })();
@@ -5067,7 +5071,7 @@ const t1ok = (q, v) => q.kind === 'note' ? [/dank|bedankt/, /ik ben|ik heet/, /\
 V.u1test = () => {
   const X = st.t1 || (st.t1 = { i: 0, res: [], v: '', done: false }), q = T1[X.i];
   if (!q) { const right = X.res.filter(Boolean).length, pct = Math.round(right / T1.length * 100);
-    if (!X.done) { X.done = true; S.tests = S.tests || {}; S.tests.u1 = Math.max(S.tests.u1 || 0, pct); if (pct >= 70) markUnit(u => u.id === 'u1', 'test'); save(); }
+    if (!X.done) { X.done = true; S.tests = S.tests || {}; S.tests.u1b = Math.max(S.tests.u1b || 0, pct); if (pct >= 70) markUnit(u => u.id === 'u1b', 'test'); save(); }
     main.innerHTML = `<div class="flash"><h1>${pct}%</h1><p>${right} of ${T1.length}. ${pct >= 70 ? 'You can introduce yourself to a neighbour.' : 'You need 70% to pass.'}</p><div class="row" style="justify-content:center;gap:8px"><button class="ghost" data-a="t1again">Try again</button>${pct >= 70 ? nextBtn() : ''}</div></div>`; return; }
   const checked = X.res[X.i] != null, ok = X.res[X.i];
   main.innerHTML = `<div class="lesson"><p class="small muted">${q.kind === 'speak' ? 'Speaking' : 'Writing'} · ${X.i + 1} of ${T1.length}</p>
@@ -5085,14 +5089,87 @@ Object.assign(A, {
   t1mic: b => micStart(b, t => { const i = $('#t1in'); if (i) { i.value = t; st.t1.v = t; } }, () => { })
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 't1in' && e.target.tagName === 'INPUT') { e.preventDefault(); A.t1check(); } });
-{ const us = A.ustep; A.ustep = b => { if (st.unit === 'u1' && b.dataset.k === 'test') { startUnit('u1'); st.uk = 'test'; S.resume = { uid: 'u1', k: 'test' }; save(); if (st.t1 && st.t1.done) st.t1 = null; if (location.hash !== '#u1test') go('u1test'); else V.u1test(); return; } us(b); }; }
-{ const sp = stepParts; stepParts = function (u, k) { return u.id === 'u1' && k === 'test' ? [{ n: 'Unit test', go: () => A.ustep({ dataset: { k: 'test' } }), on: () => true }] : sp(u, k); }; }
-{ const us = uSteps; uSteps = u => us(u).map(x => u.id === 'u1' && x.k === 'test' ? { ...x, t: 'Unit test: write and say what you learned', d: '16 questions. Pass with 70%.' } : x); }
+{ const us = A.ustep; A.ustep = b => { if (st.unit === 'u1b' && b.dataset.k === 'test') { startUnit('u1b'); st.uk = 'test'; S.resume = { uid: 'u1b', k: 'test' }; save(); if (st.t1 && st.t1.done) st.t1 = null; if (location.hash !== '#u1test') go('u1test'); else V.u1test(); return; } us(b); }; }
+{ const sp = stepParts; stepParts = function (u, k) { return u.id === 'u1b' && k === 'test' ? [{ n: 'Unit test', go: () => A.ustep({ dataset: { k: 'test' } }), on: () => true }] : sp(u, k); }; }
+{ const us = uSteps; uSteps = u => us(u).map(x => u.id === 'u1b' && x.k === 'test' ? { ...x, t: 'Unit test: write and say what you learned', d: '20 questions on both episodes. Pass with 70%.' } : x); }
 
 /* Unit 1 card note: the card is on the page, so nothing has to be remembered */
 const CARD1 = 'Welkom in de straat! Drink je koffie of thee? Groetjes, een buur.';
 { const vw = V.write; V.write = () => { vw(); const u = units[0], box = main.querySelector('.lesson') || main.firstElementChild; if (!box || st.wr.i !== u.write || main.querySelector('.card1')) return;
   const h = main.querySelector('h1, h2'), html = `<div class="card card1" lang="nl">${playBtn(CARD1, 'sm')}<p>${esc(CARD1)}</p></div>`; if (h) (h.closest('.head') || h).insertAdjacentHTML('afterend', html); else main.insertAdjacentHTML('afterbegin', html); }; }
+
+/* ====================== Unit 1, episode 2: coffee at Els and Tom's ====================== */
+{
+  const W = window.NL._word, u1 = units[0];
+  const F = (q, a, why) => ['f', q, a, why];
+  grammar.push({ id: 'vragen1', level: 'A1', title: 'Asking questions', goal: 'Ask yes/no questions and questions with wie, wat, waar and hoe.',
+    body: `<p class="small" lang="nl"><b>Bij Els:</b> <b>Wil</b> je thee? <b>Wie</b> is die man? <b>Waar</b> woont hij?</p>
+<p><b>Yes or no?</b> Put the verb first: <i>Je woont hier.</i> → <i><b>Woon</b> je hier?</i> (with <i>je</i> after the verb, no -t).</p>
+<p><b>Other questions:</b> question word, then the verb, then who.</p>
+<table><tr><th>Question word</th><th></th><th>Example</th></tr><tr><td>wie</td><td>who</td><td>Wie is dat?</td></tr><tr><td>wat</td><td>what</td><td>Wat doe je?</td></tr><tr><td>waar</td><td>where</td><td>Waar woon je?</td></tr><tr><td>hoe</td><td>how</td><td>Hoe heet je?</td></tr></table>`,
+    ex: [F('___ heet jij? — Ik heet Sam.', 'Hoe', 'A name: hoe.'), F('___ is die man? — Dat is meneer De Vries.', 'Wie', 'A person: wie.'), F('___ woont hij? — Op nummer acht.', 'Waar', 'A place: waar.'), F('___ doe jij in het weekend? — Ik wandel.', 'Wat', 'A thing: wat.'), F('___ kom je vandaan? — Uit Engeland.', 'Waar', 'waar … vandaan.'), F('___ je thee? (willen) — Ja, graag.', 'Wil', 'Verb first.'), F('___ hij alleen? (wonen) — Ja.', 'Woont', 'hij keeps the -t.'), F('___ jij graag? (koken) — Nee.', 'Kook', 'No -t before jij.'), F('___ dat jouw foto? (zijn) — Ja.', 'Is', 'Verb first.'),
+      ['o', 'thee|je|Wil', 'Wil je thee', 'Verb first.'], ['o', 'woont|Waar|hij', 'Waar woont hij', 'Question word, then verb.'], ['o', 'is|Wie|dat', 'Wie is dat', 'Question word, then verb.']] },
+  { id: 'bezit1', level: 'A1', title: 'My, your, his, her', goal: 'Say whose it is.',
+    body: `<p class="small" lang="nl"><b>Bij Els:</b> Dit is <b>mijn</b> vrouw. Is dat <b>jouw</b> foto? <b>Haar</b> zoon heet Adam.</p>
+<table><tr><th>Who</th><th>Whose</th></tr><tr><td>ik</td><td>mijn</td></tr><tr><td>jij / je</td><td>jouw / je</td></tr><tr><td>u</td><td>uw</td></tr><tr><td>hij</td><td>zijn</td></tr><tr><td>zij (she)</td><td>haar</td></tr><tr><td>wij</td><td>ons / onze</td></tr></table>
+<p><b>ons</b> goes with <i>het</i>-words (<i>ons huis</i>), <b>onze</b> with <i>de</i>-words and plurals (<i>onze straat</i>).</p>`,
+    ex: [F('Ik heb een huis. ___ huis is klein.', 'Mijn', 'ik → mijn.'), F('Els heeft een man. ___ man heet Tom.', 'Haar', 'she → haar.'), F('Tom is kok. ___ appeltaart is lekker.', 'Zijn', 'he → zijn.'), F('Heb jij een foto? Is dat ___ foto?', 'jouw|je', 'jij → jouw.'), F('Fatima heeft een zoon. ___ zoon heet Adam.', 'Haar', 'she → haar.'), F('Wij wonen hier. Dit is ___ straat.', 'onze', 'de straat → onze.'), F('Wij hebben een huis. Dit is ___ huis.', 'ons', 'het huis → ons.'), F('Meneer De Vries, is dat ___ hond?', 'uw', 'u → uw.'), F('Ik heb een dochter. ___ dochter is vier.', 'Mijn', 'ik → mijn.'),
+      ['m', 'Meneer De Vries has a dog. Which is right?', 'Zijn hond heet Bruno.|Haar hond heet Bruno.', 0, 'he → zijn.']] });
+  Object.assign(window.NL.transBank, { vragen1: [['Who is that?', 'wie is dat']], bezit1: [['This is my house.', 'dit is mijn huis']] });
+
+  const text = { id: 'koffie', level: 'A1', title: 'Koffie bij Els en Tom',
+    text: 'Het is zaterdag en ik ga naar Els en Tom. Tom doet de deur open. Hij is de man van Els. Tom is kok, dus er is appeltaart!\nIn de kamer zit Fatima met haar kinderen. Haar zoon heet Adam en haar dochter heet Noor. Adam is zes jaar en Noor is vier.\nEls vraagt: "Wil je koffie of thee?" Ik neem thee. De appeltaart is heel lekker.\nOp de tafel staat een foto van de straat. Ik zie Els, Tom en Fatima. Ik zie ook een oude man met een hond. Wie is dat?',
+    gloss: { zaterdag: 'Saturday', deur: 'door', man: 'husband, man', kok: 'cook', dus: 'so', appeltaart: 'apple pie', kamer: 'room', zoon: 'son', dochter: 'daughter', jaar: 'year', neem: 'take', lekker: 'tasty', foto: 'photo', oude: 'old', hond: 'dog' },
+    qs: [['Who opens the door?', 'Els|Tom|Fatima', 1], ['What is Tom’s job?', 'Cook|Nurse|Teacher', 0], ['How old is Noor?', 'Six|Ten|Four', 2], ['What is on the table?', 'A card|A photo|A key', 1]] };
+  const dlg = { id: 'koffie', level: 'A1', title: 'At the coffee table', who: ['Tom', 'Sam'], lines: [
+    [0, 'Welkom, Sam! Wil je koffie of thee?'], [1, 'Thee, graag. Dank je wel.'],
+    [0, 'Wil je ook een stuk appeltaart?'], [1, 'Ja, lekker! Is dat jouw foto?'],
+    [0, 'Ja, dat is onze straat. Dit is mijn vrouw, en dat zijn de kinderen van Fatima.'], [1, 'En wie is die oude man?'],
+    [0, 'Dat is meneer De Vries. Hij woont op nummer acht.'], [1, 'Woont hij alleen?'],
+    [0, 'Ja, maar hij heeft een grote hond. Wat doe jij in het weekend?'], [1, 'Ik wandel graag. En jij?'],
+    [0, 'Ik kook graag. Kom je volgende keer eten?'], [1, 'Ja, graag! Dat is gezellig.']],
+    qs: [['What does Sam drink?', 'Tea|Coffee|Juice', 0], ['Who is the old man?', 'Tom’s father|Meneer De Vries|A cook', 1], ['What does meneer De Vries have?', 'Two children|A cat|A big dog', 2], ['What does Sam like doing at the weekend?', 'Walking|Cooking|Working', 0]] };
+  texts.push(text); dialogues.push(dlg);
+  const words = [
+    ['zaterdag', 'Saturday', 'Het is [zaterdag] en ik ga naar Els en Tom.|It is Saturday and I am going to Els and Tom.'],
+    ['de man', 'man; husband', 'Hij is de [man] van Els.|He is Els’s husband.'],
+    ['de kok', 'cook', 'Tom is [kok], dus er is appeltaart!|Tom is a cook, so there is apple pie!'],
+    ['de appeltaart', 'apple pie', 'De [appeltaart] is heel lekker.|The apple pie is very tasty.'],
+    ['de zoon', 'son', 'Haar [zoon] heet Adam en haar dochter heet Noor.|Her son is called Adam and her daughter Noor.'],
+    ['de dochter', 'daughter', 'Haar zoon heet Adam en haar [dochter] heet Noor.|Her son is called Adam and her daughter Noor.'],
+    ['lekker', 'tasty, nice', 'De appeltaart is heel [lekker].|The apple pie is very tasty.'],
+    ['de foto', 'photo', 'Op de tafel staat een [foto] van de straat.|There is a photo of the street on the table.'],
+    ['graag', 'gladly, please', 'Thee, [graag].|Tea, please.'],
+    ['het stuk', 'piece', 'Wil je ook een [stuk] appeltaart?|Would you like a piece of apple pie too?'],
+    ['de straat', 'street', 'Ja, dat is onze [straat].|Yes, that is our street.'],
+    ['oud', 'old', 'En wie is die [oude] man?|And who is that old man?'],
+    ['alleen', 'alone', 'Woont hij [alleen]?|Does he live alone?'],
+    ['het weekend', 'weekend', 'Wat doe jij in het [weekend]?|What do you do at the weekend?'],
+    ['wandelen', 'to walk', 'Ik [wandel] graag.|I like walking.'],
+    ['koken', 'to cook', 'Ik [kook] graag.|I like cooking.']
+  ].map(([nl, en, ex]) => W(`${nl}|${en}|${ex}`, { deck: 'u1b' }));
+  writing.push({ level: 'A1', title: 'Thank Els', prompt: 'The evening after the coffee. Send Els a message in Dutch, 4–6 sentences: thank her, say something nice about the coffee or her house, and ask a question about meneer De Vries.',
+    model: 'Hoi Els! Dank je wel voor de koffie. Jouw huis is heel gezellig en Tom kookt goed. Wie is meneer De Vries? Woont hij hier al lang? Groetjes, Sam.' });
+  transfers.u1b = { title: 'Meet meneer De Vries', who: 'meneer De Vries, an older neighbour', sit: 'The next morning the man from the photo stops you in the street. He is older, so you say u.',
+    goals: ['Greet him and say your name', 'Say where you live and what you do', 'Ask him a question with u', 'Accept his invitation'], open: 'Goedemorgen! U bent nieuw hier, hè?', twist: 'Waar woont u?', m1: 'Goedemorgen! Ja, ik ben Sam. Ik woon op nummer twaalf.', m2: 'Ik woon op nummer twaalf. En u?' };
+  roleplays.push({ id: 'koffie', level: 'A1', title: 'Meneer De Vries', role: 'You are meneer De Vries, a friendly older neighbour with a dog called Bruno. Use u.', start: 'Goedemorgen! U bent nieuw hier, hè?' });
+  window.NL_CONV.u1b = ['Meneer De Vries', 'Goedemorgen! U bent nieuw hier, hè?', 'Greet him and say your name|Goedemorgen! Ja, ik ben Sam.', 'Aangenaam, ik ben meneer De Vries. Waar woont u?', 'Say where you live, and ask him back|Ik woon op nummer twaalf. En u?', 'Op nummer acht, met mijn hond Bruno. Wat doet u voor werk?', 'Say your job|Ik ben verpleegkundige.', 'Wat een mooi werk. Hebt u nog een vraag voor mij?', 'Ask if he has lived here long|Woont u hier al lang?', 'Ja, al dertig jaar. Houdt u van wandelen?', 'Say you like walking|Ja, ik wandel graag.', 'Dan gaat u morgen mee met mij en Bruno!', 'Accept|Ja, graag! Tot morgen!'];
+  window.NL_TALK.u1b = { ...window.NL_TALK.u1, chunks: [['Aangenaam.', 'Pleased to meet you.', 'greeting'], ['Hebt u een hond?', 'Do you have a dog?', 'asking'], ['Woont u hier al lang?', 'Have you lived here long?', 'asking'], ['Tot morgen!', 'See you tomorrow!', 'leaving']] };
+  const sen = sentences(text.text), at = x => sen.findIndex(s => s.includes(x));
+  window.NL_LEARN.u1b = { ev: { t: [at('doet de deur'), at('Tom is kok'), at('Noor is vier'), at('staat een foto')], d: [1, 6, 8, 9] }, gist: ['Buying bread at the baker', 'At the doctor'],
+    no: { 1: ['Ik ben thee. Tot ziens!', 'Nee, ik woon op nummer acht.'], 3: ['Nee, ik heb geen foto van jou.', 'Ja, ik heet appeltaart.'], 5: ['En waar is mijn koffie?', 'Ik ben die oude man.'], 7: ['Woon jij alleen, hond?', 'Waar is nummer acht?'], 9: ['Ik ben het weekend.', 'Nee, ik heb een hond.'], 11: ['Nee, ik ben kok.', 'Ja, op nummer twaalf.'] },
+    new: ['Who is that man?|Wie is die man?||Wie is dat?', 'This is my house.|Dit is mijn huis.', 'Would you like coffee or tea?|Wil je koffie of thee?||Wilt u koffie of thee?', 'Her son is called Adam.|Haar zoon heet Adam.', 'Where does he live?|Waar woont hij?', 'Is that your photo?|Is dat jouw foto?||Is dat je foto?||Is dat uw foto?', 'Do you like walking?|Wandel je graag?||Wandel jij graag?||Wandelt u graag?', 'Our street is nice.|Onze straat is gezellig.||Onze straat is leuk.'],
+    order: ['Wil je een stuk appeltaart?', 'Haar dochter heet Noor.'] };
+  units.splice(1, 0, { id: 'u1b', level: 'A1', title: 'Kennismaken, part 2', en: 'Meeting people, part 2', goal: 'Ask questions, say whose something is, and talk with a new neighbour.', dlg: 'koffie', text: 'koffie', gram: ['vragen1', 'bezit1'], rp: 'koffie', write: writing.length - 1, culture: u1.culture, words });
+  unum = u => u && u.id === 'u1b' ? 1 : units.indexOf(u) === 0 ? 1 : units.indexOf(u);
+}
+indexWords();
+{ const le = lessonExamples; lessonExamples = function (u, l, from) {
+  if (l.id === 'vragen1') return { from: 'dlg', list: ['<b>Wil</b> je koffie of thee?', '<b>Wie</b> is die oude man?', '<b>Wat</b> doe jij in het weekend?'] };
+  if (l.id === 'bezit1') return { from: 'dlg', list: ['Is dat <b>jouw</b> foto?', 'Dat is <b>onze</b> straat.', 'Dit is <b>mijn</b> vrouw.'] };
+  return le(u, l, from); }; }
+{ const lb = lockedBy; lockedBy = u => u.id === 'u1b' ? null : lb(u); }
+{ const us = uSteps; uSteps = u => u.id === 'u1' ? us(u).filter(x => x.k !== 'test') : us(u); }
 
 checkUnitGrammar();
 route();
