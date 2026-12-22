@@ -933,7 +933,7 @@ function asideH() { const a = document.querySelector('aside'); if (a) document.d
 window.addEventListener('resize', asideH);
 function route() {
   const h = location.hash.slice(1); routed = h; if (h !== 'games' && st.gm) st.gm = null;
-  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf'].includes(h) ? h : 'home';
+  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'u1test'].includes(h) ? h : 'home';
   const link = ([k, nl, en]) => `<a href="#${k}" class="${k === view ? 'on' : ''}" ${k === view ? 'aria-current="page"' : ''}>${nl}<small>${en}</small></a>`;
   const extra = NAV.slice(4), inExtra = extra.some(n => n[0] === view);
   $('#nav').innerHTML = NAV.slice(0, 4).map(link).join('') +
@@ -5033,6 +5033,56 @@ indexWords();
 { const lm = ladderMark; ladderMark = function (id, k) { lm(id, k); if (id === 'u1' && k === 2) { markUnit(u => u.id === 'u1', 'speak'); save(); } }; }
 if (ladderOf('u1')[2]) markUnit(u => u.id === 'u1', 'speak');
 { const us = uSteps; uSteps = u => us(u).map(x => u.id === 'u1' && x.k === 'speak' ? { ...x, t: 'Repeat the dialogue, then a speaking video', d: 'Take your side of the conversation at the door.' } : x); }
+
+/* ====================== Unit 1 test: use what you learned, in writing and speaking ====================== */
+const T1 = (() => {
+  const q = (kind, ask, ok, model, line) => ({ kind, ask, ok, model, line });
+  const me = 'Write it about yourself.';
+  return [
+    q('write', 'Introduce yourself: your name.', /^(hallo |hoi |dag )?(ik ben|ik heet|mijn naam is) \S+/, 'Ik ben Sam.'),
+    q('write', 'Say which country you are from.', /^ik kom uit \S+/, 'Ik kom uit Engeland.'),
+    q('write', 'Say where you live.', /^ik woon (nu |hier )?(in|op|aan|bij) \S+/, 'Ik woon in Utrecht.'),
+    q('write', 'Say what you do: your work or study.', /^(ik ben \S+|ik werk (als|bij|in) \S+|ik studeer)/, 'Ik ben verpleegkundige.'),
+    q('write', 'Ask a new neighbour where they live.', /^(waar (woon (je|jij)|woont u))$/, 'Waar woon je?'),
+    q('write', 'Ask what they do for work.', /^wat (voor werk doe (je|jij)|doe (je|jij) voor werk|doet u voor werk|voor werk doet u)$/, 'Wat doe je voor werk?'),
+    q('write', 'Say that your house is small but cosy.', /^mijn huis is klein maar (wel |heel )?gezellig$/, 'Mijn huis is klein, maar gezellig.'),
+    q('write', 'Say that you have no chairs yet.', /^ik heb (nog )?geen stoelen( nog)?$/, 'Ik heb nog geen stoelen.'),
+    q('speak', 'Els is at your door. Greet her and say your name.', /^(hallo|hoi|dag)\b.*(ik ben|ik heet) \S+/, 'Hoi Els, ik ben Sam.', 'Hallo! Ik ben Els, je buurvrouw.'),
+    q('speak', 'Answer her.', /insgelijks|leuk (om )?(je|jou) (ook )?te (ontmoeten|leren kennen)|aangenaam/, 'Leuk je te ontmoeten!', 'Leuk je te ontmoeten!'),
+    q('speak', 'Answer, and ask her the same.', /ik kom uit \S+.*(en (jij|je|u)|waar kom (je|jij) vandaan)/, 'Ik kom uit Engeland. En jij?', 'Waar kom je vandaan?'),
+    q('speak', 'Answer her.', /een beetje/, 'Een beetje. Ik leer elke dag.', 'Spreek je al een beetje Nederlands?'),
+    q('speak', 'Accept the invitation.', /^(ja\b.*|graag\b.*|(dat is )?goed\b.*|leuk\b.*|prima\b.*)/, 'Ja, graag! Tot zaterdag!', 'Kom je zaterdag koffie drinken?'),
+    q('speak', 'Spell your name.', /^([a-z] ){1,}[a-z]( [a-zà-ÿ]{2,})?$/, 'S, A, M.', 'Hoe spel je je naam?'),
+    q('speak', 'Ask Els if the card is from her.', /is (dit|dat|het) kaartje van (jou|u)$|komt (dit|het) kaartje van (jou|u)$/, 'Is dit kaartje van jou?'),
+    q('note', 'You don’t know who sent the card. Write a short note to that neighbour: thank them, say who you are, and ask a question.', null, 'Hallo buur! Dank je wel voor het kaartje. Ik ben Sam en ik woon op nummer twaalf. Wie ben jij?')
+  ];
+})();
+const t1n = s => String(s).toLowerCase().replace(/[.,!?;:'"’“”()-]/g, ' ').replace(/\s+/g, ' ').trim();
+const t1ok = (q, v) => q.kind === 'note' ? [/dank|bedankt/, /ik ben|ik heet/, /\?/].every(r => r.test(v.toLowerCase())) && v.split(/\s+/).length >= 8 : q.ok.test(t1n(v));
+V.u1test = () => {
+  const X = st.t1 || (st.t1 = { i: 0, res: [], v: '', done: false }), q = T1[X.i];
+  if (!q) { const right = X.res.filter(Boolean).length, pct = Math.round(right / T1.length * 100);
+    if (!X.done) { X.done = true; S.tests = S.tests || {}; S.tests.u1 = Math.max(S.tests.u1 || 0, pct); if (pct >= 70) markUnit(u => u.id === 'u1', 'test'); save(); }
+    main.innerHTML = `<div class="flash"><h1>${pct}%</h1><p>${right} of ${T1.length}. ${pct >= 70 ? 'You can introduce yourself to a neighbour.' : 'You need 70% to pass.'}</p><div class="row" style="justify-content:center;gap:8px"><button class="ghost" data-a="t1again">Try again</button>${pct >= 70 ? nextBtn() : ''}</div></div>`; return; }
+  const checked = X.res[X.i] != null, ok = X.res[X.i];
+  main.innerHTML = `<div class="lesson"><p class="small muted">${q.kind === 'speak' ? 'Speaking' : 'Writing'} · ${X.i + 1} of ${T1.length}</p>
+    ${q.line ? `<div class="row" style="gap:8px;flex-wrap:nowrap;margin-bottom:8px">${playBtn(q.line, 'sm')}<b lang="nl" style="font-size:20px">${esc(q.line)}</b></div>` : ''}<h2>${esc(q.ask)}</h2>
+    ${q.kind === 'speak' && !D ? '<p class="muted small">Say it aloud, then type what you said.</p>' : ''}
+    <div class="row" style="gap:8px;flex-wrap:nowrap">${q.kind === 'note' ? `<textarea id="t1in" rows="5" lang="nl" style="flex:1" ${checked ? 'disabled' : ''}>${esc(X.v)}</textarea>` : `<input type="text" id="t1in" lang="nl" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0" value="${esc(X.v)}" ${checked ? 'disabled' : ''} aria-label="Your answer">`}${q.kind === 'speak' && D && !checked ? `<button class="mic" data-a="t1mic" aria-label="Speak">${MIC}</button>` : ''}</div>
+    ${checked ? `<div class="res ${ok ? 'ok' : 'bad'}">${ok ? '✓ Good.' : 'Not quite.'} <span class="small">For example:</span> <b lang="nl">${esc(q.model)}</b> ${playBtn(q.model, 'sm')}</div><div class="row" style="gap:8px;margin-top:12px"><button class="pri" data-a="t1next">Next →</button>${ok ? '' : '<button class="ghost" data-a="t1mine">My answer was right</button>'}</div>` : '<div style="margin-top:12px"><button class="pri" data-a="t1check">Check</button></div>'}</div>`;
+  const inp = $('#t1in'); if (inp && !checked) { inp.oninput = () => X.v = inp.value; inp.focus(); }
+};
+Object.assign(A, {
+  t1check: () => { const X = st.t1, v = ($('#t1in') || {}).value || ''; if (!v.trim()) return toast('Write or say your answer first.'); X.v = v; X.res[X.i] = t1ok(T1[X.i], v); V.u1test(); },
+  t1mine: () => { st.t1.res[st.t1.i] = true; V.u1test(); },
+  t1next: () => { const X = st.t1; X.i++; X.v = ''; V.u1test(); window.scrollTo(0, 0); },
+  t1again: () => { st.t1 = null; V.u1test(); },
+  t1mic: b => micStart(b, t => { const i = $('#t1in'); if (i) { i.value = t; st.t1.v = t; } }, () => { })
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 't1in' && e.target.tagName === 'INPUT') { e.preventDefault(); A.t1check(); } });
+{ const us = A.ustep; A.ustep = b => { if (st.unit === 'u1' && b.dataset.k === 'test') { startUnit('u1'); st.uk = 'test'; S.resume = { uid: 'u1', k: 'test' }; save(); if (st.t1 && st.t1.done) st.t1 = null; if (location.hash !== '#u1test') go('u1test'); else V.u1test(); return; } us(b); }; }
+{ const sp = stepParts; stepParts = function (u, k) { return u.id === 'u1' && k === 'test' ? [{ n: 'Unit test', go: () => A.ustep({ dataset: { k: 'test' } }), on: () => true }] : sp(u, k); }; }
+{ const us = uSteps; uSteps = u => us(u).map(x => u.id === 'u1' && x.k === 'test' ? { ...x, t: 'Unit test: write and say what you learned', d: '16 questions. Pass with 70%.' } : x); }
 
 checkUnitGrammar();
 route();
