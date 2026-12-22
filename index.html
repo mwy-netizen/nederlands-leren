@@ -499,7 +499,7 @@ button kbd{display:none}
 #tabbar{display:none}
 @media(max-width:860px){
 aside{display:none!important}
-#tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--side);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--side);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 #tabbar button{flex-direction:column;gap:2px;background:none;font-size:11.5px;min-height:52px;padding:4px;color:var(--mute)}
 #tabbar button.on{color:var(--or)}
 main{padding-bottom:96px!important}#toast{bottom:80px}.compose{bottom:62px}
@@ -842,7 +842,7 @@ function modal(html) { $('#mbox').innerHTML = html; $('#modal').hidden = false; 
 function closeModal() { $('#modal').hidden = true; $('#mbox').style.width = ''; }
 function wordTable(rows) { return `<div class="scroll" style="margin-top:12px"><table class="list"><tr><th></th><th>Word</th><th>In context</th><th>Status</th></tr>${rows.map(w => { const r = activeCard(w.nl); return `<tr><td>${playBtn(w.ex || w.nl, 'sm')}</td><td>${wordHTML(w.nl)}<div class="small muted">${esc(w.en)}</div></td><td>${ctxHTML(w)}<div class="small muted">${esc(w.exEn || '')}</div></td><td class="small">${r ? (r.ivl >= 21 ? '<span class="tag ok">mastered</span>' : `next in ${ivlText(Math.max(0, r.due - dnum()))}`) : '<span class="muted">new</span>'}</td></tr>`; }).join('')}</table></div>`; }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && S.settings.onboarded) closeModal(); });
-const NAV = [['home', 'Cursus', 'Course'], ['words', 'Woorden', 'Words'], ['grammar', 'Grammatica', 'Grammar'], ['listen', 'Luisteren', 'Listening'], ['speak', 'Spreken', 'Speaking'], ['read', 'Lezen', 'Reading'], ['write', 'Schrijven', 'Writing'], ['extra', 'Verhalen & meer', 'Story, missions, jokes'], ['games', 'Spelletjes', 'Mini-games'], ['exam', 'Examen', 'Exam practice'], ['progress', 'Voortgang', 'Progress'], ['resources', 'Bronnen', 'Resources'], ['clips', 'Extra video\'s', 'Extra videos']];
+const NAV = [['home', 'Cursus', 'Course'], ['words', 'Woorden', 'Words'], ['grammar', 'Grammatica', 'Grammar'], ['progress', 'Voortgang', 'Progress'], ['listen', 'Luisteren', 'Listening'], ['speak', 'Spreken', 'Speaking'], ['read', 'Lezen', 'Reading'], ['write', 'Schrijven', 'Writing'], ['extra', 'Verhalen & meer', 'Story, missions, jokes'], ['games', 'Spelletjes', 'Mini-games'], ['exam', 'Examen', 'Exam practice'], ['resources', 'Bronnen', 'Resources'], ['clips', 'Extra video\'s', 'Extra videos']];
 /* Progress from A1 to A2: every part of the A1 path counts. */
 function a2Progress() {
   const A1u = units.filter(u => u.level === 'A1'), steps = A1u.flatMap(u => uSteps(u).map(x => [u, x.k]));
@@ -917,8 +917,8 @@ function route() {
   const h = location.hash.slice(1); routed = h; if (h !== 'games' && st.gm) st.gm = null;
   view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf'].includes(h) ? h : 'home';
   const link = ([k, nl, en]) => `<a href="#${k}" class="${k === view ? 'on' : ''}" ${k === view ? 'aria-current="page"' : ''}>${nl}<small>${en}</small></a>`;
-  const extra = NAV.slice(3), inExtra = extra.some(n => n[0] === view);
-  $('#nav').innerHTML = NAV.slice(0, 3).map(link).join('') +
+  const extra = NAV.slice(4), inExtra = extra.some(n => n[0] === view);
+  $('#nav').innerHTML = NAV.slice(0, 4).map(link).join('') +
     `<details class="more"${inExtra && st.moreOpen ? ' open' : ''}><summary><span class="full">Extra practice</span><span class="short">More</span> <small>optional</small></summary><div class="drop">${extra.map(link).join('')}</div></details>`;
   const dd = $('#nav details'); dd.ontoggle = () => { st.moreOpen = dd.open; };
   flowBar(); syncRate();
@@ -4784,12 +4784,12 @@ A.pick_level = b => { S.settings.level = b.dataset.v; S.settings.onboarded = tru
 /* phone: tabs at the bottom instead of the crowded header */
 const tabbar = document.createElement('nav'); tabbar.id = 'tabbar'; tabbar.setAttribute('aria-label', 'Main'); document.body.appendChild(tabbar);
 function drawTabs() {
-  const T = [['home', 'map', 'Cursus'], ['words', 'book', 'Woorden'], ['grammar', 'pencil', 'Grammatica']];
+  const T = [['home', 'map', 'Cursus'], ['words', 'book', 'Woorden'], ['grammar', 'pencil', 'Grammatica'], ['progress', 'target', 'Voortgang']];
   const here = inUnit() ? 'home' : view;
   tabbar.innerHTML = T.map(([v, i, n]) => `<button data-a="tab" data-v="${v}" class="${here === v ? 'on' : ''}">${ICON(i)}<span>${n}</span></button>`).join('') + `<button data-a="more" class="${T.some(t => t[0] === here) ? '' : 'on'}">${ICON('folder')}<span>Meer</span></button>`;
 }
 A.tab = b => { st.unit = null; st.uk = null; st.s.src = null; st.s.stage = null; if (b.dataset.v === 'words') st.w.q = null; if (b.dataset.v === 'grammar') { st.g.lesson = null; st.g.quiz = null; } closeModal(); go(b.dataset.v); };
-A.more = () => modal(`<div class="moregrid">${NAV.slice(3).map(([k, nl]) => `<button class="ghost" data-a="tab" data-v="${k}">${esc(nl)}</button>`).join('')}<button class="blue" data-a="settings">Settings</button></div>`);
+A.more = () => modal(`<div class="moregrid">${NAV.slice(4).map(([k, nl]) => `<button class="ghost" data-a="tab" data-v="${k}">${esc(nl)}</button>`).join('')}<button class="blue" data-a="settings">Settings</button></div>`);
 { const r = route; route = function () { r(); drawTabs(); }; }
 
 /* word review: the card and the buttons, nothing else */
@@ -4872,6 +4872,11 @@ document.addEventListener('input', e => { const u = units.find(x => x.id === st.
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.me; if (!k) return; S.profile = { ...(S.profile || {}), [k]: e.target.value.trim() }; save(); const y = scrollY; V.transfer(); const d = main.querySelector('.me2'); if (d) d.open = true; scrollTo(0, y); });
 A.rlmic = b => { const u = units.find(x => x.id === st.unit), i = b.dataset.i, el = main.querySelector(`[data-rl="${i}"]`); micStart(b, t => { el.value = t; st.rl[u.id][i] = t; rlRefresh(u); }, () => { }); };
 { const rr = recRefresh; recRefresh = function () { rr(); const u = units.find(x => x.id === st.unit); if (u && main.querySelector('#rldone')) rlRefresh(u); }; }
+
+/* progress page: numbers and bars, without the explanations */
+{ const vp = V.progress; V.progress = () => { vp(); if (st.pg.tab !== 'overview') return;
+  main.querySelectorAll('.card p, .card .small.muted').forEach(x => { if (/^(The bar shows|Your average|Coverage figures|One week and one month)/.test(x.textContent.trim())) x.remove(); else if (x.children.length === 0) x.textContent = x.textContent.replace(/\s*\((you produced|words and)[^)]*\)/i, ''); });
+}; }
 
 checkUnitGrammar();
 route();
