@@ -3406,15 +3406,16 @@ function chunksHTML(u) {
   const c = talkOf(u); if (!c || !(c.chunks || []).length) return '';
   return `<details class="card" style="margin:10px 0"><summary><b>💬 Useful phrases</b></summary><div style="margin-top:8px">${c.chunks.map(([nl, en, fn]) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:nowrap">${playBtn(nl, 'sm')}<span style="flex:1"><b>${esc(nl)}</b> <span class="small muted">${esc(en)}</span> <span class="tag">${esc(fn.charAt(0).toUpperCase() + fn.slice(1))}</span></span><button class="ghost sm" data-a="chunkadd" data-nl="${esc(nl)}" data-en="${esc(en)}">${pickedSet().has(nl) ? '✓ In your study' : '+ Study this'}</button></div>`).join('')}</div></details>`;
 }
+const lqSecs = model => String(model).split(/(?<=[.!?])\s+/).filter(Boolean).length > 1 ? 10 : 6;
 function quickHTML(u) {
   const c = talkOf(u); if (!c || !(c.quick || []).length) return '';
   const Q = st.lq && st.lq.u === u.id ? st.lq : (st.lq = { u: u.id, res: {} });
-  return `<h3 style="margin:14px 0 4px">⏱️ Quick answers: 20 seconds each</h3>` + c.quick.map(([q, en, model], i) => {
+  return `<h3 style="margin:14px 0 4px">⏱️ Quick answers</h3>` + c.quick.map(([q, en, model], i) => {
     const R = Q.res[i] || {}, on = Q.on === i;
     return `<div class="card" style="margin:8px 0"><div class="row" style="gap:8px;flex-wrap:nowrap"><b>${i + 1}.</b>${playBtn(q, 'sm')}<details style="flex:1"><summary class="small">Show the question</summary>${esc(q)} <span class="small muted">(${esc(en)})</span></details>${R.rate ? `<span class="tag ok">${['', '😕', '🙂', '😊'][R.rate]}</span>` : ''}</div>
-    ${on ? `<div class="row" style="gap:10px;margin-top:8px"><b id="lqtime" style="font:800 26px Archivo">${Math.max(0, 20 - Math.round((Date.now() - Q.t0) / 1000))}</b><span class="small muted" style="flex:1">${D ? 'Speak now…' : 'Answer out loud now…'} <span id="lqheard">${esc(Q.text || '')}</span></span><button class="pri sm" data-a="lqstop">■ Stop</button></div>`
+    ${on ? `<div class="row" style="gap:10px;margin-top:8px"><b id="lqtime" style="font:800 26px Archivo">${Math.max(0, lqSecs(model) - Math.round((Date.now() - Q.t0) / 1000))}</b><span class="small muted" style="flex:1">${D ? 'Speak now…' : 'Answer out loud now…'} <span id="lqheard">${esc(Q.text || '')}</span></span><button class="pri sm" data-a="lqstop">■ Stop</button></div>`
       : R.end ? `<div style="margin-top:8px">${R.text ? `<p class="small" style="margin:0"><b>Heard:</b> ${esc(R.text)}</p>` : ''}<p class="small" style="margin:4px 0">${playBtn(model, 'sm')} <b>Example:</b> ${esc(model)}</p><div class="row" style="gap:6px"><span class="small">How did it go?</span><button class="ghost sm" data-a="lqrate" data-i="${i}" data-r="1">😕 Hard</button><button class="ghost sm" data-a="lqrate" data-i="${i}" data-r="2">🙂 OK</button><button class="ghost sm" data-a="lqrate" data-i="${i}" data-r="3">😊 Easy</button><button class="ghost sm" data-a="lqgo" data-i="${i}">↻ Again</button></div></div>`
-      : `<div class="row" style="margin-top:8px"><button class="blue sm" data-a="lqgo" data-i="${i}" ${Q.on != null ? 'disabled' : ''}>▶ Hear the question and start 20 s</button></div>`}</div>`;
+      : `<div class="row" style="margin-top:8px"><button class="blue sm" data-a="lqgo" data-i="${i}" ${Q.on != null ? 'disabled' : ''}>▶ ${lqSecs(model)} s</button></div>`}</div>`;
   }).join('');
 }
 function lqStop() {
@@ -3660,7 +3661,7 @@ Return JSON: {"points": [true/false for each of the 3 points], "clear": 0-2, "co
   lqgo: async b => { const u = units.find(x => x.id === st.ld.u), Q = st.lq, i = +b.dataset.i, q = talkOf(u).quick[i]; if (Q.on != null) return; st.ld.open = 3; st.ld.part = 3;
     Q.res[i] = {}; Q.text = ''; Q.on = i; Q.t0 = Date.now() + 60000; V.ladder(); await say(q[0]); if (Q.on !== i) return; Q.t0 = Date.now();
     if (D) micStart(null, t => { Q.text = t; const el = $('#lqheard'); if (el) el.textContent = t; }, () => { });
-    V.ladder(); Q.tick = setInterval(() => { const el = $('#lqtime'), l = 20 - Math.round((Date.now() - Q.t0) / 1000); if (el) el.textContent = Math.max(0, l); if (l <= 0) lqStop(); }, 300); },
+    V.ladder(); Q.tick = setInterval(() => { const el = $('#lqtime'), l = lqSecs(q[2]) - Math.round((Date.now() - Q.t0) / 1000); if (el) el.textContent = Math.max(0, l); if (l <= 0) lqStop(); }, 300); },
   lqstop: () => lqStop(),
   lqrate: b => { const u = units.find(x => x.id === st.ld.u), Q = st.lq, i = +b.dataset.i; Q.res[i] = { ...Q.res[i], rate: +b.dataset.r }; gain(2, 'speak'); if (talkOf(u).quick.every((_, k) => (Q.res[k] || {}).rate)) ladderMark(u.id, 3); V.ladder(); },
   tkmic: b => micStart(b, t => { const el = $('#tkin'); if (el) el.value = t; }, said => { if (said && said.trim()) { const u = units.find(x => x.id === st.ld.u); talkAnswer(u, said); V.ladder(); setTimeout(() => { const el = $('#tkin'); el && el.focus(); }, 50); } }),
@@ -4638,7 +4639,7 @@ A.lds4 = b => { st.ld.s4 = b.dataset.s; V.ladder(); };
 A.ldshplay = b => toggleAudio(b, async () => { const u = units.find(x => x.id === st.ld.u), d = uDlg(u); await sayLines(d.lines.map(l => [l[0], l[1], 0.9]), i => { document.querySelectorAll('.convo.shadow .dline').forEach((el, j) => el.classList.toggle('speaking', j === i)); }); if (!stopFlag) { st.ld.shn = (st.ld.shn || 0) + 1; if (view === 'ladder') V.ladder(); } });
 { const lm = A.ldmono; A.ldmono = b => { lm(b); if (st.ld.mono && st.ld.mono.on) V.ladder(); }; }
 // timed quick answers: a countdown ring and a clear "recording" sign while you speak
-{ const qh = quickHTML; quickHTML = function (u) { let h = qh(u); return h.replace(/<b id="lqtime" style="font:800 26px Archivo">(\d+)<\/b>/, (m, s) => `<span class="minitimer"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="trk"/><circle cx="22" cy="22" r="19" class="rng" style="animation-delay:-${20 - +s}s"/></svg><b id="lqtime">${s}</b></span><span class="recdot live"></span>`); }; }
+{ const qh = quickHTML; quickHTML = function (u) { let h = qh(u); const Q = st.lq, q = Q && Q.on != null && talkOf(u).quick[Q.on], T = q ? lqSecs(q[2]) : 6; return h.replace(/<b id="lqtime" style="font:800 26px Archivo">(\d+)<\/b>/, (m, s) => `<span class="minitimer"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="trk"/><circle cx="22" cy="22" r="19" class="rng" style="animation-duration:${T}s;animation-delay:-${T - +s}s"/></svg><b id="lqtime">${s}</b></span><span class="recdot live"></span>`); }; }
 
 /* ====================== Declutter round: show, don't tell ====================== */
 A.flip = b => { const m = b.querySelector('.mean2'); if (!m) return; m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); };
