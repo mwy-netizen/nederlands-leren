@@ -5262,7 +5262,7 @@ const P1 = {
   qs: [['Where is Sam from?', ['Utrecht', 'England', 'Belgium'], 1], ['What does Sam hear next door?', ['Music', 'A dog', 'Children'], 0], ['Does Sam know the neighbours?', ['Yes, very well', 'Only one', 'Not yet'], 2]],
   gaps: [['Ik ___ Sam.', 'ben', 'heb'], ['Ik ___ een klein huis.', 'heb', 'ben'], ['Ik ___ nieuw in Utrecht.', 'ben', 'heb'], ['Ik ___ een grote koffer.', 'heb', 'ben'], ['Jij ___ mijn buur.', 'bent', 'ben'], ['Els ___ twee katten.', 'heeft', 'heb']],
   sounds: [['ui', ['huis', 'uit']], ['ij · ei', ['zijn', 'klein']], ['g', ['nog', 'grote']]],
-  mine: [['name', 'Ik ben', 'Sam'], ['country', 'Ik kom uit', 'Engeland'], ['thing', 'Ik heb', 'een fiets']]
+  mine: [['name', 'Ik ben', 'Sam'], ['country', 'Ik kom uit', 'Engeland'], ['city', 'Ik woon in', 'Utrecht']]
 };
 const p1Art = () => {
   const house = (x, w, h, c, extra = '') => `<g><path d="M${x} ${200 - h}l${w / 2} -28l${w / 2} 28V200H${x}z" fill="${c}"/>${[0, 1].map(r => [0, 1].map(k => `<rect x="${x + 14 + k * (w - 52)}" y="${200 - h + 14 + r * 36}" width="24" height="26" rx="2" fill="#fdf3d8" stroke="#fff" stroke-width="3"/>`).join('')).join('')}${extra}</g>`;
@@ -5281,7 +5281,7 @@ const p1Head = (n, t) => `<h2><span class="p1n">${n}</span>${t}</h2>`;
 V.p1 = () => {
   const mine = S.p1mine || {};
   main.innerHTML = `<article class="p1"><p class="small muted">Unit 1 · Part 1 of 4 · sample</p><h1>Een nieuwe straat</h1>
-  <p class="p1goal">By the end you can say <b>who you are</b> and <b>what you have</b>.</p>${p1Art()}
+  <p class="p1goal">By the end you can <b>introduce yourself</b>: your name, where you are from and where you live.</p>${p1Art()}
   <section>${p1Head(1, 'Listen')}<p>Listen first, without reading. Tap the orange dots on the picture.</p>
     <div class="row" style="gap:8px"><button class="pri" data-a="p1play">${ICON('play')} Play the story</button><button class="ghost" data-a="p1read" aria-expanded="false">Read along</button></div>
     <div class="p1story" lang="nl" hidden>${P1.story.map((l, i) => `<p data-i="${i}">${playBtn(l, 'sm')}<span>${p1words(l)}</span></p>`).join('')}</div>
@@ -5308,7 +5308,7 @@ Object.assign(A, {
   p1gap: b => { const g = P1.gaps[+b.dataset.g], row = b.closest('.p1gap'); if (b.dataset.v !== g[1]) { b.classList.add('wrong'); return; } row.querySelector('i').textContent = g[1]; row.classList.add('done'); row.querySelectorAll('button').forEach(x => x.disabled = true); say(g[0].replace('___', g[1]));
     if (main.querySelectorAll('.p1gap.done').length === P1.gaps.length) p1q('.p1tab').hidden = false; },
   p1mine: () => { const v = {}; main.querySelectorAll('[data-p1]').forEach(i => v[i.dataset.p1] = i.value.trim()); const lines = P1.mine.filter(([k]) => v[k]).map(([k, start]) => `${start} ${v[k].replace(/[.!]+$/, '')}.`);
-    if (!lines.length) return toast('Write at least one sentence first.'); S.p1mine = v; S.profile = { ...(S.profile || {}), ...(v.name ? { name: v.name } : {}), ...(v.country ? { country: v.country } : {}) }; save(); p1q('.p1mineout').textContent = lines.join(' '); say(lines.join(' ')); }
+    if (!lines.length) return toast('Write at least one sentence first.'); S.p1mine = v; S.profile = { ...(S.profile || {}), ...(v.name ? { name: v.name } : {}), ...(v.country ? { country: v.country } : {}), ...(v.city ? { city: v.city } : {}) }; save(); p1q('.p1mineout').textContent = lines.join(' '); say(lines.join(' ')); }
 });
 { const um = unitMap; unitMap = function () { um(); const box = $('#unitmap'); if (box && !box.querySelector('.um-sample') && /Unit 1 ·/.test(box.textContent)) box.insertAdjacentHTML('afterbegin', '<button class="um-step um-sample" data-a="p1open"><span>Try Part 1 (sample)</span></button>'); }; }
 { const vh = V.home; V.home = () => { vh(); if (!main.querySelector('.p1link')) main.insertAdjacentHTML('afterbegin', `<button class="card p1link" data-a="p1open"><b>Sample: Unit 1, Part 1</b><span class="small muted">A new street: story, then practice</span></button>`); }; V.course = V.home; }
