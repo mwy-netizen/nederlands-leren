@@ -611,6 +611,13 @@ details.vquiz>summary::-webkit-details-marker{display:none}
 .kwrow:has(.kwgap:not(.ok))>:last-child{visibility:hidden}
 .kwgap.no{background:color-mix(in srgb,#d33 30%,transparent)}
 .kwgap.ok{border-bottom:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+
+.um-exam{font-weight:800;color:var(--blue)}
+.examrow{display:flex;align-items:center;gap:10px;margin:8px 0 16px}
+.extext{line-height:1.8;font-size:17px;margin-bottom:14px}
+.exres{width:100%;border-collapse:collapse}.exres td{padding:8px 6px}.exres td:nth-child(2){width:55%}.exres td:last-child{text-align:end;font-weight:700}
+.exmiss{margin-top:12px}.exmiss summary{cursor:pointer;font-weight:700}.exmiss li{margin:10px 0}
+.excheck{display:flex;gap:8px;align-items:center;margin:8px 0}
 </style>
 </head>
 <body>
@@ -1024,7 +1031,7 @@ function asideH() { const a = document.querySelector('aside'); if (a) document.d
 window.addEventListener('resize', asideH);
 function route() {
   const h = location.hash.slice(1); routed = h; if (h !== 'games' && st.gm) st.gm = null;
-  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'u1test', 'u1flyer', 'u1abc'].includes(h) ? h : 'home';
+  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'u1test', 'u1flyer', 'u1abc', 'checkpoint'].includes(h) ? h : 'home';
   const link = ([k, nl, en]) => `<a href="#${k}" class="${k === view ? 'on' : ''}" ${k === view ? 'aria-current="page"' : ''}>${nl}<small>${en}</small></a>`;
   const extra = NAV.slice(4), inExtra = extra.some(n => n[0] === view);
   $('#nav').innerHTML = NAV.slice(0, 4).map(link).join('') +
@@ -6104,6 +6111,228 @@ Object.assign(GVID, { objpron1: 'F6SHgB7Ya-U', formeel: 'lFMkB6uBMuY' });
     };
     draw();
   };
+}
+
+/* why each story exercise is right: one line per exercise, in the order of the exercises */
+{
+  const WHY = {
+    spell: `tomaat → to·ma·ten: in an open syllable one a is enough.|banaan → ba·na·nen: one a in the open syllable, one n because the a is long.|The stem of kopen keeps the long o: koop.|Long oo in an open syllable is written once: do·zen; s becomes z.|appel already ends in unstressed -el, so just add -s.|nemen → the long e is written twice in a closed syllable: neem.|zitten → remove -en; a word never ends in a double consonant.|Short i: double the s so the syllable stays closed: vis·sen.|lopen keeps the long o in the stem: loop.`,
+    dehet: `markt is a de-word: de markt.|plein is a het-word: het plein.|kaas is a de-word: de kaas.|tas is a de-word: de tas.|A diminutive (-je) is always het: het doosje.|Every plural takes de: de bloemen.|A diminutive (-je) is always het: het kaartje.|pen is a de-word: de pen.`,
+    plural: `After unstressed -el the plural is -s: appels.|banaan → bananen: -en, with one a in the open syllable.|A short one-syllable word takes -en: uien.|After unstressed -el the plural is -s: aardappels.|bloem → bloemen: the usual -en.|tas has a short a, so double the s: tassen.|Words ending in -je take -s: doosjes.|With a number, euro stays singular: negen euro.`,
+    v2: `The time comes first, so the verb is second and ik follows it.|After eerst the verb comes straight away, then the subject.|dan takes first place, so the verb is next and ik follows.|Om twaalf uur is one block; the verb is the second block.|Na het werk is one block; then verb, then subject.|soms takes first place, so the verb comes before ik.|After vandaag comes the verb, then the subject.|Time can come first or later; the verb stays in second place.`,
+    neg: `auto has no de or het here, so use geen.|niet denies the action werken.|televisie has no article here, so use geen.|niet denies where he is, not a noun with een.|A question word comes first, then the verb, then the subject.|A question word comes first, then the verb, then the subject.|wat goes first, followed by the verb doe.|niet comes before the time phrase op zondag.`,
+    modal: `ik, jij and hij use kan.|The fietsenmaker is one person (hij), so kan.|Two people: the plural moeten.|ik uses wil, without -t.|mogen asks for permission; with ik it is mag.|After a modal verb the second verb is the infinitive: kopen.|The modal is second and the infinitive goes to the end.|willen + naar is enough; gaan may be added at the end.`,
+    sep1: `opbellen splits: belt … op.|aankomen splits: komt … aan.|Ga … mee: the front part mee goes to the end.|meenemen splits in a command: Neem … mee.|With moeten the separable verb stays whole at the end.|opbellen splits: ik bel je … op.|uitstappen splits: stapt … uit.|After willen the verb stays whole: opbellen.`,
+    bezit: `For a woman use haar.|For a man use zijn.|To a friend or neighbour use jouw or je.|With ik the possessive is mijn.|Belonging to more than one person: hun.|kinderen is plural, so onze.|straat is a de-word, so onze.|dit is + mijn familie.`,
+    vraag: `wie asks about a person.|waar asks about a place.|hoeveel asks how many.|hoe asks what someone looks like.|foto is a de-word, so welke.|wat asks about a thing.|hoe oud asks for an age.|wie asks about a person.`,
+    eris: `One thing: er is.|More than one thing: er zijn.|One thing: er is.|boven means upstairs; beneden means downstairs.|On a surface: op.|The card is beneath the mat: onder.|Next to: naast.|Plural stoelen needs er zijn (or er staan).`,
+    conj: `maar gives a contrast: but.|en adds something.|of gives a choice.|dus gives the result.|want gives the reason and keeps normal word order.|A noun without article is denied with geen.|After want: subject first, then the verb.|maar joins the two halves without changing the order.`,
+    demo: `soep is a de-word: deze.|restaurant is a het-word: dit.|pasta is a de-word: die.|glas is a het-word: dat.|saus is a de-word: deze.|servet is a het-word: dat.|dat zijn points to people, even in the plural.|tafel is a de-word: deze (or die for that).`,
+    getal: `5 is vijf.|16 is zestien: six-ten.|44: the unit comes first, vier-en-veertig.|50 is vijftig.|Say the euros, then the cents: negen euro vijftig.|70 is zeventig; 17 is zeventien.|After a number euro stays singular.|18 is achttien, with double t.`,
+    klok: `kwart over is a quarter past.|half acht is half an hour before eight: 7:30.|A full hour: drie uur.|2:20 is ten minutes before half three.|kwart voor elf is a quarter to eleven.|The question is Hoe laat is het?|Use om for a clock time.|half drie means 2:30, half way to three.`,
+    tijd: `Use op with a day.|Use in with a month.|Use om with a clock time.|Days are written without a capital letter.|The order is maandag, dinsdag, woensdag.|After mei comes juni.|Use op with a date.|A day can stand with or without op here.`,
+    imp: `The imperative is the stem: ga.|The stem of nemen is neem.|The stem of lopen is loop.|The stem of zoeken is zoek.|linksaf slaan: turn left.|Formal commands use the -t form with u: Vraagt u.|The verb comes first in a command.|The verb first, then the direction.`,
+    adje: `de-word with een: add -e, rode.|huis is a het-word with een: no -e.|After het the adjective gets -e: grote.|After de the adjective gets -e: gele.|Plural: add -e, natte.|After the verb is the adjective never changes.|weer is a het-word without article: no -e.|man is a de-word: lieve, with v for f.`,
+    graag: `graag comes right after the verb.|Els is one person: houdt.|liever means rather.|You find an activity leuk.|Food is lekker.|To say you do not like it: niet graag.|graag follows the verb.|houden van means to love.`,
+    objpron1: `zij becomes haar after met.|hij becomes hem as an object.|ik becomes mij or me as an object.|jij becomes je or jou as an object.|wij becomes ons as an object.|The formal object is also u.|hij becomes hem as an object.|zij (she) becomes haar as an object.`,
+    tmp: `Time (elke dag) comes before place.|With the day first, the verb still comes second.|Time comes before place, and the verb stays second.|A time at the start is followed by the verb, then the subject.|Time (om één uur) comes before place (in de kantine).|nu means now.|ook means also.|After op maandag comes the verb werk, then ik.`,
+    formeel: `An official letter uses u.|At a counter you use u.|With u both hebt and heeft are correct.|u takes kunt.|uw is the formal your.|Neighbours use je with each other.|A formal letter ends with Met vriendelijke groet.|Formal your is uw.`,
+    refl1: `With ik the reflexive is me.|With u it is zich (u is also used).|With a name (hij or she) it is zich.|With jij it is je.|With wij it is ons.|A plural third person takes zich.|uitrusten splits and needs no pronoun here: rust goed uit.|zich voelen: ik voel me.`,
+    perf1: `kopen is irregular: gekocht.|zingen changes its vowel: gezongen.|eten → gegeten.|maak ends in k (’t kofschip), so ge-maak-t.|In separable verbs ge comes in the middle: uit-ge-pakt.|gaan shows movement to a place: use zijn.|schrijven takes hebben.|hebben + gekocht, with the participle at the end.`,
+    zullen: `zullen makes a suggestion with we.|Tom is one person: gaat.|Two people: gaan.|To offer help with ik: zal.|Zullen first, then we, the rest, and the infinitive last.|The infinitive zingen goes to the end.|Zullen we + infinitive at the end.|ik ga + infinitive at the end says what you are going to do.`
+  };
+  for (const id in WHY) {
+    const l = grammar.find(x => x.id === id), why = WHY[id].split('|');
+    if (!l) continue;
+    if (why.length !== l.ex.length) console.warn('why mismatch', id, why.length, l.ex.length);
+    l.ex.forEach((e, i) => { e[e[0] === 'm' ? 4 : 3] = why[i] || ''; });
+  }
+}
+
+/* ====================== Checkpoint exams (after every three units), daily grammar review, weak spots ====================== */
+{
+  // reading and listening are new texts; questions: 'question|right|wrong|wrong'
+  const EXAMS = [
+    { title: 'Kennismaken', text: 'Hoi Kate!\nIk woon nu twee weken in Utrecht, op de Kastanjelaan nummer twaalf. Mijn huis is klein, maar gezellig.\nIk heb aardige buren. Els en Tom wonen hiernaast. Tom is kok. Aan de overkant woont Fatima. Ze heeft twee kinderen.\nMijn buurman op nummer acht is meneer De Vries. Hij is zeventig en hij heeft een hond. Woensdag wandel ik met hem.\nWeet je het nog? Ik ben in mei jarig. Kom je dan?\nGroetjes, Sam',
+      rq: ['How long has Sam lived in Utrecht?|Two weeks|Two months|Two years', 'What is Tom’s job?|Cook|Nurse|Teacher', 'Who lives across the street?|Fatima|Els|Tom', 'Who has a dog?|Meneer De Vries|Fatima|Tom', 'What does Sam ask Kate?|To come for the birthday|To send a photo|To phone on Wednesday'],
+      who: ['Fatima', 'Sam'], lines: ['Goedemiddag, Sam! Hoe gaat het?', 'Goed, dank je. En met jou?', 'Ook goed. Zeg, hoe oud zijn mijn kinderen? Weet je dat nog?', 'Ja! Adam is zes en Noor is vier.', 'Heel goed. Noor is in juni jarig. Kom je dan koffie drinken?', 'Graag. Welke dag?', 'Zaterdag om drie uur.', 'Prima. Wat is je adres ook alweer?', 'Kastanjelaan negen, aan de overkant.', 'O ja. Tot zaterdag!'],
+      lq: ['How old is Adam?|Six|Four|Nine', 'When is Noor’s birthday month?|June|May|July', 'When should Sam come?|Saturday at three|Friday at two|Sunday at four', 'What number does Fatima live at?|Nine|Eight|Twelve', 'What will they do?|Drink coffee|Go for a walk|Go to the market'],
+      write: ['A new neighbour has moved into number 14. Write a note in Dutch: welcome them, say who you are (name, country, job, address) and invite them for coffee on a day and time.', 'Hallo! Welkom in de straat. Ik ben Sam en ik kom uit Engeland. Ik ben verpleegkundige en ik woon op nummer twaalf. Wil je zaterdag om drie uur koffie drinken? Groetjes, Sam.'],
+      speak: [['Hoi! Hoe heet je?', 'Say your name.', '(ik ben|ik heet|mijn naam is) \\w+', 'Ik heet Sam.'], ['Waar kom je vandaan?', 'Say where you come from.', 'ik kom uit \\w+', 'Ik kom uit Engeland.'], ['Waar woon je?', 'Say where you live.', 'ik woon (op|in) ', 'Ik woon op nummer twaalf.'], ['Wil je koffie of thee?', 'Choose tea, politely.', 'thee', 'Thee, graag. Dank je wel.'], ['Kom je zaterdag?', 'Say yes, that is nice.', '(ja|graag|leuk|gezellig)', 'Ja, graag! Gezellig.']] },
+    { title: 'Boodschappen, mijn dag, onderweg', text: 'Zaterdag sta ik om acht uur op. Eerst drink ik koffie en dan ga ik met Els naar de markt.\nWe kopen appels, tomaten en kaas. De kaas is lekker, maar duur. Daarom koop ik een klein stuk.\nOm twaalf uur moet ik naar het station. Ik kan niet fietsen, want mijn band is weer lek. Tom brengt mij naar de bus.\nDe trein vertrekt om één uur van spoor twee. In Amsterdam ga ik mijn collega Priya zien.\nOm zes uur kom ik weer aan. Dan kook ik niet: ik ben moe!',
+      rq: ['What time does Sam get up on Saturday?|8:00|6:30|12:00', 'Why does Sam buy a small piece of cheese?|It is expensive|It is not tasty|Els has cheese', 'Why can Sam not cycle?|A flat tyre|No bike|Rain', 'When does the train leave?|1:00|12:00|6:00', 'What will Sam not do in the evening?|Cook|Sleep|Come back'],
+      who: ['Verkoper', 'Sam'], lines: ['Goedemiddag! Zegt u het maar.', 'Ik wil graag een kilo aardappels en vier bananen.', 'Anders nog iets?', 'Ja. Zijn de aardbeien vers?', 'Heel vers. Vandaag twee doosjes voor vier euro.', 'Dan neem ik twee doosjes.', 'Dat is samen acht euro.', 'Kan ik pinnen?', 'Nee, vandaag alleen contant geld. De automaat is bij het station.', 'O, dan moet ik eerst geld halen. Tot zo!'],
+      lq: ['How many bananas does Sam ask for?|Four|Six|Two', 'What is the offer on strawberries?|Two boxes for €4|One box for €3|Two boxes for €5', 'What is the total?|€8|€4|€9.50', 'Can Sam pay by card today?|No|Yes|Only above €10', 'Where can Sam get money?|Near the station|At the cheese stall|At home'],
+      write: ['You cannot come to dinner at Els’s tonight. Write her a message in Dutch: say you are sorry, say why (train, work…), and suggest another day.', 'Hoi Els! Sorry, ik kan vanavond niet komen. Mijn trein is laat en ik kom pas om negen uur aan. Kan ik vrijdag bij jullie eten? Groetjes, Sam.'],
+      speak: [['Goedemorgen. Wat mag het zijn?', 'Ask for a kilo of apples.', 'kilo appels', 'Ik wil graag een kilo appels.'], ['Hoe laat sta je op?', 'Say you get up at seven.', '(zeven|7)', 'Ik sta om zeven uur op.'], ['Kan ik u helpen?', 'Ask for a return ticket to Amsterdam.', '(retour.*amsterdam|amsterdam.*retour)', 'Een retour naar Amsterdam, alstublieft.'], ['De trein vertrekt van spoor vijf.', 'Ask them to repeat.', '(herhalen|nog een keer|wat zegt u|langzaam)', 'Kunt u dat herhalen?'], ['Wat doe je na het werk?', 'Say you usually cook.', 'kook', 'Meestal kook ik.']] },
+    { title: 'Familie, thuis, uit eten', text: 'Gisteren was het gezellig bij Fatima. Haar zus Amina is op bezoek. Zij is lang en heeft zwart haar.\nFatima woont in een groot huis. Beneden zijn een woonkamer en een keuken. Boven zijn drie slaapkamers.\nWe eten aan de grote tafel. Die soep van Amina is heerlijk, maar een beetje pittig. Adam eet geen soep, want hij houdt niet van tomaten.\nNa het eten laat Noor mij een tekening zien. Dat is meneer De Vries met zijn hond, naast een vrouw met blond haar. “Dat is zijn vrouw,” zegt Noor zacht.',
+      rq: ['Who is visiting Fatima?|Her sister|Her mother|Her uncle', 'How many bedrooms are there?|Three|Two|One', 'What is the soup like?|Delicious but a bit spicy|Cold|Too salty', 'Why does Adam not eat the soup?|He does not like tomatoes|He is ill|It is too hot', 'Who is in Noor’s drawing?|Meneer De Vries, his dog and his wife|Amina and Fatima|Sam and Tom'],
+      who: ['Ober', 'Sam'], lines: ['Goedenavond. Een tafel voor hoeveel personen?', 'Voor drie personen, alstublieft.', 'Deze tafel bij het raam is vrij.', 'Prima. Wij willen graag twee glazen water en een glas wijn.', 'En om te eten?', 'Twee keer de vis en één keer de pasta, zonder vlees.', 'Friet of salade bij de vis?', 'Salade, graag. Wat kost de vis?', 'Zeventien euro.', 'Dat is goed. Dank u wel.'],
+      lq: ['How many people?|Three|Two|Four', 'Where is the table?|By the window|By the door|Outside', 'What do they drink?|Two waters and a wine|Three waters|Two wines', 'What do they eat?|Two fish and one pasta|Three pastas|Soup and fish', 'How much is the fish?|€17|€16|€70'],
+      write: ['Your sister asks what your home is like. Write her 6 sentences in Dutch: the rooms, what is where (er is, er zijn, op, naast…) and what you like about it.', 'Mijn huis is klein. Beneden is een woonkamer met een keuken. Boven is een slaapkamer. Er zijn twee stoelen en er is een grote tafel. De bloemen staan op de tafel. Ik vind mijn huis gezellig.'],
+      speak: [['Heb jij broers of zussen?', 'Say you have one sister.', 'zus', 'Ja, ik heb één zus.'], ['Hoe ziet je moeder eruit?', 'Describe her in one sentence.', '(zij|ze|mijn moeder) (is|heeft|draagt)', 'Zij is klein en draagt een bril.'], ['Waar zet ik de taart?', 'Tell them: in the fridge.', 'koelkast', 'Zet hem maar in de koelkast.'], ['Wilt u iets drinken?', 'Order a glass of water.', 'glas water', 'Een glas water, alstublieft.'], ['Heeft het gesmaakt?', 'Say it was delicious.', '(heerlijk|lekker)', 'Ja, het was heerlijk.']] },
+    { title: 'Afspraken, de stad, kleding en weer', text: 'Beste Sam,\nDank je wel voor je hulp met Bruno! Zonder jou zoek ik nu nog.\nZaterdag word ik eenenzeventig. Kom je om drie uur? Het is niet bij mij thuis, maar in het park, naast de kerk. Loop bij de bakker rechtdoor en sla dan linksaf.\nHet weer is zaterdag niet zo mooi: het gaat misschien regenen. Neem een warme jas of een paraplu mee.\nKun je niet komen? Bel mij dan vrijdag voor zes uur.\nGroetjes, meneer De Vries',
+      rq: ['Why does he thank Sam?|For help with Bruno|For a present|For the soup', 'How old will he be?|71|70|61', 'Where is the party?|In the park next to the church|At his house|At the bakery', 'What should Sam bring?|A warm coat or an umbrella|A chair|A cake', 'What if Sam cannot come?|Phone before six on Friday|Write on Saturday|Do nothing'],
+      who: ['Assistente', 'Sam'], lines: ['Tandartspraktijk Plein, goedemiddag.', 'Goedemiddag, met Sam Brown. Ik wil graag een afspraak maken.', 'Kan het woensdag om kwart over elf?', 'Sorry, dan moet ik werken.', 'En vrijdag om half tien?', 'Ja, dat kan. Welke datum is dat?', 'Vrijdag twintig juni.', 'Prima. Waar is de praktijk precies?', 'Tegenover de bibliotheek, op het plein.', 'Dank u wel. Tot vrijdag!'],
+      lq: ['What does Sam want?|To make an appointment|To cancel|To ask a price', 'Why not Wednesday?|Sam has to work|Sam is ill|The dentist is closed', 'What time is the appointment?|9:30|10:30|11:15', 'What is the date?|20 June|12 June|2 July', 'Where is the practice?|Opposite the library|Next to the station|Behind the church'],
+      write: ['Reply to meneer De Vries: thank him, say you are coming, ask one question about the party and say what you will wear if it rains.', 'Beste meneer De Vries, dank u wel voor de uitnodiging. Ik kom graag. Kan ik iets meenemen? Als het regent, draag ik mijn gele regenjas. Groetjes, Sam.'],
+      speak: [['Hoe laat is het?', 'Say it is half past three.', 'half vier', 'Het is half vier.'], ['Pardon, waar is het station?', 'Say: go straight on, then turn left.', 'rechtdoor.*links', 'Ga rechtdoor en sla dan linksaf.'], ['Wanneer ben je jarig?', 'Say your birthday month.', '(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)', 'Ik ben in mei jarig.'], ['Wat voor weer is het?', 'Say it is raining and cold.', 'regent.*koud|koud.*regent', 'Het regent en het is koud.'], ['Kan ik u helpen?', 'Say you are looking for a warm coat.', 'zoek.*jas', 'Ik zoek een warme jas.']] },
+    { title: 'Hobby’s, werk, de gemeente', text: 'Op maandag, dinsdag, woensdag en donderdag werk ik in het ziekenhuis. Ik vind mijn werk leuk, maar ’s avonds ben ik vaak moe.\nWoensdagavond leer ik Nederlands. De docent is streng, maar aardig. Meneer De Vries helpt mij met mijn huiswerk, want hij was vroeger leraar.\nDonderdag zing ik met Fatima in het koor. Ik zing niet goed, maar ik zing wel graag.\nMorgen ga ik naar de gemeente. Ik moet een formulier invullen voor het straatfeest. Ik neem de brief en mijn paspoort mee.',
+      rq: ['How many days does Sam work?|Four|Five|Three', 'When is the Dutch lesson?|Wednesday evening|Thursday evening|Monday morning', 'Why can meneer De Vries help?|He used to be a teacher|He is a nurse|He sings', 'What does Sam say about singing?|Not good at it, but enjoys it|Very good at it|Does not like it', 'Why is Sam going to the town hall?|A form for the street party|A new passport|A job'],
+      who: ['Medewerker', 'Sam'], lines: ['Goedemorgen. Waarmee kan ik u helpen?', 'Ik heb een vraag over een straatfeest.', 'Vult u eerst dit formulier in. Hoeveel mensen komen er?', 'Ongeveer veertig.', 'En wanneer is het feest?', 'Op zaterdag twaalf juli, van vier tot tien uur.', 'Muziek mag tot negen uur.', 'Kunt u dat herhalen, alstublieft?', 'Na negen uur geen muziek meer.', 'Dat is goed. Dank u wel voor uw hulp.'],
+      lq: ['What is the question about?|A street party|A parking permit|A new address', 'How many people?|About forty|About fourteen|About four', 'When is the party?|Saturday 12 July|Saturday 2 June|Friday 12 June', 'Until what time is music allowed?|9 pm|10 pm|4 pm', 'What does Sam ask the clerk to do?|Say it again|Write it down|Phone later'],
+      write: ['Write a short formal email with u to the gemeente: say who you are, that you want to organise a street party, give the date, and ask when you get an answer.', 'Geachte mevrouw of meneer, ik ben Sam Brown en ik woon op de Kastanjelaan. Wij willen op 12 juli een straatfeest organiseren. Wanneer krijgen wij antwoord? Met vriendelijke groet, Sam Brown.'],
+      speak: [['Wat doe je in je vrije tijd?', 'Say what you like doing.', '(graag|hou van|houd van|vind .*leuk)', 'Ik fiets graag.'], ['Wat voor werk doe je?', 'Say your job.', '(ik ben|ik werk) ', 'Ik ben verpleegkundige.'], ['Ken je meneer De Vries?', 'Say yes, you know him.', 'ken hem', 'Ja, ik ken hem.'], ['Mag ik uw adres?', 'Give your address.', 'kastanjelaan|straat|laan', 'Kastanjelaan twaalf in Utrecht.'], ['U krijgt over twee weken een brief.', 'Thank them politely.', 'dank u', 'Dank u wel.']] },
+    { title: 'Ziek, weekend, plannen', text: 'Het straatfeest is geweest! Ik heb de hele ochtend stoelen gehaald en Els heeft de tafels gezet.\nTom heeft gekookt. Zijn soep was heerlijk. Fatima heeft met de kinderen gezongen.\nOm zes uur heeft meneer De Vries een korte toespraak gehouden. Hij was eerst heel stil, maar daarna heeft hij gelachen. “Ik drink mijn koffie niet meer alleen,” zei hij.\nZondag ben ik de hele dag thuisgebleven. Ik was moe, maar ook heel blij. Volgende week gaan we koffie drinken met de nieuwe buur.',
+      rq: ['Who arranged the tables?|Els|Tom|Fatima', 'What did Tom do?|Cooked|Sang|Made a speech', 'When was the speech?|At six|At four|At nine', 'What did Sam do on Sunday?|Stayed at home|Went to Amsterdam|Worked', 'What happens next week?|Coffee with the new neighbour|Another party|A visit to the gemeente'],
+      who: ['Huisarts', 'Sam'], lines: ['Goedemorgen. Wat zijn uw klachten?', 'Ik ben heel moe en mijn keel doet pijn.', 'Sinds wanneer voelt u zich niet lekker?', 'Sinds maandag.', 'Hebt u ook koorts gehad?', 'Gisteren wel, vandaag niet meer.', 'Dan is het geen griep. Rust drie dagen goed uit.', 'Mag ik gaan werken?', 'Donderdag weer, als u zich beter voelt.', 'Goed. Ik zal mijn werk bellen. Dank u wel.'],
+      lq: ['What hurts?|Throat|Head|Back', 'Since when?|Monday|Yesterday|Last week', 'Does Sam still have a fever?|No|Yes|Never had one', 'How long should Sam rest?|Three days|One week|One day', 'What will Sam do now?|Phone work|Go to work|Go to the chemist'],
+      write: ['Write a message to Kate about your weekend, using the past (ik heb …, ik ben …): at least three things you did, and one plan for next week.', 'Hoi Kate! Zaterdag hebben we een straatfeest gehad. Ik heb stoelen gehaald en ik heb veel gelachen. Zondag ben ik thuisgebleven. Volgende week ga ik koffie drinken met de nieuwe buur. Groetjes, Sam.'],
+      speak: [['Hoe voelt u zich?', 'Say you feel better.', 'voel me beter', 'Ik voel me beter.'], ['Wat heb je in het weekend gedaan?', 'Say one thing you did.', '(heb|ben) .*(ge|be|ont)\\w+', 'Ik heb gekookt.'], ['Zullen we zaterdag afspreken?', 'Agree and suggest a time.', '(om |uur)', 'Ja, leuk! Om drie uur?'], ['Ik ben ziek.', 'Wish them well.', 'beterschap|sterkte', 'Beterschap!'], ['Wie gaat de stoelen halen?', 'Say you are going to do it.', 'ik ga|ik zal|zal ik', 'Ik ga dat doen.']] }
+  ];
+  const PARTS = [['read', 'Reading'], ['listen', 'Listening'], ['vocab', 'Vocabulary'], ['gram', 'Grammar'], ['write', 'Writing'], ['speak', 'Speaking']];
+  const groupOf = n => units.filter(u => u.level === 'A1').slice(n * 3, n * 3 + 3);
+  const pick = (L, n) => shuffle(L.slice()).slice(0, n);
+  const clean = s => String(s).replace(/<[^>]+>/g, '');
+  const nlOK = (v, nl) => ['ok', 'typo'].includes(checkWord(v, nl));
+  const exams = () => S.checkpoints || (S.checkpoints = {});
+
+  /* ----- mistakes go into the review queue the app already keeps ----- */
+  const miss = (key, q, a, y, src) => { S.errs = S.errs || []; const rec = { key, k: 'g', q, a, y, src, d: dkey(), n: 0 }, old = S.errs.find(x => x.key === key); old ? Object.assign(old, rec) : S.errs.unshift(rec); S.errs = S.errs.slice(0, 300); };
+  { const t = A.t1check; A.t1check = () => { t(); const X = st.t1; if (!X || X.res[X.i] !== false) return; const q = TQ[X.u][X.i]; if (q.kind !== 'note' && q.model) { miss(`t:${X.u}:${X.i}`, (q.line ? `“${q.line}” ` : '') + q.ask, q.model, X.v, 'Unit test'); save(); } };
+    const mine = A.t1mine; A.t1mine = () => { const X = st.t1; S.errs = (S.errs || []).filter(x => x.key !== `t:${X.u}:${X.i}`); mine(); }; }
+
+  /* ----- daily grammar review: what you got wrong, plus lessons that are due again ----- */
+  const unitLessons = () => units.filter(u => (S.units[u.id] || {}).started).flatMap(u => u.gram);
+  function reviewItems(only) {
+    const t = dnum(), items = [];
+    for (const r of (S.errs || []).filter(x => x.k === 'g')) {
+      if (only && !only.test(r.key)) continue;
+      const [a, b] = r.key.split(':'), l = grammar.find(x => x.id === a);
+      if (l && l.ex[+b]) items.push({ e: l.ex[+b], l });
+      else if (r.key.startsWith('t:') || r.key.startsWith('x:')) items.push({ e: ['f', r.q, r.a, ''], l: { id: 'weak', title: r.src, ex: [] }, nbKey: r.key });
+    }
+    const out = pick(items, 8);
+    if (only) return out;
+    const due = [...new Set(unitLessons())].filter(id => { const g = S.gram[id]; return g && g.due != null && g.due <= t; });
+    for (const id of pick(due, 4)) { const l = grammar.find(x => x.id === id); pick(l.ex.filter(e => e[0] !== 't' && !out.some(o => o.e === e)), 2).forEach(e => out.push({ e, l })); }
+    return out.slice(0, 14);
+  }
+  function startReview(only, title) {
+    const items = reviewItems(only); if (!items.length) return toast('Nothing to review today.');
+    st.unit = null; st.uk = null; st.g.lesson = null;
+    st.g.quiz = { items, i: 0, title, lessonId: null, score: 0, ans: null, tiles: null, per: {}, daily: true, mixed: false };
+    if (view !== 'grammar') go('grammar'); else V.grammar();
+  }
+  { const fin = finishQuiz; finishQuiz = function () {
+    const Q = st.g.quiz; if (!Q.daily) return fin.apply(this, arguments);
+    const t = dnum();
+    for (const id in Q.per) { const g = S.gram[id]; if (!g || g.due == null || g.due > t) continue; const [r, n] = Q.per[id]; g.lvl = r / n >= .8 ? Math.min(GIVL.length - 1, (g.lvl || 0) + 1) : 0; g.ivl = GIVL[g.lvl]; g.due = t + g.ivl; }
+    save();
+    main.innerHTML = `<div class="flash"><h1>${Q.score} / ${Q.items.length}</h1><p>${Q.score === Q.items.length ? 'All right. These come back later.' : 'The ones you missed come back until you get them twice.'}</p><button class="pri" data-a="revdone">Done</button></div>`;
+  }; }
+  const reviewCard = () => { const n = reviewItems().length; return n ? `<div class="card row dayrev" style="justify-content:space-between;margin-bottom:14px"><b>Grammar review · ${n}</b><button class="pri" data-a="dayrev">Start</button></div>` : ''; };
+
+  /* every word of a unit you have started is in the daily word review, whichever list it sits in */
+  { const di = dueItems; dueItems = function (ids = selDecks()) {
+    if (ids.length === 1) return di(ids);
+    const want = new Set(units.filter(u => (S.units[u.id] || {}).started).flatMap(u => u.words.map(w => w.nl)));
+    const P = pickedSet(), r = di(ids), have = new Set([...r.due, ...r.nu].map(x => x.w.nl));
+    for (const w of WORDS) { if (!want.has(w.nl) || have.has(w.nl) || ids.includes(w.deck) || P.has(w.nl)) continue;
+      const a = S.cards[w.nl + '|r'], p = S.cards[w.nl + '|p']; if (!a) { r.nu.push({ w, k: 'r', nu: true }); continue; }
+      if (a.due <= dnum() && !prodOK(p)) r.due.push({ w, k: 'r' }); if (prodReady(a) && (!p || p.due <= dnum())) r.due.push({ w, k: 'p', first: !p }); }
+    r.nu.sort((a, b) => (P.has(b.w.nl) - P.has(a.w.nl)) || (want.has(b.w.nl) - want.has(a.w.nl)));
+    return r;
+  }; }
+
+  /* ----- the exam ----- */
+  function newExam(n) {
+    const E = EXAMS[n], us = groupOf(n);
+    const q = list => list.map(s => { const [ask, ...o] = s.split('|'); return { type: 'mc', ask, right: o[0], opts: shuffle(o.slice()) }; });
+    const words = pick([...new Map(us.flatMap(u => u.words).filter(w => w.en && !w.nl.includes('/')).map(w => [w.nl, w])).values()], 10);
+    const ids = us.flatMap(u => u.gram), each = id => pick((grammar.find(x => x.id === id).ex || []).filter(e => 'fmo'.includes(e[0])), 4).map(e => ({ id, e }));
+    const pool = ids.map(each), gram = [];
+    for (let k = 0; k < 4; k++) pool.forEach(p => { if (p[k] && gram.length < 12) gram.push(p[k]); });
+    const items = [
+      ...q(E.rq).map(x => ({ ...x, part: 'read' })), ...q(E.lq).map(x => ({ ...x, part: 'listen' })),
+      ...words.map(w => ({ part: 'vocab', type: 'type', ask: w.en, ok: v => nlOK(v, w.nl), model: w.nl })),
+      ...shuffle(gram).map(({ id, e }) => e[0] === 'm' ? { part: 'gram', type: 'mc', ask: clean(e[1]), right: e[2].split('|')[e[3]], opts: e[2].split('|'), key: id + ':' + grammar.find(x => x.id === id).ex.indexOf(e) }
+        : { part: 'gram', type: 'type', ask: e[0] === 'o' ? 'Make a sentence: ' + shuffle(e[1].split('|')).join(' / ') : clean(e[1]), ok: v => e[2].split(e[0] === 'o' ? '||' : '|').some(a => norm(a) === norm(v)), model: e[2].split(e[0] === 'o' ? '||' : '|')[0], key: id + ':' + grammar.find(x => x.id === id).ex.indexOf(e) }),
+      { part: 'write', type: 'write', ask: E.write[0], model: E.write[1] },
+      ...E.speak.map(([line, ask, re, model]) => ({ part: 'speak', type: 'type', line, ask, ok: v => new RegExp(re).test(t1n(v)), model, mic: true }))
+    ];
+    return { n, items, i: 0, ans: [], v: '', plays: 0, done: false };
+  }
+  const scores = X => Object.fromEntries(PARTS.map(([k]) => { const L = X.items.map((q, i) => [q, X.ans[i]]).filter(([q]) => q.part === k); return [k, Math.round(100 * L.reduce((s, [q, a]) => s + (a ? a.score : 0), 0) / L.length)]; }));
+  const WCHECK = ['I did everything the task asks', 'My verbs are in the right place', 'I used capital letters and full stops', 'My words are spelled as in the units', 'I wrote at least four sentences'];
+  V.checkpoint = () => {
+    const n = st.cp || 0, E = EXAMS[n], us = groupOf(n), X = st.cpx && st.cpx.n === n ? st.cpx : null, rec = exams()[n];
+    const head = `<p class="small muted">Exam ${n + 1} · Units ${unum(us[0])}–${unum(us[2])}</p>`;
+    if (!X) { main.innerHTML = `<div class="lesson">${head}<h1>${esc(E.title)}</h1><p>Six parts: reading, listening, vocabulary, grammar, writing and speaking. No hints, and results at the end. About 25 minutes.</p><p class="small muted">To pass: 70% overall and at least 50% in every part.${rec ? ` Best so far: ${rec.best}%.` : ''}</p><button class="pri" data-a="cpgo">Start the exam</button></div>`; return; }
+    if (X.i >= X.items.length) {
+      const P = scores(X), total = Math.round(PARTS.reduce((s, [k]) => s + P[k], 0) / PARTS.length), pass = total >= 70 && PARTS.every(([k]) => P[k] >= 50);
+      if (!X.done) { X.done = true; X.items.forEach((q, i) => { const a = X.ans[i]; if (!a || a.score >= 1 || q.part === 'write' || q.part === 'read' || q.part === 'listen') return; if (q.key) miss(q.key, q.ask, q.model || q.right, a.v, 'Exam ' + (n + 1)); else if (q.part === 'speak') miss(`x:${n}:${i}`, `“${q.line}” ${q.ask}`, q.model, a.v, 'Exam ' + (n + 1)); else { const w = WORDS.find(w => w.nl === q.model); if (w) { pickWord(w.nl); noteWord({ w }); const c = S.cards[w.nl + '|r']; if (c) c.due = dnum(); } } });
+        exams()[n] = { best: Math.max((rec || {}).best || 0, total), last: total, parts: P, passed: pass || (rec || {}).passed, d: dkey() }; save(); }
+      const missed = X.items.map((q, i) => [q, X.ans[i]]).filter(([q, a]) => q.part !== 'write' && a && a.score < 1);
+      main.innerHTML = `<div class="lesson">${head}<h1>${total}% · ${pass ? 'Passed' : 'Not passed yet'}</h1>
+        <table class="exres">${PARTS.map(([k, name]) => `<tr><td>${name}</td><td><div class="bar"><i style="width:${P[k]}%"></i></div></td><td>${P[k]}%</td></tr>`).join('')}</table>
+        ${missed.length ? `<details class="exmiss"><summary>What you missed (${missed.length})</summary><ul>${missed.map(([q, a]) => `<li>${esc(q.line ? `“${q.line}” ${q.ask}` : q.ask)}<br><span class="small muted">You: ${esc(a.v || '—')}</span><br><b lang="nl">${esc(q.right || q.model)}</b></li>`).join('')}</ul></details>` : ''}
+        <div class="row" style="gap:8px;margin-top:14px">${(S.errs || []).some(x => x.k === 'g') ? '<button class="pri" data-a="cpweak">Practise your weak spots</button>' : ''}<button class="ghost" data-a="cpgo">Take it again</button></div></div>`;
+      return;
+    }
+    const q = X.items[X.i], name = PARTS.find(p => p[0] === q.part)[1], a = X.ans[X.i];
+    let stim = '';
+    if (q.part === 'read') stim = `<div class="card extext" lang="nl">${esc(E.text).replace(/\n/g, '<br>')}</div>`;
+    if (q.part === 'listen') stim = `<div class="row" style="gap:10px;margin-bottom:12px"><button class="blue" data-a="cpplay" ${X.plays >= 2 ? 'disabled' : ''}>▶ Play the conversation</button><span class="small muted">${2 - X.plays} of 2 plays left</span></div>`;
+    let input;
+    if (q.type === 'mc') input = `<div class="opts">${q.opts.map((o, i) => `<button data-a="cpopt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    else if (q.type === 'type') input = `${q.part === 'vocab' ? '<p class="small muted">Write it in Dutch, with de or het for a noun.</p>' : ''}<div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" id="exin" lang="nl" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0" value="${esc(X.v)}" aria-label="Your answer">${q.mic && D ? `<button class="mic" data-a="cpmic" aria-label="Speak">${MIC}</button>` : ''}<button class="pri" data-a="cpok">Next</button></div>`;
+    else input = a && a.self ? `<div class="card"><b>Model answer</b><p lang="nl">${esc(q.model)}</p><b>Tick what is true for your text</b>${WCHECK.map((c, i) => `<label class="excheck"><input type="checkbox" data-c="${i}"> ${c}</label>`).join('')}<button class="pri" data-a="cpself">Next</button></div>`
+      : `<textarea id="exin" rows="6" lang="nl" style="width:100%" ${X.busy ? 'disabled' : ''}>${esc(X.v)}</textarea><div style="margin-top:10px"><button class="pri" data-a="cpwrite" ${X.busy ? 'disabled' : ''}>${X.busy ? 'Marking…' : 'Hand in'}</button></div>`;
+    main.innerHTML = `<div class="lesson">${head}<div class="bar"><i style="width:${X.i / X.items.length * 100}%"></i></div><p class="small muted">${name} · ${X.i + 1} of ${X.items.length}</p>${stim}
+      ${q.line ? `<div class="row" style="gap:8px;flex-wrap:nowrap;margin-bottom:6px">${playBtn(q.line, 'sm')}<b lang="nl" style="font-size:19px">${esc(q.line)}</b></div>` : ''}<h2 style="font-size:20px">${esc(q.ask)}</h2>${input}</div>`;
+    const inp = $('#exin'); if (inp) { inp.oninput = () => X.v = inp.value; inp.onkeydown = e => { if (e.key === 'Enter' && inp.tagName === 'INPUT') { e.preventDefault(); A.cpok(); } }; if (q.type === 'type') inp.focus(); }
+  };
+  const next = (X, score, v) => { X.ans[X.i] = { score, v }; X.i++; X.v = ''; V.checkpoint(); window.scrollTo(0, 0); };
+  Object.assign(A, {
+    cpopen: b => { st.cp = +b.dataset.n; st.cpx = null; st.unit = null; st.uk = null; if (view !== 'checkpoint') go('checkpoint'); else V.checkpoint(); },
+    cpgo: () => { st.cpx = newExam(st.cp || 0); V.checkpoint(); },
+    cpplay: () => { const X = st.cpx; if (X.plays >= 2) return; X.plays++; V.checkpoint(); sayLines(EXAMS[X.n].lines.map((l, i) => [i % 2, l])); },
+    cpopt: b => { const X = st.cpx, q = X.items[X.i], v = q.opts[+b.dataset.i]; next(X, v === q.right ? 1 : 0, v); },
+    cpok: () => { const X = st.cpx, q = X.items[X.i], v = (($('#exin') || {}).value || '').trim(); if (!v) return toast('Write an answer, or type ? to skip.'); next(X, q.ok(v) ? 1 : 0, v); },
+    cpmic: b => micStart(b, t => { const i = $('#exin'); if (i) { i.value = t; st.cpx.v = t; } }, () => { }),
+    cpwrite: async () => {
+      const X = st.cpx, q = X.items[X.i], v = (($('#exin') || {}).value || '').trim(); if (v.split(/\s+/).length < 8) return toast('Write a few sentences first.'); X.v = v;
+      const self = () => { X.busy = false; X.ans[X.i] = { score: 0, v, self: true }; V.checkpoint(); };
+      if (!AI) return self();
+      X.busy = true; V.checkpoint();
+      try { const j = await askJSON(`You mark an A1 Dutch writing task. Task: "${q.ask}". Learner's text: """${v}""". Give 0-10: 4 for doing the task, 3 for understandable Dutch, 3 for grammar and spelling at A1. Reply as JSON {"score": number}.`); X.busy = false; if (!j || typeof j.score !== 'number') return self(); if (st.cpx !== X) return; next(X, Math.max(0, Math.min(10, j.score)) / 10, v); }
+      catch (e) { self(); }
+    },
+    cpself: () => { const X = st.cpx, n = main.querySelectorAll('.excheck input:checked').length; next(X, n / WCHECK.length, X.ans[X.i].v); },
+    cpweak: () => startReview(/./, 'Your weak spots'),
+    dayrev: () => startReview(null, 'Grammar review'),
+    unitweak: () => { const u = units.find(x => x.id === st.unit); startReview(new RegExp(`^(t:${u.id}:|(${u.gram.join('|')}):)`), 'Your weak spots'); },
+    revdone: () => { st.g.quiz = null; go('home'); }
+  });
+
+  /* ----- where the exams and reviews show up ----- */
+  const examBtn = (n, cls) => { const r = exams()[n]; return `<button class="${cls}" data-a="cpopen" data-n="${n}">Exam ${n + 1}${r ? (r.passed ? ' ✓' : ` · ${r.best}%`) : ''}</button>`; };
+  { const um = unitMap; unitMap = function () {
+    um(); const box = $('#unitmap'); if (!box) return;
+    EXAMS.forEach((E, n) => { const last = groupOf(n)[2], d = last && box.querySelector(`details.um-unit[data-u="${last.id}"]`); if (!d || (d.nextElementSibling && d.nextElementSibling.classList.contains('um-exam'))) return;
+      d.insertAdjacentHTML('afterend', examBtn(n, `um-step um-exam ${view === 'checkpoint' && st.cp === n ? 'on' : ''}`)); });
+    box.__h = null; }; }
+  for (const name of ['home', 'course']) { const home = V[name]; V[name] = function () { home.apply(this, arguments);
+    const det = [...main.querySelectorAll('details')].find(d => /^Full course/.test((d.querySelector('summary') || {}).textContent || ''));
+    if (det && !main.querySelector('.examlist')) det.insertAdjacentHTML('afterend', `<details class="${det.className} examlist"><summary>Exams</summary>${EXAMS.map((E, n) => `<div class="examrow">${examBtn(n, 'ghost')} <span class="small muted">Units ${n * 3 + 1}–${n * 3 + 3} · ${esc(E.title)}</span></div>`).join('')}</details>`);
+    const h = main.querySelector('.head, h1'); const c = reviewCard(); if (c && h) h.insertAdjacentHTML('afterend', c); }; }
+  if (V.words) { const w = V.words; V.words = function () { w.apply(this, arguments); const h = main.querySelector('.head'); const c = reviewCard(); if (c && h && !main.querySelector('.dayrev')) h.insertAdjacentHTML('afterend', c); }; }
+  { const ut = V.u1test; V.u1test = () => { ut(); const id = st.unit, X = st.t1, u = units.find(x => x.id === id); const box = main.querySelector('.flash'); if (!box || !u || !X) return;
+    const weak = new RegExp(`^(t:${id}:|(${u.gram.join('|')}):)`); const row = box.querySelector('.row');
+    if ((S.errs || []).some(x => x.k === 'g' && weak.test(x.key))) row.insertAdjacentHTML('beforeend', '<button class="ghost" data-a="unitweak">Practise your weak spots</button>');
+    const n = EXAMS.findIndex((E, n) => (groupOf(n)[2] || {}).id === id); if (n >= 0) row.insertAdjacentHTML('beforeend', examBtn(n, 'pri')); }; }
+  window.__examData = EXAMS;
 }
 
 checkUnitGrammar();
