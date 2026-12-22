@@ -529,7 +529,6 @@ aside{overflow-y:auto}aside > *{flex:none}
 .um-part{font-size:13.5px;color:var(--mute);min-height:28px!important}.um-part.on{background:var(--bluebg);color:#fff;font-weight:600}
 @media(max-width:860px){#unitmap{display:none}}
 .p1{max-width:680px;margin:0 auto}.p1 h1{margin:0 0 6px}.p1goal{font-size:17px;margin:0 0 14px}
-.p1art{display:block;width:100%;height:auto;border-radius:12px}.p1spot{cursor:pointer}.p1spot:focus-visible circle{stroke:#17213a}
 .p1 section{margin-top:34px;display:flex;flex-direction:column;gap:12px}.p1 section p{margin:0}.p1 h2{display:flex;align-items:center;gap:10px;margin:0;font-size:21px}
 .p1n{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;background:var(--bluebg);color:#fff;font-size:14px}
 .p1story p{display:flex;gap:10px;align-items:center;padding:4px 8px;border-radius:8px;font-size:18px}.p1story p.on{background:var(--panel2)}
@@ -541,6 +540,13 @@ aside{overflow-y:auto}aside > *{flex:none}
 .p1snd{display:flex;gap:28px;flex-wrap:wrap}.p1snd>div{display:flex;flex-direction:column;gap:8px;font-size:18px}
 .p1me{display:flex;align-items:center;gap:10px;font-size:18px}.p1me span{min-width:104px}.p1me input{flex:1;min-width:0}.p1mineout{font-weight:700;font-size:18px}
 .p1end{border-top:1px solid var(--line);padding-top:18px;margin-bottom:40px}.p1end .ghost{align-self:flex-start}
+.bktabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}.bktabs button.on{background:var(--bluebg);border-color:var(--bluebg);color:#fff}
+.bkstory p{display:flex;gap:10px;align-items:center;padding:3px 8px;border-radius:8px;font-size:18px}.bkstory p.on,.bkstory p.speaking{background:var(--panel2)}.bkstory p.yourturn{background:rgba(232,89,12,.18)}.p1 .bkgl{min-height:1.4em}
+.bkwords{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.bkword{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer}.bkword small{grid-column:2;color:var(--mute)}
+.bkrow,.bkturn{display:flex;flex-direction:column;gap:6px}.bkrow .row input,.bkturn .row input{flex:1;min-width:0}.p1 .bkfb{min-height:0;color:var(--mute)}.p1 .bkfb.ok{color:var(--ok)}.p1 .bkfb.bad{color:var(--bad)}.bkfb:empty{display:none}
+.bkline{min-height:2em;border-bottom:2px dashed var(--line);font-size:18px}
+.bkcard{display:flex;gap:12px;align-items:flex-start;background:#fdf3d8;color:#3a2f1b;border-radius:6px;padding:22px 24px;font-size:20px;box-shadow:0 3px 10px rgba(0,0,0,.15);transform:rotate(-1deg)}.bkcard .p1w{color:#3a2f1b}
+.bkher{display:flex;gap:10px;align-items:center;font-size:18px}.bkcan{display:flex;gap:8px;align-items:center}.p1 textarea{width:100%;font-size:17px}.bkfoot{justify-content:space-between;margin:28px 0 40px}
 .p1link{display:flex;flex-direction:column;gap:2px;width:100%;text-align:start;margin-bottom:14px;border:2px solid var(--blue);cursor:pointer;color:inherit}
 </style>
 </head>
@@ -5255,63 +5261,118 @@ indexWords();
 // learners who already finished the four remaining stages keep the step
 units.forEach(u => { if (ladderDone(u.id) >= 4 && !((S.units[u.id] || {}).done || {}).speak) markUnit(x => x === u, 'speak'); });
 
-/* ====================== Sample: Unit 1, Part 1 as a chapter (story, then practice) ====================== */
-const P1 = {
-  story: ['Hallo! Ik ben Sam.', 'Ik kom uit Engeland en ik ben nieuw in Utrecht.', 'Ik woon op nummer twaalf.', 'Ik heb een klein huis en een grote koffer.', 'Hiernaast hoor ik muziek.', 'Aan de overkant spelen twee kinderen.', 'Ik ken mijn buren nog niet.'],
-  gloss: { hallo: 'hello', ik: 'I', ben: 'am', kom: 'come', uit: 'from', engeland: 'England', en: 'and', nieuw: 'new', in: 'in', woon: 'live', op: 'at', nummer: 'number', twaalf: 'twelve', heb: 'have', een: 'a', klein: 'small', huis: 'house', grote: 'big', koffer: 'suitcase', hiernaast: 'next door', hoor: 'hear', muziek: 'music', aan: 'on', de: 'the', overkant: 'other side of the street', spelen: 'play', twee: 'two', kinderen: 'children', ken: 'know', mijn: 'my', buren: 'neighbours', nog: 'yet', niet: 'not' },
-  qs: [['Where is Sam from?', ['Utrecht', 'England', 'Belgium'], 1], ['What does Sam hear next door?', ['Music', 'A dog', 'Children'], 0], ['Does Sam know the neighbours?', ['Yes, very well', 'Only one', 'Not yet'], 2]],
-  gaps: [['Ik ___ Sam.', 'ben', 'heb'], ['Ik ___ een klein huis.', 'heb', 'ben'], ['Ik ___ nieuw in Utrecht.', 'ben', 'heb'], ['Ik ___ een grote koffer.', 'heb', 'ben'], ['Jij ___ mijn buur.', 'bent', 'ben'], ['Els ___ twee katten.', 'heeft', 'heb']],
-  sounds: [['ui', ['huis', 'uit']], ['ij · ei', ['zijn', 'klein']], ['g', ['nog', 'grote']]],
-  mine: [['name', 'Ik ben', 'Sam'], ['country', 'Ik kom uit', 'Engeland'], ['city', 'Ik woon in', 'Utrecht']]
-};
-const p1Art = () => {
-  const house = (x, w, h, c, extra = '') => `<g><path d="M${x} ${200 - h}l${w / 2} -28l${w / 2} 28V200H${x}z" fill="${c}"/>${[0, 1].map(r => [0, 1].map(k => `<rect x="${x + 14 + k * (w - 52)}" y="${200 - h + 14 + r * 36}" width="24" height="26" rx="2" fill="#fdf3d8" stroke="#fff" stroke-width="3"/>`).join('')).join('')}${extra}</g>`;
-  const spot = (id, label, x, y) => `<g class="p1spot" data-a="p1spot" data-k="${id}" tabindex="0" role="button" aria-label="${label}"><circle cx="${x}" cy="${y}" r="15" fill="#e8590c" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">?</text></g>`;
-  return `<svg class="p1art" viewBox="0 0 640 240" role="img" aria-label="A street with three houses">
-  <rect width="640" height="240" fill="#cfe4f5"/><rect y="200" width="640" height="40" fill="#9a8f86"/><path d="M0 222h640" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
-  ${house(40, 150, 130, '#b5533c', '<text x="115" y="178" text-anchor="middle" font-size="30">♫</text>')}
-  ${house(205, 140, 112, '#21468b', '<rect x="258" y="152" width="34" height="48" rx="3" fill="#f0a35e"/><text x="275" y="146" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">12</text><rect x="300" y="178" width="26" height="22" rx="3" fill="#5a3d2b"/><path d="M307 178v-6h12v6" fill="none" stroke="#5a3d2b" stroke-width="3"/>')}
-  <g>${house(440, 160, 124, '#6d8f6b')}</g>
-  <g fill="#17213a"><circle cx="397" cy="170" r="8"/><path d="M389 200l8-22 8 22z"/><circle cx="423" cy="176" r="7"/><path d="M416 200l7-18 7 18z"/></g><circle cx="410" cy="196" r="5" fill="#e8590c"/>
-  ${spot('music', 'Next door', 115, 62)}${spot('home', 'Number twelve', 275, 76)}${spot('kids', 'Across the street', 410, 138)}</svg>`;
-};
-const P1SPOT = { music: 'Hiernaast hoor ik muziek.', home: 'Ik woon op nummer twaalf.', kids: 'Aan de overkant spelen twee kinderen.' };
-const p1words = line => line.split(' ').map(w => { const k = w.toLowerCase().replace(/[^a-zà-ÿ]/g, ''); return P1.gloss[k] ? `<button class="p1w" data-a="p1word" data-en="${esc(P1.gloss[k])}">${esc(w)}</button>` : esc(w); }).join(' ');
-const p1Head = (n, t) => `<h2><span class="p1n">${n}</span>${t}</h2>`;
+/* ====================== Unit 1 as a chapter in four parts: story, then practice ====================== */
+const BOOK = [
+{ t: 'Een nieuwe straat', en: 'A new street', goal: 'introduce yourself: your name, where you are from and where you live', blocks: [
+  ['listen', 'The story', 'Listen first without reading, then read along. Tap a word to see what it means.', [[0, 'Hallo! Ik ben Sam.'], [0, 'Ik kom uit Engeland en ik ben nieuw in Nederland.'], [0, 'Ik woon nu in Utrecht, op nummer twaalf.'], [0, 'Ik werk sinds maandag als verpleegkundige in een ziekenhuis.'], [0, 'Mijn huis is klein, maar gezellig.'], [0, 'Ik heb een bed, een tafel en een grote koffer.'], [0, 'Ik heb nog geen stoelen!'], [0, 'Hiernaast hoor ik muziek.'], [0, 'Aan de overkant spelen twee kinderen.'], [0, 'Ik ken mijn buren nog niet.'], [0, 'Ik spreek een beetje Nederlands, en ik leer elke dag tien woorden.']],
+    [['Where is Sam from?', 'England', 'Utrecht', 'Belgium'], ['What is Sam’s job?', 'Nurse', 'Teacher', 'Programmer'], ['What does Sam not have yet?', 'Chairs', 'A bed', 'A table'], ['Does Sam know the neighbours?', 'Not yet', 'Yes, all of them', 'Only the children']]],
+  ['words', 'Words from the story', [['nieuw', 'new'], ['wonen', 'to live'], ['werken', 'to work'], ['sinds', 'since'], ['de verpleegkundige', 'nurse'], ['het ziekenhuis', 'hospital'], ['gezellig', 'cosy, nice'], ['de tafel', 'table'], ['de stoel', 'chair'], ['de koffer', 'suitcase'], ['hiernaast', 'next door'], ['de buren', 'neighbours'], ['de overkant', 'other side of the street'], ['het woord', 'word']]],
+  ['gaps', 'Ben or heb?', 'Sam says ik ben (I am) and ik heb (I have). Choose.', [['Ik ___ Sam.', 'ben', 'heb'], ['Ik ___ een grote koffer.', 'heb', 'ben'], ['Ik ___ nieuw in Nederland.', 'ben', 'heb'], ['Ik ___ geen stoelen.', 'heb', 'ben'], ['Jij ___ mijn buur.', 'bent', 'ben'], ['___ jij nieuw hier?', 'Ben', 'Bent'], ['Het huis ___ klein.', 'is', 'ben'], ['De buurvrouw ___ een hond.', 'heeft', 'heb'], ['Wij ___ buren.', 'zijn', 'is'], ['De kinderen ___ een bal.', 'hebben', 'heeft']],
+    [['', 'zijn', 'hebben'], ['ik', 'ben', 'heb'], ['jij', 'bent (ben jij?)', 'hebt (heb jij?)'], ['hij, zij, het', 'is', 'heeft'], ['wij, jullie, zij', 'zijn', 'hebben']]],
+  ['type', 'Now write it', 'Write in Dutch.', [['I am new here.', 'Ik ben hier nieuw|Ik ben nieuw hier'], ['I have a small house.', 'Ik heb een klein huis'], ['Are you a nurse?', 'Ben je verpleegkundige|Ben jij verpleegkundige|Bent u verpleegkundige'], ['We have two children.', 'Wij hebben twee kinderen|We hebben twee kinderen']]],
+  ['sounds', 'Sound it out', [['ui', ['huis', 'uit', 'buurvrouw']], ['ij · ei', ['zijn', 'klein', 'tijd']], ['g · ch', ['nog', 'geen', 'gezellig']], ['oe', ['hoor', 'woord', 'koe']]].slice(0, 3)],
+  ['free', 'Now you', 'Introduce yourself in three sentences.', [['name', 'Ik ben', 'Sam'], ['country', 'Ik kom uit', 'Engeland'], ['city', 'Ik woon in', 'Utrecht']]],
+  ['hook', 'That evening there is something on the doormat.', 'Een kaartje… van wie?']] },
+{ t: 'Het kaartje', en: 'The card', goal: 'say what people do and where they live', blocks: [
+  ['recall', [['I am new.', 'Ik ben nieuw'], ['I have a suitcase.', 'Ik heb een koffer'], ['I live in Utrecht.', 'Ik woon in Utrecht']]],
+  ['card', 'Welkom in de straat! Het is hier heel gezellig. Drink je koffie of thee? Groetjes, een buur.'],
+  ['listen', 'Who sent it?', 'Read and listen.', [[0, 'Op de mat ligt een kaartje.'], [0, 'Er staat geen naam op.'], [0, 'Van wie is het?'], [0, 'Ik kijk uit het raam.'], [0, 'Links woont een vrouw met een hond.'], [0, 'Zij werkt in de tuin.'], [0, 'Rechts woont een man. Hij drinkt koffie bij het raam.'], [0, 'Aan de overkant spelen de kinderen met een bal.'], [0, 'Hun moeder roept: “Kom je eten?”'], [0, 'Ik wil het vragen, maar ik durf niet goed.']],
+    [['Is there a name on the card?', 'No', 'Yes, Els', 'Yes, Tom'], ['Who works in the garden?', 'The woman with the dog', 'The man', 'Sam'], ['Where does the man drink coffee?', 'By the window', 'In the garden', 'At work'], ['What does the mother ask?', 'Are you coming to eat?', 'Where is the ball?', 'Do you want coffee?']]],
+  ['words', 'New words', [['het kaartje', 'card'], ['de naam', 'name'], ['het raam', 'window'], ['links', 'on the left'], ['rechts', 'on the right'], ['de vrouw', 'woman'], ['de man', 'man'], ['de hond', 'dog'], ['de tuin', 'garden'], ['drinken', 'to drink'], ['eten', 'to eat'], ['vragen', 'to ask']]],
+  ['spell', 'Spell it', [['Ik ___ in Utrecht.', 'woon', 'live'], ['Ik werk in een ___.', 'ziekenhuis', 'hospital'], ['Mijn huis is klein, maar ___.', 'gezellig', 'cosy'], ['Ik ken mijn ___ nog niet.', 'buren', 'neighbours'], ['Ik kijk uit het ___.', 'raam', 'window']]],
+  ['gaps', 'He lives, we live', 'Look at the story: ik woon, zij woont, de kinderen spelen. Choose.', [['Ik ___ in Utrecht.', 'woon', 'woont'], ['De vrouw ___ in de tuin.', 'werkt', 'werk'], ['De man ___ koffie.', 'drinkt', 'drinken'], ['De kinderen ___ met een bal.', 'spelen', 'speelt'], ['Ik ___ uit het raam.', 'kijk', 'kijkt'], ['Jij ___ goed Nederlands.', 'spreekt', 'spreek'], ['___ jij koffie?', 'Drink', 'Drinkt'], ['Wij ___ elke dag.', 'leren', 'leer']],
+    [['', 'wonen', 'werken'], ['ik', 'woon', 'werk'], ['jij, hij, zij', 'woont', 'werkt'], ['wij, jullie, zij', 'wonen', 'werken'], ['question', 'woon jij?', 'werk jij?']]],
+  ['order', 'Put it in order', 'The verb comes second.', ['Links woont een vrouw.', 'Ik leer elke dag tien woorden.', 'De man drinkt koffie bij het raam.', 'Woon jij in Utrecht?']],
+  ['type', 'Write it', 'Write in Dutch.', [['She works in the garden.', 'Zij werkt in de tuin|Ze werkt in de tuin'], ['He drinks coffee.', 'Hij drinkt koffie'], ['Do you live here?', 'Woon je hier|Woon jij hier|Woont u hier'], ['The children are playing.', 'De kinderen spelen']]],
+  ['hook', 'The doorbell rings.', 'Ding-dong!']] },
+{ t: 'Aan de deur', en: 'At the door', goal: 'greet someone, ask them questions and spell your name', blocks: [
+  ['recall', [['He drinks coffee.', 'Hij drinkt koffie'], ['Do you live here?', 'Woon je hier|Woon jij hier|Woont u hier'], ['I have no chairs.', 'Ik heb geen stoelen']]],
+  ['listen', 'Els at the door', 'Listen twice before you look at the text.', [[0, 'Hallo! Ik ben Els, je buurvrouw. Ik woon hiernaast.'], [1, 'Hoi Els, ik ben Sam. Leuk je te ontmoeten!'], [0, 'Insgelijks. Hoe spel je je naam?'], [1, 'S, A, M.'], [0, 'Waar kom je vandaan, Sam?'], [1, 'Ik kom uit Engeland. En jij?'], [0, 'Ik kom uit Utrecht. Wat doe je voor werk?'], [1, 'Ik ben verpleegkundige. En wat doe jij?'], [0, 'Ik werk bij een bedrijf in de stad.'], [1, 'Is dit kaartje van jou?'], [0, 'Nee, niet van mij. Mag ik je uitnodigen?'], [0, 'Kom zaterdag gezellig koffie drinken.'], [1, 'Ja, graag! Tot zaterdag!']],
+    [['Where does Els live?', 'Next door', 'Across the street', 'In England'], ['Where does Els work?', 'At a company', 'At a hospital', 'At a school'], ['Is the card from Els?', 'No', 'Yes', 'We don’t know'], ['When is coffee?', 'Saturday', 'Today', 'Monday']], true],
+  ['words', 'Useful phrases', [['Leuk je te ontmoeten.', 'Nice to meet you.'], ['Insgelijks.', 'Likewise.'], ['Hoe spel je dat?', 'How do you spell that?'], ['Waar kom je vandaan?', 'Where are you from?'], ['Wat doe je voor werk?', 'What do you do for work?'], ['En jij?', 'And you?'], ['Kun je dat herhalen?', 'Can you repeat that?'], ['Iets langzamer, alsjeblieft.', 'A bit slower, please.'], ['Ja, graag!', 'Yes, please!'], ['Tot zaterdag!', 'See you Saturday!']]],
+  ['repeat', 'Say Sam’s lines', 'Press play. After each of your lines there is a pause: say it.'],
+  ['gaps', 'Ask the question', 'Choose the first word.', [['___ heet je?', 'Hoe', 'Waar'], ['___ kom je vandaan?', 'Waar', 'Wat'], ['___ doe je voor werk?', 'Wat', 'Wie'], ['___ woon je?', 'Waar', 'Hoe'], ['___ is dat? Dat is Els.', 'Wie', 'Waar']]],
+  ['type', 'Ask it yourself', 'Els answers. What was the question?', [['“Ik heet Els.”', 'Hoe heet je|Hoe heet jij'], ['“Ik woon hiernaast.”', 'Waar woon je|Waar woon jij'], ['“Ik kom uit Utrecht.”', 'Waar kom je vandaan|Waar kom jij vandaan'], ['“Ik werk bij een bedrijf.”', 'Wat doe je voor werk|Wat doe jij voor werk|Waar werk je|Waar werk jij']]],
+  ['letters', 'Spell your name'],
+  ['hook', 'Saturday, ten o’clock. Els has another guest.', 'Wie is dat?']] },
+{ t: 'Koffie bij Els', en: 'Coffee at Els’s', goal: 'have a short conversation without help', blocks: [
+  ['recall', [['Where are you from?', 'Waar kom je vandaan|Waar kom jij vandaan|Waar komt u vandaan'], ['What do you do for work?', 'Wat doe je voor werk|Wat doe jij voor werk|Wat doet u voor werk'], ['Nice to meet you.', 'Leuk je te ontmoeten|Leuk om je te ontmoeten|Aangenaam']]],
+  ['talk', 'Meet Fatima', 'Answer from what she says. No English unless you ask for it.', [['Hoi! Jij bent de nieuwe buur, toch? Hoe heet jij?', 'Say your name', 'Ik ben Sam.'], ['Ik ben Fatima. Ik woon aan de overkant, met mijn twee kinderen.', 'Say: nice to meet you', 'Leuk je te ontmoeten, Fatima.'], ['Insgelijks. Waar kom je vandaan?', 'Say your country, and ask her back', 'Ik kom uit Engeland. En jij?'], ['Ik kom uit Marokko, maar ik woon hier sinds maart.', 'Ask what she does for work', 'Wat doe je voor werk?'], ['Ik werk als lerares. En jij?', 'Say your job', 'Ik ben verpleegkundige.'], ['Wat een mooi werk! Heb jij nog een vraag voor mij?', 'Ask if the card is from her', 'Ja. Is dit kaartje van jou?'], ['Nee, niet van mij. Wat gek! Wil je nog koffie?', 'Say yes and thank her', 'Ja, graag. Dank je wel!']]],
+  ['els', 'Keep talking (optional)'],
+  ['write', 'Leave a note on your door', 'Not Els, not Fatima… Write 4–6 sentences to the unknown neighbour: thank them, say who you are, and ask who they are.', 'Hallo buur! Dank je wel voor het kaartje. Ik ben Sam en ik kom uit Engeland. Ik woon op nummer twaalf. Wie ben jij? Kom je een keer koffie drinken?', ['I thanked the neighbour', 'I said my name and where I am from', 'I said where I live or what I do', 'I asked a question']],
+  ['can', 'What can you do now?', ['Say who you are, where you are from and where you live', 'Say what you do', 'Ask someone about themselves', 'Spell your name']],
+  ['hook', 'The next morning your note is gone. Under the door lies a new card.', '“Kijk in de tuin.”']] }
+];
+const BGL = { hallo: 'hello', ik: 'I', ben: 'am', kom: 'come', uit: 'from, out of', engeland: 'England', en: 'and', nieuw: 'new', nederland: 'the Netherlands', woon: 'live', nu: 'now', op: 'on, at', nummer: 'number', twaalf: 'twelve', werk: 'work', sinds: 'since', maandag: 'Monday', als: 'as', verpleegkundige: 'nurse', een: 'a', ziekenhuis: 'hospital', mijn: 'my', huis: 'house', is: 'is', klein: 'small', maar: 'but', gezellig: 'cosy', heb: 'have', bed: 'bed', tafel: 'table', grote: 'big', koffer: 'suitcase', nog: 'yet', geen: 'no', stoelen: 'chairs', hiernaast: 'next door', hoor: 'hear', muziek: 'music', aan: 'on', de: 'the', overkant: 'other side', spelen: 'play', twee: 'two', kinderen: 'children', ken: 'know', buren: 'neighbours', niet: 'not', spreek: 'speak', beetje: 'bit', leer: 'learn', elke: 'every', dag: 'day', tien: 'ten', woorden: 'words', mat: 'doormat', ligt: 'lies', kaartje: 'card', er: 'there', staat: 'stands', naam: 'name', van: 'of, from', wie: 'who', het: 'it, the', kijk: 'look', raam: 'window', links: 'on the left', rechts: 'on the right', woont: 'lives', vrouw: 'woman', man: 'man', met: 'with', hond: 'dog', zij: 'she', werkt: 'works', in: 'in', tuin: 'garden', hij: 'he', drinkt: 'drinks', koffie: 'coffee', bij: 'by, at', bal: 'ball', hun: 'their', moeder: 'mother', roept: 'calls', je: 'you', eten: 'eat', wil: 'want', vragen: 'ask', durf: 'dare', goed: 'really, good' };
+const bk = () => st.bk || (st.bk = { i: (S.book || {}).i || 0, v: {} });
+const bkw = line => line.split(' ').map(w => { const g = BGL[w.toLowerCase().replace(/[^a-zà-ÿ]/g, '')]; return g ? `<button class="p1w" data-a="bkword" data-en="${esc(g)}">${esc(w)}</button>` : esc(w); }).join(' ');
+const bkOK = (v, a) => a.split('|').some(x => norm(x) === norm(v));
+const bkField = (b, i, attrs = '') => `<input type="text" data-bk="${b}-${i}" autocomplete="off" autocapitalize="off" spellcheck="false" ${attrs}>`;
+function bkBlock(B, b, P) {
+  const [type, a, c, d, e] = B, btns = (list, k, i) => list.map(o => `<button class="ghost sm" data-a="bkpick" data-b="${k}" data-i="${i}" data-v="${esc(o)}">${esc(o)}</button>`).join('');
+  const H = t => `<h2>${esc(t)}</h2>`, lead = t => `<p class="muted">${esc(t)}</p>`;
+  const typed = (rows, label) => rows.map(([en, ans, hint], i) => `<div class="bkrow"><label lang="nl">${esc(en)}${hint ? ` <span class="small muted">${esc(hint)}</span>` : ''}</label><div class="row">${bkField(b, i, `aria-label="${esc(label)}"`)}<button class="ghost sm" data-a="bkcheck" data-b="${b}" data-i="${i}">Check</button></div><p class="bkfb" aria-live="polite"></p></div>`).join('');
+  if (type === 'listen') { const two = c.length > 0 && d.some(l => l[0] === 1); return H(a) + lead(c) + `<div class="row"><button class="pri" data-a="bkplay" data-b="${b}">${ICON('play')} Play</button><button class="ghost" data-a="bkshow" aria-expanded="false">Show the text</button></div><div class="bkstory" lang="nl" hidden>${d.map((l, i) => `<p data-i="${i}">${playBtn(l[1], 'sm')}<span>${two ? `<b>${l[0] ? 'Sam' : 'Els'}:</b> ` : ''}${bkw(l[1])}</span></p>`).join('')}</div><p class="bkgl muted" aria-live="polite"></p>${e.map(([q, ...o], i) => `<div class="bkrow"><b>${esc(q)}</b><div class="row">${btns(shuffle(o.slice()), b, i)}</div></div>`).join('')}`; }
+  if (type === 'words') return H(a) + `<div class="bkwords">${c.map(([nl, en]) => `<div class="bkword" data-a="bkflip" role="button" tabindex="0" aria-expanded="false">${playBtn(nl, 'sm')}<b lang="nl">${esc(nl)}</b><small hidden>${esc(en)}</small></div>`).join('')}</div>`;
+  if (type === 'gaps') return H(a) + lead(c) + d.map((g, i) => `<div class="p1gap" lang="nl"><span>${esc(g[0]).replace('___', '<i>…</i>')}</span><span class="row">${btns(i % 2 ? [g[2], g[1]] : [g[1], g[2]], b, i)}</span></div>`).join('') + (e ? `<table class="p1tab" lang="nl" hidden>${e.map((r, i) => `<tr>${r.map(x => i ? `<td>${x}</td>` : `<th>${x}</th>`).join('')}</tr>`).join('')}</table>` : '');
+  if (type === 'type') return H(a) + lead(c) + typed(d, 'Your Dutch');
+  if (type === 'recall') return H('From last time') + typed(a, 'Your Dutch');
+  if (type === 'spell') return H(a) + typed(c.map(([s, w, en]) => [s, w, en]), 'Missing word');
+  if (type === 'order') return H(a) + lead(c) + d.map((s, i) => { const w = s.replace(/[.?!]$/, '').split(' '); let m = shuffle(w.slice()); if (m.join() === w.join()) m = m.reverse(); return `<div class="bkrow bkorder" data-b="${b}" data-i="${i}"><div class="bkline" lang="nl"></div><div class="row">${m.map(x => `<button class="ghost sm" data-a="bktile">${esc(x)}</button>`).join('')}<button class="ghost sm" data-a="bkundo">Undo</button></div><p class="bkfb"></p></div>`; }).join('');
+  if (type === 'sounds') return H(a) + `<div class="p1snd" lang="nl">${c.map(([s, ws]) => `<div><b>${s}</b>${ws.map(w => `<span class="row">${playBtn(w, 'sm')}${w}</span>`).join('')}</div>`).join('')}</div>`;
+  if (type === 'free') return H(a) + lead(c) + d.map(([k, start, eg]) => `<label class="p1me" lang="nl"><span>${start}</span><input type="text" data-me="${k}" placeholder="${eg}" value="${esc((S.profile || {})[k] || '')}" autocomplete="off"></label>`).join('') + `<button class="blue" data-a="bkme">${ICON('ear')} Hear my introduction</button><p class="p1mineout" lang="nl" aria-live="polite"></p>`;
+  if (type === 'card') return `<div class="bkcard" lang="nl">${playBtn(a, 'sm')}<p>${bkw(a)}</p></div><p class="bkgl muted" aria-live="polite"></p>`;
+  if (type === 'repeat') return H(a) + lead(c) + `<button class="pri" data-a="bkrepeat">${ICON('play')} Play with pauses</button>`;
+  if (type === 'letters') return H(a) + `<div class="row"><input type="text" id="bkname" placeholder="Your name" value="${esc((S.profile || {}).name || 'Sam')}" autocomplete="off"><button class="blue" data-a="bkletters">${ICON('ear')} Hear the letters</button></div><p class="p1mineout" aria-live="polite"></p><p class="muted small">Say them after the voice.</p>`;
+  if (type === 'talk') return H(a) + lead(c) + d.map(([line, cue, model], i) => `<div class="bkturn"><div class="bkher" lang="nl">${playBtn(line, 'sm')}<span>${esc(line)}</span></div><div class="row">${bkField(b, i, 'placeholder="Your answer" aria-label="Your answer"')}<button class="ghost sm" data-a="bkhint" data-b="${b}" data-i="${i}">Hint</button><button class="ghost sm" data-a="bksaid" data-b="${b}" data-i="${i}">Done</button></div><p class="bkfb" aria-live="polite"></p></div>`).join('');
+  if (type === 'els') return `<div class="needs-ai">${H(a)}<button class="ghost" data-a="bkels">Chat with Els</button></div>`;
+  if (type === 'write') return H(a) + lead(c) + `<textarea id="bknote" rows="5" lang="nl" placeholder="Hallo buur!…">${esc((S.book || {}).note || '')}</textarea><div class="row"><button class="blue" data-a="bknote">Check my note</button></div><div class="bkout" aria-live="polite"></div>`;
+  if (type === 'can') return H(a) + c.map(x => `<label class="bkcan"><input type="checkbox"> ${esc(x)}</label>`).join('');
+  if (type === 'hook') return `<div class="p1end"><p>${esc(a)} <b lang="nl">${esc(c)}</b></p></div>`;
+  return '';
+}
 V.p1 = () => {
-  const mine = S.p1mine || {};
-  main.innerHTML = `<article class="p1"><p class="small muted">Unit 1 · Part 1 of 4 · sample</p><h1>Een nieuwe straat</h1>
-  <p class="p1goal">By the end you can <b>introduce yourself</b>: your name, where you are from and where you live.</p>${p1Art()}
-  <section>${p1Head(1, 'Listen')}<p>Listen first, without reading. Tap the orange dots on the picture.</p>
-    <div class="row" style="gap:8px"><button class="pri" data-a="p1play">${ICON('play')} Play the story</button><button class="ghost" data-a="p1read" aria-expanded="false">Read along</button></div>
-    <div class="p1story" lang="nl" hidden>${P1.story.map((l, i) => `<p data-i="${i}">${playBtn(l, 'sm')}<span>${p1words(l)}</span></p>`).join('')}</div>
-    <p class="p1gl" aria-live="polite"></p>
-    ${P1.qs.map((q, i) => `<div class="p1q" data-q="${i}"><b>${q[0]}</b><div class="row">${q[1].map((o, j) => `<button class="ghost" data-a="p1ans" data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div></div>`).join('')}</section>
-  <section>${p1Head(2, 'Notice: ben or heb?')}<p>In the story Sam says <b lang="nl">ik ben</b> (I am) and <b lang="nl">ik heb</b> (I have).</p>
-    ${P1.gaps.map((g, i) => `<div class="p1gap" data-g="${i}" lang="nl"><span>${g[0].replace('___', '<i>…</i>')}</span><span class="row">${(i % 2 ? [g[2], g[1]] : [g[1], g[2]]).map(o => `<button class="ghost sm" data-a="p1gap" data-g="${i}" data-v="${o}">${o}</button>`).join('')}</span></div>`).join('')}
-    <table class="p1tab" lang="nl" hidden><tr><th></th><th>zijn</th><th>hebben</th></tr><tr><td>ik</td><td>ben</td><td>heb</td></tr><tr><td>jij</td><td>bent</td><td>hebt</td></tr><tr><td>hij, zij</td><td>is</td><td>heeft</td></tr><tr><td>wij, jullie, zij</td><td>zijn</td><td>hebben</td></tr></table></section>
-  <section>${p1Head(3, 'Sound it out')}<p>Listen and say each word after the voice.</p>
-    <div class="p1snd" lang="nl">${P1.sounds.map(([s, ws]) => `<div><b>${s}</b>${ws.map(w => `<span class="row">${playBtn(w, 'sm')}${w}</span>`).join('')}</div>`).join('')}</div></section>
-  <section>${p1Head(4, 'Now you')}<p>Finish the three sentences about yourself.</p>
-    ${P1.mine.map(([k, start, eg]) => `<label class="p1me" lang="nl"><span>${start}</span><input type="text" data-p1="${k}" placeholder="${eg}" value="${esc(mine[k] || '')}" autocomplete="off"></label>`).join('')}
-    <button class="blue" data-a="p1mine">${ICON('ear')} Hear my introduction</button><p class="p1mineout" lang="nl" aria-live="polite"></p></section>
-  <section class="p1end"><p>That evening there is something on the doormat. <b lang="nl">Een kaartje… van wie?</b></p><p class="small muted">Part 2, The card, comes next if you like this one.</p><button class="ghost" data-a="nav" data-v="home">Back to the course</button></section></article>`;
+  const K = bk(), P = BOOK[K.i], done = (S.book || {}).done || {};
+  main.innerHTML = `<article class="p1"><p class="small muted">Unit 1 · Kennismaken</p>
+  <div class="bktabs">${BOOK.map((x, i) => `<button class="${i === K.i ? 'on' : ''}" data-a="bkpart" data-i="${i}">${done[i] ? '✓ ' : ''}${i + 1}. ${esc(x.en)}</button>`).join('')}</div>
+  <h1 lang="nl">${esc(P.t)}</h1><p class="p1goal">After this part you can ${esc(P.goal)}.</p>
+  ${P.blocks.map((B, b) => `<section data-sec="${b}">${bkBlock(B, b, P)}</section>`).join('')}
+  <div class="row bkfoot">${K.i ? `<button class="ghost" data-a="bkpart" data-i="${K.i - 1}">← Previous part</button>` : ''}<button class="pri" data-a="bkdone">${K.i < 3 ? 'Next part →' : 'Finish: take the unit test'}</button></div></article>`;
 };
-const p1q = s => main.querySelector(s);
+const bkData = b => BOOK[bk().i].blocks[b];
+const bkAnswer = (B, i) => B[0] === 'recall' ? B[1][i][1] : B[0] === 'spell' ? B[2][i][1] : B[3][i][1];
 Object.assign(A, {
   p1open: () => go('p1'),
-  p1play: b => toggleAudio(b, () => sayLines(P1.story.map(l => [0, l]), i => main.querySelectorAll('.p1story p').forEach(p => p.classList.toggle('on', +p.dataset.i === i)))),
-  p1read: b => { const s = p1q('.p1story'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', !s.hidden); b.textContent = s.hidden ? 'Read along' : 'Hide the text'; },
-  p1spot: b => { say(P1SPOT[b.dataset.k]); },
-  p1word: b => { p1q('.p1gl').textContent = `${b.textContent.replace(/[.,!?]/g, '')} = ${b.dataset.en}`; },
-  p1ans: b => { const q = P1.qs[+b.dataset.q], ok = +b.dataset.j === q[2]; b.classList.add(ok ? 'right' : 'wrong'); if (ok) b.parentElement.querySelectorAll('button').forEach(x => x.disabled = true); },
-  p1gap: b => { const g = P1.gaps[+b.dataset.g], row = b.closest('.p1gap'); if (b.dataset.v !== g[1]) { b.classList.add('wrong'); return; } row.querySelector('i').textContent = g[1]; row.classList.add('done'); row.querySelectorAll('button').forEach(x => x.disabled = true); say(g[0].replace('___', g[1]));
-    if (main.querySelectorAll('.p1gap.done').length === P1.gaps.length) p1q('.p1tab').hidden = false; },
-  p1mine: () => { const v = {}; main.querySelectorAll('[data-p1]').forEach(i => v[i.dataset.p1] = i.value.trim()); const lines = P1.mine.filter(([k]) => v[k]).map(([k, start]) => `${start} ${v[k].replace(/[.!]+$/, '')}.`);
-    if (!lines.length) return toast('Write at least one sentence first.'); S.p1mine = v; S.profile = { ...(S.profile || {}), ...(v.name ? { name: v.name } : {}), ...(v.country ? { country: v.country } : {}), ...(v.city ? { city: v.city } : {}) }; save(); p1q('.p1mineout').textContent = lines.join(' '); say(lines.join(' ')); }
+  bkpart: b => { const K = bk(); K.i = +b.dataset.i; S.book = { ...(S.book || {}), i: K.i }; save(); stopVoice(); V.p1(); window.scrollTo(0, 0); },
+  bkdone: () => { const K = bk(); S.book = { ...(S.book || {}), done: { ...((S.book || {}).done || {}), [K.i]: true } }; save(); if (K.i < 3) return A.bkpart({ dataset: { i: K.i + 1 } }); A.ugo({ dataset: { u: 'u1', k: 'test' } }); },
+  bkplay: b => { const L = bkData(+b.dataset.b)[3], sec = b.closest('section'); toggleAudio(b, () => sayLines(L, i => sec.querySelectorAll('.bkstory p').forEach(p => p.classList.toggle('on', +p.dataset.i === i)))); },
+  bkshow: b => { const s = b.closest('section').querySelector('.bkstory'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', !s.hidden); b.textContent = s.hidden ? 'Show the text' : 'Hide the text'; },
+  bkword: b => { b.closest('section').querySelector('.bkgl').textContent = `${b.textContent.replace(/[.,!?:“”"]/g, '')} = ${b.dataset.en}`; },
+  bkflip: b => { const m = b.querySelector('small'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); },
+  bkpick: b => { const B = bkData(+b.dataset.b), i = +b.dataset.i, right = B[0] === 'listen' ? B[4][i][1] : B[3][i][1], row = b.parentElement; if (b.dataset.v !== right) return b.classList.add('wrong');
+    b.classList.add('right'); row.querySelectorAll('button').forEach(x => x.disabled = true); const gap = b.closest('.p1gap'); if (!gap) return; gap.querySelector('i').textContent = right; gap.classList.add('done'); say(B[3][i][0].replace('___', right));
+    const sec = b.closest('section'), t = sec.querySelector('.p1tab'); if (t && sec.querySelectorAll('.p1gap.done').length === B[3].length) t.hidden = false; },
+  bkcheck: b => { const B = bkData(+b.dataset.b), i = +b.dataset.i, row = b.closest('.bkrow'), v = row.querySelector('input').value, ans = bkAnswer(B, i), fb = row.querySelector('.bkfb'); if (!v.trim()) return;
+    const ok = bkOK(v, ans); fb.className = 'bkfb ' + (ok ? 'ok' : 'bad'); fb.textContent = ok ? '✓ Right.' : `Not yet. ${ans.split('|')[0]}`; if (ok) say(B[0] === 'spell' ? B[2][i][0].replace('___', ans) : ans.split('|')[0]); },
+  bktile: b => { const box = b.closest('.bkorder'), line = box.querySelector('.bkline'), B = bkData(+box.dataset.b), goal = B[3][+box.dataset.i]; b.hidden = true; (box.__used || (box.__used = [])).push(b); line.textContent = box.__used.map(x => x.textContent).join(' ');
+    if (box.__used.length === goal.split(' ').length) { const ok = norm(line.textContent) === norm(goal), fb = box.querySelector('.bkfb'); fb.className = 'bkfb ' + (ok ? 'ok' : 'bad'); fb.textContent = ok ? '✓ Right.' : `Not yet. ${goal}`; if (ok) say(goal); } },
+  bkundo: b => { const box = b.closest('.bkorder'), x = (box.__used || []).pop(); if (!x) return; x.hidden = false; box.querySelector('.bkline').textContent = box.__used.map(y => y.textContent).join(' '); box.querySelector('.bkfb').textContent = ''; },
+  bkme: () => { const v = {}; main.querySelectorAll('[data-me]').forEach(i => v[i.dataset.me] = i.value.trim().replace(/[.!]+$/, '')); const lines = [['name', 'Ik ben'], ['country', 'Ik kom uit'], ['city', 'Ik woon in']].filter(([k]) => v[k]).map(([k, s]) => `${s} ${v[k]}.`);
+    if (!lines.length) return toast('Write at least one sentence first.'); S.profile = { ...(S.profile || {}), ...Object.fromEntries(Object.entries(v).filter(x => x[1])) }; save(); main.querySelector('.p1mineout').textContent = lines.join(' '); say(lines.join(' ')); },
+  bkrepeat: b => { const L = BOOK[bk().i].blocks.find(B => B[0] === 'listen')[3], box = main.querySelector('.bkstory'); box.hidden = false;
+    toggleAudio(b, () => playWithGaps(L, [...box.querySelectorAll('p')], 1).finally(() => box.querySelectorAll('p').forEach(p => p.classList.remove('speaking')))); },
+  bkletters: b => { const n = (main.querySelector('#bkname').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (!n) return; b.closest('section').querySelector('.p1mineout').textContent = n.split('').join(', '); say(n.split('').join('. ') + '.', { rate: 0.8 }); },
+  bkhint: b => { const B = bkData(+b.dataset.b), [, cue, model] = B[3][+b.dataset.i], fb = b.closest('.bkturn').querySelector('.bkfb'); fb.className = 'bkfb'; if (b.textContent === 'Hint') { fb.textContent = cue; b.textContent = 'Answer'; } else { fb.textContent = model; say(model); } },
+  bksaid: b => { const B = bkData(+b.dataset.b), model = B[3][+b.dataset.i][2], fb = b.closest('.bkturn').querySelector('.bkfb'); fb.className = 'bkfb'; fb.textContent = 'For example: ' + model; say(model); },
+  bkels: () => { A.ugo({ dataset: { u: 'u1', k: 'transfer' } }); const r = roleplays.find(x => x.id === units[0].rp); Object.assign(st.s, { tab: 'chat', rp: r.id, chat: [{ text: r.start, en: '' }], wait: false, src: null, stage: null }); go('speak'); },
+  bknote: async b => { const t = main.querySelector('#bknote').value.trim(), out = main.querySelector('.bkout'), B = BOOK[3].blocks.find(x => x[0] === 'write'); if (!t) return; S.book = { ...(S.book || {}), note: t }; save();
+    const own = `<p class="small muted">One way to write it:</p><p lang="nl">${esc(B[3])}</p>${B[4].map(x => `<label class="bkcan"><input type="checkbox"> ${esc(x)}</label>`).join('')}`; out.innerHTML = own; if (!AI) return; b.disabled = true; out.insertAdjacentHTML('afterbegin', '<p class="muted bkai">Checking…</p>');
+    try { const j = await askJSON(`A complete beginner (CEFR A1) wrote this Dutch note to a neighbour. Correct only real errors. Note: ${JSON.stringify(t)}\nReturn JSON: {"corrected": "the note in correct, natural, simple Dutch", "tip": "one short, kind sentence in English about the most important point"}`); const el = out.querySelector('.bkai'); if (el) el.outerHTML = `<div class="res ok"><p lang="nl">${esc(String(j.corrected || ''))}</p><p class="small">${esc(String(j.tip || ''))}</p></div>`; }
+    catch (x) { const el = out.querySelector('.bkai'); if (el) el.textContent = aiErr(x); } b.disabled = false; }
 });
-{ const um = unitMap; unitMap = function () { um(); const box = $('#unitmap'); if (box && !box.querySelector('.um-sample') && /Unit 1 ·/.test(box.textContent)) box.insertAdjacentHTML('afterbegin', '<button class="um-step um-sample" data-a="p1open"><span>Try Part 1 (sample)</span></button>'); }; }
-{ const vh = V.home; V.home = () => { vh(); if (!main.querySelector('.p1link')) main.insertAdjacentHTML('afterbegin', `<button class="card p1link" data-a="p1open"><b>Sample: Unit 1, Part 1</b><span class="small muted">A new street: story, then practice</span></button>`); }; V.course = V.home; }
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || view !== 'p1' || !e.target.dataset || !e.target.dataset.bk) return; e.preventDefault(); const row = e.target.closest('.row'), btn = row && row.querySelector('[data-a=bkcheck], [data-a=bksaid]'); btn && btn.click(); });
+{ const um = unitMap; unitMap = function () { um(); const box = $('#unitmap'); if (box && !box.querySelector('.um-sample') && /Unit 1 ·/.test(box.textContent)) box.insertAdjacentHTML('afterbegin', '<button class="um-step um-sample" data-a="p1open"><span>Unit 1 as a chapter</span></button>'); }; }
+{ const vh = V.home; V.home = () => { vh(); if (!main.querySelector('.p1link')) main.insertAdjacentHTML('afterbegin', `<button class="card p1link" data-a="p1open"><b>Unit 1 as a chapter</b><span class="small muted">Four parts: story, then practice</span></button>`); }; V.course = V.home; }
 
 checkUnitGrammar();
 route();
