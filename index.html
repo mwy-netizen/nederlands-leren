@@ -1557,6 +1557,7 @@ function kwList(u, k) {
   const inSrc = w => { const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')); return a && N.includes(a.split(' ')[0].slice(0, Math.max(4, a.split(' ')[0].length - 2))); };
   let L = u.words.filter(inSrc); const other = k === 'read' ? [] : u.words.filter(w => { const T = cqNorm(uTextStr(u)); const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')).split(' ')[0]; return T.includes(a.slice(0, Math.max(4, a.length - 2))); });
   if (k === 'listen') { const o = new Set(other.map(w => w.nl)); const nw = L.filter(w => !o.has(w.nl)); if (nw.length >= 4) L = nw; }
+  if (u.id === 'u1') L = u.words.filter(w => (k === 'read' ? uTextStr(u) : uDlg(u).lines.map(x => x[1]).join(' ')).includes(w.ex));
   if (L.length < 4) L = k === 'read' ? u.words.slice(0, Math.ceil(u.words.length / 2)) : u.words.slice(Math.ceil(u.words.length / 2));
   return L;
 }
@@ -1565,6 +1566,7 @@ function kwScreen(k, recap) {
   const inSrc = w => { const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')); return a && N.includes(a.split(' ')[0].slice(0, Math.max(4, a.split(' ')[0].length - 2))); };
   let L = u.words.filter(inSrc); const other = k === 'read' ? [] : u.words.filter(w => { const T = cqNorm(uTextStr(u)); const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')).split(' ')[0]; return T.includes(a.slice(0, Math.max(4, a.length - 2))); });
   if (k === 'listen') { const o = new Set(other.map(w => w.nl)); const nw = L.filter(w => !o.has(w.nl)); if (nw.length >= 4) L = nw; }
+  if (u.id === 'u1') L = u.words.filter(w => (k === 'read' ? uTextStr(u) : uDlg(u).lines.map(x => x[1]).join(' ')).includes(w.ex));
   if (L.length < 4) L = k === 'read' ? u.words.slice(0, Math.ceil(u.words.length / 2)) : u.words.slice(Math.ceil(u.words.length / 2));
   if (recap) {
     main.innerHTML = `<div class="lesson"><h1>Key words</h1>
@@ -2392,7 +2394,6 @@ function stepClipsHTML() {
   const u = units.find(x => x.id === st.unit); if (!u) return '';
   const head = { listen: '📺 Video', read: '📺 Video', speak: '📺 Video' }[st.uk];
   let extra = '';
-  if (st.uk === 'speak' && u.id === 'u1') extra = `<div class="card" style="margin-top:14px"><b>🔊 One vowel or two</b><div class="row" style="margin-top:8px"><button class="sm blue" data-a="sounddrill">Practise</button></div></div>`;
   return vidReqHTML(stepVids(u, st.uk), head) + extra;
 }
 V.warm = () => {
@@ -4961,31 +4962,32 @@ function unitMap() {
   const t = texts.find(x => x.id === u.text), d = dialogues.find(x => x.id === u.dlg);
   delete t.easy;
   Object.assign(t, { title: 'Een kaartje op de mat',
-    text: 'Hallo! Ik ben Sam. Ik kom uit Engeland en ik ben nieuw in Nederland. Ik woon pas twee weken in Utrecht, op nummer twaalf. Ik werk sinds maandag als verpleegkundige in een ziekenhuis.\nMijn huis is klein, maar gezellig. Ik heb een bed, een tafel en een grote koffer. Ik heb nog geen stoelen!\nHiernaast hoor ik muziek. Aan de overkant spelen twee kinderen. Ik ken mijn buren nog niet.\nVandaag ligt er een kaartje op de mat: "Welkom in de straat! Drink je koffie of thee? Groetjes, een buur."\nVan wie is het kaartje? Ik spreek nog maar een beetje Nederlands, en ik leer elke dag tien woorden.',
-    gloss: { nieuw: 'new', pas: 'only, just', sinds: 'since', verpleegkundige: 'nurse', ziekenhuis: 'hospital', gezellig: 'cosy, nice', tafel: 'table', koffer: 'suitcase', stoelen: 'chairs', hiernaast: 'next door', overkant: 'other side of the street', spelen: 'play', buren: 'neighbours', kaartje: 'little card', mat: 'doormat', groetjes: 'greetings', 'een beetje': 'a little', woorden: 'words' },
+    text: 'Hallo! Ik ben Sam en ik kom uit Engeland. Ik werk sinds maandag als verpleegkundige in een ziekenhuis in Utrecht. Daarom woon ik nu hier, op nummer twaalf.\nMijn huis is klein, maar gezellig. Ik heb al een bed en een tafel, maar nog geen stoelen. Daarom zit ik op mijn grote koffer!\nIk woon hier pas twee weken en ik ken mijn buren nog niet. Ik hoor ze wel: hiernaast hoor ik muziek en aan de overkant spelen twee kinderen.\nVandaag ligt er een kaartje op de mat: "Welkom in de straat! Drink je koffie of thee? Groetjes, een buur." Er staat geen naam op. Wie is die buur?',
+    gloss: { sinds: 'since', verpleegkundige: 'nurse', ziekenhuis: 'hospital', daarom: 'that is why', gezellig: 'cosy, nice', tafel: 'table', stoelen: 'chairs', zit: 'sit', koffer: 'suitcase', pas: 'only, just', buren: 'neighbours', wel: 'though', hiernaast: 'next door', overkant: 'other side of the street', spelen: 'play', kaartje: 'little card', mat: 'doormat', groetjes: 'greetings', naam: 'name' },
     qs: [['Where is Sam from?', 'Belgium|England|Utrecht', 1], ['What is Sam’s job?', 'Nurse|Teacher|Programmer', 0], ['What does Sam not have yet?', 'A bed|A table|Chairs', 2], ['What is on the doormat?', 'A newspaper|A card|A key', 1]] });
-  Object.assign(d, { title: 'Els at the door', who: ['Els', 'Sam'], lines: [
+  Object.assign(d, { title: 'Meeting your neighbour', who: ['Els', 'Sam'], lines: [
     [0, 'Hallo! Ik ben Els, je buurvrouw. Ik woon hiernaast.'], [1, 'Hoi Els, ik ben Sam. Leuk je te ontmoeten!'],
-    [0, 'Insgelijks. Hoe spel je je naam?'], [1, 'S, A, M.'],
+    [0, 'Insgelijks. Sam, hoe spel je dat?'], [1, 'S, A, M.'],
     [0, 'Waar kom je vandaan, Sam?'], [1, 'Ik kom uit Engeland. En jij?'],
     [0, 'Ik kom uit Utrecht. Wat doe je voor werk?'], [1, 'Ik ben verpleegkundige. En wat doe jij?'],
-    [0, 'Ik werk bij een bedrijf in de stad. Spreek je al een beetje Nederlands?'], [1, 'Een beetje. Is dit kaartje van jou?'],
-    [0, 'Nee, niet van mij. Mag ik je uitnodigen? Kom zaterdag of volgende week gezellig koffie drinken.'], [1, 'Ja, graag! Tot zaterdag!']],
+    [0, 'Ik werk bij een bedrijf in de stad. Spreek je al een beetje Nederlands?'], [1, 'Een beetje. Ik leer elke dag tien woorden.'],
+    [0, 'Goed zo!'], [1, 'Mag ik je iets vragen? Is dit kaartje van jou?'],
+    [0, 'Nee, niet van mij. Maar mag ik je uitnodigen? Kom zaterdag of volgende week gezellig koffie drinken bij mij en Tom.'], [1, 'Ja, graag! Tot zaterdag!']],
     qs: [['Where does Els live?', 'Next door|Across the street|In England', 0], ['Where does Els work?', 'At a hospital|At a company|At a school', 1], ['Is the card from Els?', 'Yes|We don’t know|No', 2], ['What does Els invite Sam for?', 'Coffee|Dinner|A walk', 0]] });
   const ex = {
-    'hiernaast': '[Hiernaast] hoor ik muziek.|I hear music next door.', 'leuk je te ontmoeten': '[Leuk je te ontmoeten]!|Nice to meet you!', 'wonen': 'Ik [woon] pas twee weken in Utrecht.|I have only lived in Utrecht for two weeks.',
-    'pas': 'Ik woon [pas] twee weken in Utrecht.|I have only lived in Utrecht for two weeks.', 'komen uit': 'Ik [kom uit] Engeland.|I come from England.', 'het bedrijf': 'Ik werk bij een [bedrijf] in de stad.|I work at a company in town.',
-    'spreken': '[Spreek] je al een beetje Nederlands?|Do you speak a little Dutch yet?', 'een beetje': 'Ik spreek nog maar [een beetje] Nederlands.|I only speak a little Dutch so far.', 'de buurvrouw': 'Ik ben Els, je [buurvrouw].|I am Els, your neighbour.',
-    'sinds': 'Ik werk [sinds] maandag in een ziekenhuis.|I have worked at a hospital since Monday.', 'de kinderen': 'Aan de overkant spelen twee [kinderen].|Two children are playing across the street.', 'de verpleegkundige': 'Ik ben [verpleegkundige].|I am a nurse.',
-    'uitnodigen': 'Mag ik je [uitnodigen]?|May I invite you?', 'gezellig': 'Mijn huis is klein, maar [gezellig].|My house is small but cosy.', 'het woord': 'Ik leer elke dag tien [woorden].|I learn ten words every day.',
-    'volgende week': 'Zaterdag of [volgende week].|Saturday or next week.' };
+    'hiernaast': "Ik hoor ze wel: [hiernaast] hoor ik muziek en aan de overkant spelen twee kinderen.|I do hear them: music next door, and two children playing across the street.", 'leuk je te ontmoeten': '[Leuk je te ontmoeten]!|Nice to meet you!', 'wonen': "Ik [woon] hier pas twee weken en ik ken mijn buren nog niet.|I have only lived here for two weeks and I don't know my neighbours yet.",
+    'pas': "Ik woon hier [pas] twee weken en ik ken mijn buren nog niet.|I have only lived here for two weeks and I don't know my neighbours yet.", 'komen uit': "Ik ben Sam en ik [kom uit] Engeland.|I am Sam and I come from England.", 'het bedrijf': 'Ik werk bij een [bedrijf] in de stad.|I work at a company in town.',
+    'spreken': '[Spreek] je al een beetje Nederlands?|Do you speak a little Dutch yet?', 'een beetje': 'Spreek je al [een beetje] Nederlands?|Do you speak a little Dutch yet?', 'de buurvrouw': 'Ik ben Els, je [buurvrouw].|I am Els, your neighbour.',
+    'sinds': "Ik werk [sinds] maandag als verpleegkundige in een ziekenhuis in Utrecht.|I have worked as a nurse in a hospital in Utrecht since Monday.", 'de kinderen': "Ik hoor ze wel: hiernaast hoor ik muziek en aan de overkant spelen twee [kinderen].|I do hear them: music next door, and two children playing across the street.", 'de verpleegkundige': "Ik werk sinds maandag als [verpleegkundige] in een ziekenhuis in Utrecht.|I have worked as a nurse in a hospital in Utrecht since Monday.",
+    'uitnodigen': "Maar mag ik je [uitnodigen]?|But may I invite you?", 'gezellig': 'Mijn huis is klein, maar [gezellig].|My house is small but cosy.', 'het woord': 'Ik leer elke dag tien [woorden].|I learn ten words every day.',
+    'volgende week': "Kom zaterdag of [volgende week] gezellig koffie drinken bij mij en Tom.|Come for coffee at Tom's and my place on Saturday or next week." };
   u.words = u.words.map(w => { const e = ex[w.nl]; if (!e) return w; const [nl, en] = e.split('|'); return W(`${w.nl}|${w.en}|${nl}|${en}`, { deck: u.id }); });
-  window.NL_LEARN.u1 = { ev: { t: [2, 4, 7, 11], d: [0, 8, 10, 10] }, gist: ['Buying coffee in a café', 'A first day at work'],
-    no: { 1: ['Nee, dank je. Ik drink geen koffie.', 'Hoi Els, ik ben Tom. Tot ziens!'], 3: ['Ik woon op nummer twaalf.', 'Nee, ik spel niet.'], 5: ['Ik ga naar Engeland. Dag!', 'Ik ben twee weken. En jij?'], 7: ['Ik woon in een ziekenhuis.', 'Ja, ik heb een kaartje.'], 9: ['Nee, ik ben geen Els.', 'Ja, ik drink thee. Tot ziens!'], 11: ['Zaterdag? Nee, ik ben Sam.', 'Ik werk bij een bedrijf.'] },
+  window.NL_LEARN.u1 = { ev: { t: [1, 2, 5, 9], d: [0, 8, 12, 12] }, gist: ['Buying coffee in a café', 'A first day at work'],
+    no: { 1: ['Nee, dank je. Ik drink geen koffie.', 'Dag! Tot morgen.'], 3: ['Ik woon op nummer twaalf.', 'Nee, ik werk niet.'], 5: ['Ik ga naar Engeland. Dag!', 'Ik ben twee weken. En jij?'], 7: ['Ik woon in een ziekenhuis.', 'Ja, ik heb een kaartje.'], 9: ['Nee, ik ben geen Els.', 'Ja, ik drink thee. Tot ziens!'], 11: ['Ik heb een grote koffer. Dag!', 'Nee, dit is mijn werk.'], 13: ['Zaterdag? Nee, ik ben Sam.', 'Ik werk bij een bedrijf.'] },
     new: ['I am Sam.|Ik ben Sam.', 'Where do you live?|Waar woon je?||Waar woon jij?||Waar woont u?', 'I am new here.|Ik ben hier nieuw.||Ik ben nieuw hier.', 'Where do you come from?|Waar kom je vandaan?||Waar kom jij vandaan?||Waar komt u vandaan?', 'I have a small house.|Ik heb een klein huis.', 'What do you do for work?|Wat doe je voor werk?||Wat doe jij voor werk?||Wat doet u voor werk?', 'Are you my neighbour?|Ben je mijn buur?||Ben jij mijn buur?||Ben je mijn buurvrouw?||Ben je mijn buurman?||Bent u mijn buur?', 'I live in Utrecht.|Ik woon in Utrecht.'],
     order: ['Ik ben nieuw in de straat.', 'Ik woon pas twee weken in Utrecht.||Pas twee weken woon ik in Utrecht.'] };
   window.NL_CONV.u1 = ['Fatima', 'Hoi! Jij bent de nieuwe buur, toch? Hoe heet jij?', 'Say your name|Hoi! Ik heet Sam.', 'Ik ben Fatima. Ik woon aan de overkant, met mijn twee kinderen.', 'Say: nice to meet you|Leuk je te ontmoeten, Fatima.', 'Insgelijks. Waar kom je vandaan?', 'Say your country, and ask her back|Ik kom uit Engeland. En jij?', 'Ik kom uit Marokko, maar ik woon hier al lang.', 'Ask what she does for work|Wat doe je voor werk?', 'Ik werk als lerares. En jij?', 'Say your job|Ik werk als verpleegkundige in het ziekenhuis.', 'Wat een mooi werk! Heb jij nog een vraag voor mij?', 'Ask if the card is from her|Ja. Is dit kaartje van jou?', 'Nee, niet van mij. Wat gek! Wil je nog koffie?', 'Say yes and thank her|Ja, graag. Dank je wel!'];
-  Object.assign(writing[u.write], { title: 'Reply to the card', prompt: 'Je weet niet van wie het kaartje is. Schrijf een briefje voor op je deur, 5–6 zinnen: bedank de buur, zeg je naam, je land, waar je woont en je werk of studie, en vraag wie de buur is.',
+  Object.assign(writing[u.write], { title: 'Reply to the card', prompt: 'You don\'t know who sent the card. Write a note in Dutch for your door, 5–6 sentences: thank the neighbour, give your name and country, say where you live and what you do, and ask who they are.',
     model: 'Hallo buur! Dank je wel voor het kaartje. Ik ben Sam en ik kom uit Engeland. Ik woon op nummer twaalf. Ik werk als verpleegkundige. Wie ben jij? Kom je een keer koffie drinken?' });
   Object.assign(transfers.u1, { title: 'Coffee at Els and Tom\'s', who: 'Fatima, a neighbour you have not met', sit: 'You are having coffee at Els and Tom\'s. A neighbour from across the street sits next to you.',
     goals: ['Say who you are, where you come from and where you live', 'Say what you do for work', 'Spell your name', 'Ask about the card'], open: 'Hoi! Jij bent de nieuwe buur, toch? Hoe heet jij?', twist: 'Sorry, hoe spel je je naam?',
@@ -4999,7 +5001,7 @@ function unitMap() {
     F('De buur ___ aardig. (zijn)', 'is', 'hij/zij → is.'), F('Mijn huis ___ klein. (zijn)', 'is', 'het → is.'), F('De buurvrouw ___ een hond. (hebben)', 'heeft', 'hij/zij → heeft.'),
     F('Wij ___ buren. (zijn)', 'zijn', 'wij → zijn.'), F('Mijn buren ___ twee kinderen. (hebben)', 'hebben', 'Plural = hebben.'), F('Jullie ___ een mooi huis. (hebben)', 'hebben', 'jullie → hebben.'),
     ['m', 'An older neighbour opens the door. What do you ask?', 'Hoe heet jij?|Hoe heet u?', 1, 'Use u with older people you do not know.']];
-  lesson('present').ex = [F('Ik ___ in Utrecht. (wonen)', 'woon', 'wo-nen → woon.'), F('Els ___ hiernaast. (wonen)', 'woont', 'hij/zij → stem + t.'), F('Els en Tom ___ in de Kastanjelaan. (wonen)', 'wonen', 'Plural = infinitive.'),
+  lesson('present').ex = [F('Ik ___ in Utrecht. (wonen)', 'woon', 'wo-nen → woon.'), F('Els ___ hiernaast. (wonen)', 'woont', 'hij/zij → stem + t.'), F('Els en Tom ___ in Utrecht. (wonen)', 'wonen', 'Plural = infinitive.'),
     F('Ik ___ in een ziekenhuis. (werken)', 'werk', 'ik → stem.'), F('Els ___ bij een bedrijf. (werken)', 'werkt', 'stem werk + t.'), F('___ jij in de stad? (werken)', 'werk', 'Verb before jij: no -t.'),
     F('Ik ___ uit Engeland. (komen)', 'kom', 'ik → kom.'), F('Tom ___ koffie. (drinken)', 'drinkt', 'hij → stem + t.'), F('___ jij Nederlands? (spreken)', 'spreek', 'Verb before jij: no -t.'),
     F('Ik ___ elke dag woorden. (leren)', 'leer', 'le-ren → leer.'), F('Jij ___ goed Nederlands. (spreken)', 'spreekt', 'spre-ken → spreek + t.'), F('Wij ___ zaterdag koffie. (drinken)', 'drinken', 'wij → infinitive.')];
@@ -5011,9 +5013,26 @@ function unitMap() {
   T.quick[0][2] = 'Ik kom uit Engeland. Nu woon ik in Utrecht.'; T.quick[1][2] = 'Ik ben verpleegkundige. Ik werk in een ziekenhuis.'; T.quick[2][2] = 'Ik woon hier voor mijn werk. En ik vind Nederland mooi.';
   const N = T.talk.nodes; N.a[2] = 'Ja, ik woon hier pas twee weken. Ik ben Sam.'; N.b[2] = 'Ik kom uit Engeland.'; N.c[2] = 'Ik werk als verpleegkundige.';
   for (const branch of N.c[3]) if (branch[1].startsWith('Goed!')) { branch[1] = 'Goed! Ik werk bij een bedrijf in de stad.'; branch[2] = 'Good! I work at a company in town.'; }
-  window.NL_TASKS.u1[4] = 'Hallo allemaal! Ik heet Sam en ik kom uit Engeland. Ik woon sinds twee weken in Utrecht. Ik ben verpleegkundige en ik leer elke dag Nederlands. Tot volgende week!';
+  window.NL_TASKS.u1[2] = 'Your street has a group chat. Write a short message to introduce yourself.';
+  window.NL_TASKS.u1[4] = 'Hallo allemaal! Ik heet Sam en ik kom uit Engeland. Ik woon sinds twee weken op nummer twaalf. Ik ben verpleegkundige en ik leer elke dag Nederlands. Tot ziens in de straat!';
 }
 indexWords();
+
+/* Unit 1: grammar pages quote sentences that show that grammar; no side challenges in the story */
+{ const le = lessonExamples; lessonExamples = function (u, l, from) {
+  if (u && u.id === 'u1' && l.id === 'zijn') return { from: 'text', list: ['Ik <b>ben</b> Sam.', 'Mijn huis <b>is</b> klein, maar gezellig.', 'Ik <b>heb</b> al een bed en een tafel.'] };
+  if (u && u.id === 'u1' && l.id === 'present') return { from: 'dlg', list: ['Ik <b>woon</b> hiernaast.', 'Ik <b>kom</b> uit Utrecht.', 'Ik <b>werk</b> bij een bedrijf in de stad.'] };
+  return le(u, l, from); }; }
+{ const vt = V.transfer; V.transfer = () => { vt(); if (st.unit === 'u1') main.querySelectorAll('[data-a=tfchat], [data-a=bossgo]').forEach(x => x.remove()); }; }
+{ const vl = V.ladder; V.ladder = () => { vl(); if (st.ld && st.ld.u === 'u1') main.querySelectorAll('.optch').forEach(x => x.remove()); }; }
+
+/* Unit 1 speaking: one dialogue practice with pauses, then the video. No sound drill, script picking or question rounds */
+{ const pd = pairDrillHTML; pairDrillHTML = u => u.id === 'u1' ? '' : pd(u); }
+{ const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); return u.id === 'u1' && k === 'speak' ? P.filter(p => p.n === 'Repeat the dialogue' || p.n === 'Speaking video') : P; }; }
+{ const vl = V.ladder; V.ladder = () => { const LD = st.ld; if (LD && LD.u === 'u1' && LD.part !== 'v') { LD.part = 2; LD.open = 2; } vl(); }; }
+{ const lm = ladderMark; ladderMark = function (id, k) { lm(id, k); if (id === 'u1' && k === 2) { markUnit(u => u.id === 'u1', 'speak'); save(); } }; }
+if (ladderOf('u1')[2]) markUnit(u => u.id === 'u1', 'speak');
+{ const us = uSteps; uSteps = u => us(u).map(x => u.id === 'u1' && x.k === 'speak' ? { ...x, t: 'Repeat the dialogue, then a speaking video', d: 'Take your side of the conversation at the door.' } : x); }
 
 checkUnitGrammar();
 route();
