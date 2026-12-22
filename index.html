@@ -521,6 +521,13 @@ aside{overflow-y:auto}aside > *{flex:none}
 .pchip.past{color:var(--ink)}.pchip.on{background:var(--bluebg);border-color:var(--bluebg);color:#fff}
 @media(max-width:640px){.partbar .pwhere{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.pchip{flex:none}}
 .jokecard{margin-top:14px}
+.stuck{margin-top:8px}.stuck summary{cursor:pointer;color:var(--mute);font-size:14px}.stuck .row{margin-top:8px!important}
+#unitmap{display:flex;flex-direction:column;gap:2px}.um-title{font-weight:700;font-size:14px;margin:0 0 4px 8px}
+.um-step,.um-part{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:start;background:none;border:0;border-radius:6px;color:inherit;font-size:14px;padding:5px 8px;min-height:32px!important;box-shadow:none}
+.um-step svg{width:14px;height:14px;opacity:.7}.um-step.on{font-weight:700}
+.um-parts{display:flex;flex-direction:column;margin-inline-start:10px;border-inline-start:1px solid var(--line);padding-inline-start:6px}
+.um-part{font-size:13.5px;color:var(--mute);min-height:28px!important}.um-part.on{background:var(--bluebg);color:#fff;font-weight:600}
+@media(max-width:860px){#unitmap{display:none}}
 </style>
 </head>
 <body>
@@ -1865,12 +1872,11 @@ V.speak = () => {
       body = `<div class="row" style="justify-content:space-between"><div><span class="tag lv">${r.level}</span> <b>${esc(r.title)}</b></div><div class="row"><label class="small"><input type="checkbox" data-a="autosp" ${S.settings.autoSpeak ? 'checked' : ''}> Read replies aloud</label><button class="ghost sm" data-a="rpend">End</button></div></div>
       <div class="chat" id="chat">${P.chat.map((m, i) => m.me ? `<div class="msg me">${esc(m.text)}</div>` : `<div class="msg ai"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:8px">${playBtn(m.text, 'sm')}<div>${esc(m.text)}<details class="tr"><summary>English</summary>${esc(m.en || '')}</details></div></div>${m.fb ? `<div class="fb"><b>Better:</b> ${esc(m.fb.corrected)}<div class="small muted">${esc(m.fb.note || '')}</div></div>` : ''}</div>`).join('')}${P.wait ? '<div class="msg ai muted">…</div>' : ''}</div>
       <form data-f="chat" class="compose"><textarea id="cin" placeholder="Antwoord in het Nederlands…" aria-label="Your message"></textarea><button type="button" class="mic needs-mic" data-a="chatmic" aria-label="Speak">${MIC}</button><button class="pri" ${P.wait ? 'disabled' : ''}>Send</button></form>
-      <div class="row small" style="gap:6px;margin-top:8px"><span class="muted">🆘 Stuck?</span>${REPAIR.slice(0, 5).map(([nl, en]) => `<button type="button" class="sm ghost" data-a="chatrep" data-t="${esc(nl)}" title="${esc(en)}">${esc(nl)}</button>`).join('')}</div>
-      <p class="small muted">Tap a phrase to put it in your answer. You can also write in English and ask "Hoe zeg je…?"</p>`;
+      <details class="stuck"><summary>Stuck?</summary><div class="row small" style="gap:6px;margin-top:8px">${REPAIR.slice(0, 5).map(([nl, en]) => `<button type="button" class="sm ghost" data-a="chatrep" data-t="${esc(nl)}" title="${esc(en)}">${esc(nl)}</button>`).join('')}</div></details>`;
     }
   }
   main.innerHTML = `${inUnit() ? '' : `<div class="head"><div><h1>Spreken</h1><p class="muted">Pronunciation, rhythm and real conversation. Speaking out loud matters even when no one is listening.</p></div></div>`}
-  ${guidedSpeak() ? '' : `<div class="tabs">${tabs.map(([k, n]) => `<button class="${P.tab === k ? 'on' : ''}" data-a="stab" data-t="${k}">${n}</button>`).join('')}</div>`}${body}${((guidedSpeak() && P.src) || (inUnit() && st.uk === 'transfer')) && P.rp ? (P.chat.filter(m => m.me).length >= 3 ? speakFinish('You practised the conversation. You can keep chatting, or move on.') : `<p class="small muted">Part 2 of 2 · Send ${3 - P.chat.filter(m => m.me).length} more message(s) to finish this step.</p>`) : ''}`;
+  ${guidedSpeak() ? '' : `<div class="tabs">${tabs.map(([k, n]) => `<button class="${P.tab === k ? 'on' : ''}" data-a="stab" data-t="${k}">${n}</button>`).join('')}</div>`}${body}${((guidedSpeak() && P.src) || (inUnit() && st.uk === 'transfer')) && P.rp ? (P.chat.filter(m => m.me).length >= 3 ? speakFinish('You practised the conversation. You can keep chatting, or move on.') : '') : ''}`;
   const c = $('#chat'); if (c) c.lastElementChild && c.lastElementChild.scrollIntoView({ block: 'nearest' });
   const ci = $('#cin'); if (ci && !P.wait) ci.focus();
 };
@@ -4902,15 +4908,13 @@ const UX = { u1: [null, null, 0, 2], u2: ['s2', 'boodschappen', 2, 15], u3: ['s3
 const curU = () => units.find(x => x.id === st.unit);
 const readingExtra = () => { const u = inUnit() && st.uk === 'read' && curU(); return u && st.r.open && st.r.open !== u.text ? u : null; };
 
-/* Listen: a dictation with sentences you have not heard yet, and two lines of fast everyday speech */
-const dictLines = u => (((window.NL_CONV || {})[u.id] || []).slice(1).filter((l, i) => i % 2 === 0)).map(l => l.split(/(?<=[.!?])\s+/)).flat().filter(s => { const n = s.split(' ').length; return n >= 4 && n <= 9; }).slice(0, 3);
+/* Listen: a dictation of short sentences from the dialogue you just heard */
+const dictLines = u => (uDlg(u) || { lines: [] }).lines.flatMap(l => l[1].split(/(?<=[.!?])\s+/)).filter(x => { const n = x.split(' ').length; return n >= 3 && n <= 6 && !/["“”():;]/.test(x); }).slice(0, 3);
 V.udict = () => {
   const u = curU(); if (!u) return go('home');
   const L = dictLines(u).map(nl => ['', nl]), D2 = st.ud && st.ud.u === u.id ? st.ud : (st.ud = { u: u.id, a: {} }), n = units.indexOf(u);
-  const fast = [REDUCE[(n * 2) % REDUCE.length], REDUCE[(n * 2 + 1) % REDUCE.length]];
   main.innerHTML = `<div class="lesson"><h1>Dictation</h1>${L.map(([, nl], i) => { const r = D2.a[i];
     return `<div class="card udict"><div class="row" style="gap:8px;flex-wrap:nowrap">${playBtn(nl, 'sm')}<button class="ghost sm" data-a="say" data-t="${esc(nl)}" data-r="0.7">Slow</button><input type="text" data-ud="${i}" value="${r ? esc(r.v) : ''}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type what you hear" ${r ? 'disabled' : ''} style="flex:1">${r ? '' : `<button class="blue sm" data-a="udcheck" data-i="${i}" aria-label="Check">${ICON('check')}</button>`}</div>${r ? `<div class="diff" style="margin-top:8px">${r.pct === 100 ? `<span class="hit">${esc(nl)}</span>` : `${r.html}<div><b>${esc(nl)}</b></div>`}</div>` : ''}</div>`; }).join('')}
-  <div class="card"><b>${ICON('ear')} Fast speech</b>${fast.map(([w, sp]) => `<div class="row" style="gap:8px;margin-top:8px">${playBtn(w, 'sm')}<span>${esc(w)}</span><span class="muted">→</span><b>${esc(sp)}</b></div>`).join('')}</div>
   <div class="qactions">${nextBtn()}</div></div>`;
 };
 A.udcheck = b => { const u = curU(), i = +b.dataset.i, v = (main.querySelector(`[data-ud="${i}"]`) || {}).value || ''; if (!v.trim()) return; const nl = dictLines(u)[i]; st.ud.a[i] = { v, ...diffWords(nl, v) }; gain(st.ud.a[i].pct === 100 ? 3 : 1, 'dict'); V.udict(); };
@@ -5041,7 +5045,7 @@ A.uplay = () => {
 /* Ria talks about the unit you are in */
 { const tp = tutorPrompt; tutorPrompt = function (hist, opening) { const u = st.uk === 'transfer' && curU(), p = tp(hist, opening); return u && st.riaUnit === u.id ? `${p}\nToday's topic is "${u.title}". Keep your questions on this topic and reuse these words where natural: ${u.words.slice(0, 14).map(w => w.nl).join(', ')}.` : p; }; }
 { const vs = V.speak; V.speak = () => { vs(); if (!(inUnit() && st.uk === 'transfer' && st.s.rp === 'ria')) return;
-  main.querySelectorAll('.tabs, [data-a=rpend]').forEach(x => x.remove()); const X = partPos(); if (X && X.i < X.P.length - 1) main.insertAdjacentHTML('beforeend', `<div class="qactions"><button class="ghost" data-a="partnext">Next: ${esc(X.P[X.i + 1].n)} →</button></div>`); }; }
+  main.querySelectorAll('.tabs, [data-a=rpend]').forEach(x => x.remove()); }; }
 /* a spoken answer: the mic has to be off before the voice can answer */
 const micOff = async () => { if (Mic.on && D) { Mic.done = null; await D.stop().catch(() => { }); } };
 { const ct = chatTurn; chatTurn = async t => { await micOff(); return ct(t); }; }
@@ -5124,6 +5128,39 @@ Object.assign(GNAME, { more: 'New words' });
   const L = st.uk === 'listen' ? u.moreListen : u.moreRead;
   main.innerHTML = `<div class="lesson"><h1>New words</h1><div class="grid2">${L.map(w => `<div class="card kwc" data-a="flip" tabindex="0" role="button" aria-expanded="false"><div class="row" style="gap:8px;flex-wrap:nowrap">${playBtn(w.nl, 'sm')}<b style="font-size:19px">${wordHTML(w.nl)}</b></div>${w.ex ? `<div class="small" style="margin-top:4px">${esc(w.ex)}</div>` : ''}<div class="mean2" hidden><b>${esc(w.en)}</b>${w.exEn ? `<div class="small muted">${esc(w.exEn)}</div>` : ''}</div></div>`).join('')}</div><div class="qactions">${nextBtn()}</div></div>`;
 }; }
+
+/* ====================== Fewer extras; the unit in the sidebar ====================== */
+{ const DROP = new Set([GNAME.memory, GNAME.dehet, GNAME.detect, GNAME.spot, GNAME.more]);
+  const sp = stepParts; stepParts = function (u, k) { return sp(u, k).filter(p => !DROP.has(p.n)); }; }
+/* writing lives in the grammar step: the unit's own sentences are its writing exercises */
+{ const us = uSteps; uSteps = u => us(u).filter(x => x.k !== 'build'); }
+{ const pr = A.practice; A.practice = b => { pr(b); const u = inUnit() && curU(), Q = st.g.quiz; if (!u || !Q || !Q.parts) return;
+  const gi = u.gram.indexOf(b.dataset.id), all = LEARN(u.id).new || []; if (gi < 0 || !all.length) return;
+  const l = grammar.find(x => x.id === b.dataset.id);
+  const own = all.filter((s, i) => i % u.gram.length === gi).map(s => { const [en, ...nl] = s.split('|').filter(Boolean); return { e: ['t', en, nl.join('|'), ''], l, part: 2, nbKey: 'bd:' + en }; });
+  const gram = Q.items.slice(Q.parts[0]).slice(0, 2);
+  Q.items.splice(Q.parts[0], Q.items.length, ...gram, ...own); Q.parts[1] = gram.length + own.length; renderQuiz(); }; }
+{ const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); P.forEach(p => { if (p.n === 'Translation') p.n = 'Writing'; }); return P; }; }
+/* the second text and dialogue carry their own new words, meaning on tap */
+function moreBar(list) { return `<details class="wordbar"><summary>${ICON('book')} <b>New words</b></summary><div class="chips">${list.map(w => `<button class="wchip" data-a="wchip" data-t="${esc(w.nl)}"><span>${esc(w.nl)}</span><small hidden>${esc(w.en)}</small></button>`).join('')}</div></details>`; }
+function addMoreBar(open, list) { const u = curU(), box = main.querySelector('.pane-q'); if (!u || open !== 'b-' + u.id || !box || main.querySelector('.wordbar')) return; box.insertAdjacentHTML('beforebegin', moreBar(list(u))); }
+{ const rt = renderText; renderText = function () { rt(); addMoreBar(st.r.open, u => u.moreRead || []); }; }
+{ const vl = V.listen; V.listen = () => { vl(); if (st.l.tab === 'dlg') addMoreBar(st.l.dlg, u => u.moreListen || []); }; }
+/* the unit you are in, with its parts, under the menu */
+function unitMap() {
+  const box = $('#unitmap'); if (!box) return;
+  const u = (inUnit() && curU()) || resumePoint().u, here = inUnit() && curU() === u ? st.uk : null, keep = [st.uk, st.unit];
+  let h = `<div class="um-title">Unit ${unum(u)} · ${esc(u.title)}</div>`;
+  for (const s of uSteps(u)) {
+    h += `<button class="um-step ${s.k === here ? 'on' : ''}" data-a="ugo" data-u="${u.id}" data-k="${s.k}"><span>${esc(s.n)}</span>${stepDone(u, s.k) ? ICON('check') : ''}</button>`;
+    if (s.k === here) { const X = partPos(); if (X && X.P.length > 1) h += `<div class="um-parts">${X.P.map((p, j) => `<button class="um-part ${j === X.i ? 'on' : ''}" data-a="partgo" data-i="${j}">${esc(pname(p.n))}</button>`).join('')}</div>`; }
+  }
+  [st.uk, st.unit] = keep;
+  if (box.__h !== h) { box.__h = h; box.innerHTML = h; }
+}
+{ $('#nav').insertAdjacentHTML('afterend', '<div id="unitmap"></div>'); let pend = 0;
+  const run = () => { pend = 0; try { unitMap(); } catch (e) { console.warn(e); } };
+  new MutationObserver(() => { if (!pend) pend = requestAnimationFrame(run); }).observe(main, { childList: true, subtree: true }); }
 
 checkUnitGrammar();
 route();
