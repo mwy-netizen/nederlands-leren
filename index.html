@@ -590,6 +590,8 @@ aside nav details.more[open] summary::after{transform:rotate(45deg)}
 /* the top bar starts and ends on the same edges as the page below it */
 #topbar{padding-inline:max(clamp(16px,3.5vw,56px),calc((100% - 1060px)/2 + clamp(16px,3.5vw,56px)))}
 .partbar .navbtn{padding:0}
+/* no arrows in the sidebar: the titles themselves open and close */
+.um-unit>summary::after,.um-unit[open]>summary::after,aside nav details.more summary::after,aside nav details.more[open] summary::after{content:none}
 </style>
 </head>
 <body>
