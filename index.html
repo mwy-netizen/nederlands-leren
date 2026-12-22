@@ -933,7 +933,7 @@ function asideH() { const a = document.querySelector('aside'); if (a) document.d
 window.addEventListener('resize', asideH);
 function route() {
   const h = location.hash.slice(1); routed = h; if (h !== 'games' && st.gm) st.gm = null;
-  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'u1test'].includes(h) ? h : 'home';
+  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'u1test', 'u1can'].includes(h) ? h : 'home';
   const link = ([k, nl, en]) => `<a href="#${k}" class="${k === view ? 'on' : ''}" ${k === view ? 'aria-current="page"' : ''}>${nl}<small>${en}</small></a>`;
   const extra = NAV.slice(4), inExtra = extra.some(n => n[0] === view);
   $('#nav').innerHTML = NAV.slice(0, 4).map(link).join('') +
@@ -5083,6 +5083,37 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
 { const us = A.ustep; A.ustep = b => { if (st.unit === 'u1' && b.dataset.k === 'test') { startUnit('u1'); st.uk = 'test'; S.resume = { uid: 'u1', k: 'test' }; save(); if (st.t1 && st.t1.done) st.t1 = null; if (location.hash !== '#u1test') go('u1test'); else V.u1test(); return; } us(b); }; }
 { const sp = stepParts; stepParts = function (u, k) { return u.id === 'u1' && k === 'test' ? [{ n: 'Unit test', go: () => A.ustep({ dataset: { k: 'test' } }), on: () => true }] : sp(u, k); }; }
 { const us = uSteps; uSteps = u => us(u).map(x => u.id === 'u1' && x.k === 'test' ? { ...x, t: 'Unit test: write and say what you learned', d: '16 questions. Pass with 70%.' } : x); }
+
+/* ====================== Unit 1 can-do: one writing and one speaking task that continue the story ====================== */
+const C1 = {
+  write: { title: 'Write to Fatima', scene: 'The evening after the coffee. You still don’t know who sent the card. Send Fatima a short message.', ph: 'Hoi Fatima! …',
+    points: [['Thank her', /dank|bedankt|leuk je te/], ['Say something about yourself', /\bik (ben|kom|woon|werk|heb)\b/], ['Mention the card', /kaart/], ['Ask a question', /\?/]],
+    model: 'Hoi Fatima! Dank je wel voor het gesprek. Ik woon op nummer twaalf en ik werk in een ziekenhuis. Ik heb nog een kaartje van een buur. Weet jij van wie het is?' },
+  speak: { title: 'Meet an older neighbour', scene: 'The next morning an older man stops you in the street. He lives two doors down. Introduce yourself and ask him something. Use u.', line: 'Goedemorgen! U bent nieuw hier, hè?',
+    points: [['Your name', /ik ben|ik heet|mijn naam/], ['Where you are from', /kom uit/], ['Where you live or what you do', /ik woon|ik werk|ik studeer|verpleegkundige|student/], ['Ask him a question with u', /\b(u|uw)\b/]],
+    model: 'Goedemorgen! Ja, ik ben Sam. Ik kom uit Engeland en ik woon op nummer twaalf. Woont u hier al lang?' }
+};
+const c1Task = k => {
+  const T = C1[k], v = (S.u1can || {})[k] || {}, done = v.done;
+  return `<p class="small muted">${k === 'write' ? 'Writing' : 'Speaking'} · ${k === 'write' ? 1 : 2} of 2</p><h2>${esc(T.title)}</h2><p>${esc(T.scene)}</p>
+  ${T.line ? `<div class="row" style="gap:8px;flex-wrap:nowrap;margin-bottom:8px">${playBtn(T.line, 'sm')}<b lang="nl" style="font-size:20px">${esc(T.line)}</b></div>` : ''}
+  <ul>${T.points.map(([n, r]) => `<li>${done ? (r.test(String(v.text || '').toLowerCase()) ? '✅ ' : '⬜ ') : ''}${esc(n)}</li>`).join('')}</ul>
+  ${k === 'speak' && !D ? '<p class="muted small">Say it aloud first, then type what you said.</p>' : ''}
+  <div class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><textarea id="c1in" rows="4" lang="nl" style="flex:1" placeholder="${esc(T.ph || '')}" aria-label="Your answer">${esc(v.text || '')}</textarea>${k === 'speak' && D ? `<button class="mic" data-a="c1mic" aria-label="Speak">${MIC}</button>` : ''}</div>
+  ${k === 'speak' ? recUI('u1can') : ''}
+  <div style="margin-top:12px"><button class="pri" data-a="c1check" data-k="${k}">${done ? 'Check again' : 'Check'}</button></div>
+  ${done ? `<div class="res ok" style="margin-top:12px"><span class="small">One way to say it:</span> <b lang="nl">${esc(T.model)}</b> ${playBtn(T.model, 'sm')}</div>${v.fix ? `<div class="res mid" style="margin-top:8px"><b lang="nl">${esc(v.fix)}</b><div class="small">${esc(v.tip || '')}</div></div>` : ''}<div class="row" style="gap:8px;margin-top:12px">${k === 'write' ? '<button class="pri" data-a="c1go" data-k="speak">Next: speaking →</button>' : `<button class="ghost" data-a="c1go" data-k="write">← Writing</button>${nextBtn()}`}</div>` : ''}`;
+};
+V.u1can = () => { const k = st.c1 || 'write'; main.innerHTML = `<div class="lesson">${c1Task(k)}</div>`; const i = $('#c1in'); i.oninput = () => { S.u1can = S.u1can || {}; (S.u1can[k] = S.u1can[k] || {}).text = i.value; save(); }; };
+Object.assign(A, {
+  c1go: b => { st.c1 = b.dataset.k; V.u1can(); window.scrollTo(0, 0); },
+  c1mic: b => micStart(b, t => { const i = $('#c1in'); if (i) { i.value = t; i.oninput(); } }, () => { }),
+  c1check: async b => { const k = b.dataset.k, text = ($('#c1in') || {}).value || ''; if (text.trim().split(/\s+/).length < 4) return toast('Write or say a few sentences first.');
+    S.u1can = S.u1can || {}; const v = S.u1can[k] = { text, done: true }; if ((S.u1can.write || {}).done && (S.u1can.speak || {}).done) gain(5, null); save(); V.u1can();
+    if (!AI) return; try { const j = await askJSON(`A complete beginner (CEFR A1) ${k === 'write' ? 'wrote this Dutch message' : 'said this in Dutch'} for the task ${JSON.stringify(C1[k].scene)}: ${JSON.stringify(text)}\nCorrect only real errors. Return JSON: {"corrected": "correct, natural, simple Dutch", "tip": "one short, kind sentence in English"}`); v.fix = String(j.corrected || ''); v.tip = String(j.tip || ''); save(); if (view === 'u1can' && st.c1 === k) V.u1can(); } catch (e) { toast(aiErr(e)); } }
+});
+{ const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); if (u.id === 'u1' && k === 'test') { P[0].on = () => view !== 'u1can'; P.push({ n: 'Can-do', go: () => { st.uk = 'test'; st.c1 = 'write'; if (location.hash !== '#u1can') go('u1can'); else V.u1can(); }, on: () => view === 'u1can' }); } return P; }; }
+{ const t = V.u1test; V.u1test = () => { t(); const row = main.querySelector('.flash .row'); if (row) { row.querySelectorAll('[data-a]:not([data-a=t1again])').forEach(x => x.remove()); row.insertAdjacentHTML('beforeend', '<button class="pri" data-a="partnext">Next: Can-do →</button>'); } }; }
 
 checkUnitGrammar();
 route();
