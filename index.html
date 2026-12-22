@@ -1562,7 +1562,7 @@ function kwList(u, k) {
   const inSrc = w => { const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')); return a && N.includes(a.split(' ')[0].slice(0, Math.max(4, a.split(' ')[0].length - 2))); };
   let L = u.words.filter(inSrc); const other = k === 'read' ? [] : u.words.filter(w => { const T = cqNorm(uTextStr(u)); const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')).split(' ')[0]; return T.includes(a.slice(0, Math.max(4, a.length - 2))); });
   if (k === 'listen') { const o = new Set(other.map(w => w.nl)); const nw = L.filter(w => !o.has(w.nl)); if (nw.length >= 4) L = nw; }
-  if (/^u1[bc]?$/.test(u.id)) L = u.words.filter(w => (k === 'read' ? uTextStr(u) : uDlg(u).lines.map(x => x[1]).join(' ')).includes(w.ex));
+  L = u.words.filter(w => (k === 'read' ? uTextStr(u) : uDlg(u).lines.map(x => x[1]).join(' ')).includes(w.ex));
   if (L.length < 4) L = k === 'read' ? u.words.slice(0, Math.ceil(u.words.length / 2)) : u.words.slice(Math.ceil(u.words.length / 2));
   return L;
 }
@@ -1571,7 +1571,7 @@ function kwScreen(k, recap) {
   const inSrc = w => { const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')); return a && N.includes(a.split(' ')[0].slice(0, Math.max(4, a.split(' ')[0].length - 2))); };
   let L = u.words.filter(inSrc); const other = k === 'read' ? [] : u.words.filter(w => { const T = cqNorm(uTextStr(u)); const a = cqNorm(String(w.nl).replace(/^(de|het|een) /, '')).split(' ')[0]; return T.includes(a.slice(0, Math.max(4, a.length - 2))); });
   if (k === 'listen') { const o = new Set(other.map(w => w.nl)); const nw = L.filter(w => !o.has(w.nl)); if (nw.length >= 4) L = nw; }
-  if (/^u1[bc]?$/.test(u.id)) L = u.words.filter(w => (k === 'read' ? uTextStr(u) : uDlg(u).lines.map(x => x[1]).join(' ')).includes(w.ex));
+  L = u.words.filter(w => (k === 'read' ? uTextStr(u) : uDlg(u).lines.map(x => x[1]).join(' ')).includes(w.ex));
   if (L.length < 4) L = k === 'read' ? u.words.slice(0, Math.ceil(u.words.length / 2)) : u.words.slice(Math.ceil(u.words.length / 2));
   if (recap) {
     main.innerHTML = `<div class="lesson"><h1>Key words</h1>
@@ -5286,6 +5286,38 @@ Object.assign(A, {
   if (k === 'read') { P.forEach(p => { const on = p.on; p.on = () => view !== 'u1flyer' && on(); }); P.push(own('Flyer', 'u1flyer')); }
   if (k === 'listen') { P.forEach(p => { const on = p.on; p.on = () => view !== 'u1abc' && on(); }); P.push(own('Alphabet', 'u1abc')); }
   return P; }; }
+
+/* ====================== Units 2–16: examples that are really in the text, and no contradictions ====================== */
+{
+  const W = window.NL._word, U = id => units.find(x => x.id === id);
+  // word examples are sentences from the text you read
+  const EX = {
+    u2: { 'de markt': 'Ik ga op zaterdag naar de [markt].|I go to the market on Saturday.', 'eerst': 'Ik koop [eerst] appels en aardappels.|First I buy apples and potatoes.', 'proeven': 'Wilt u een stukje [proeven]?|Would you like to taste a piece?', 'daarna': 'Ik drink [daarna] een kopje koffie op een terras.|After that I drink a cup of coffee on a terrace.', 'de boodschappen': 'Ik fiets om twaalf uur met mijn [boodschappen] naar huis.|At twelve I cycle home with my shopping.' },
+    u3: { 'opstaan': 'Om zeven uur [sta] ik [op].|I get up at seven.', 'de boterham': 'Dan eet ik een [boterham] met kaas.|Then I eat a slice of bread with cheese.', 'koken': '\'s Avonds [kook] ik.|In the evening I cook.' },
+    u4: { 'alleen': 'Veel kinderen van twaalf jaar fietsen [alleen] naar school.|Many twelve-year-olds cycle to school alone.', 'stelen': 'Dieven [stelen] elk jaar heel veel fietsen.|Thieves steal very many bikes every year.' }
+  };
+  const t2 = uText(U('u2')), t3 = uText(U('u3'));
+  t2.easy = t2.easy.replace('Ik fiets om twaalf uur naar huis.', 'Ik fiets om twaalf uur met mijn boodschappen naar huis.');
+  t3.easy = t3.easy.replace('Ik ben om zeven uur wakker.', 'Om zeven uur sta ik op.').replace(/\bDan eet ik een boterham met kaas\./, 'Dan eet ik een boterham met kaas.').replace('\'s Avonds kook ik. Ik kijk geen tv', '\'s Avonds kook ik. Ik kijk geen tv');
+  for (const [id, m] of Object.entries(EX)) { const u = U(id); u.words = u.words.map(w => { if (!m[w.nl]) return w; const [ex, en] = m[w.nl].split('|'); return W(`${w.nl}|${w.en}|${ex}|${en}`, { deck: id }); }); }
+  // one name per person: the narrator of Unit 3 is not Sam, who is a nurse in Unit 1
+  t3.easy = t3.easy.replace(/\bSam\b/g, 'Bram'); t3.text = t3.text.replace(/\bSam\b/g, 'Bram'); t3.qs.forEach(q => { q[0] = q[0].replace(/\bSam\b/g, 'Bram'); });
+  // swap a sentence everywhere it is used in a unit
+  const swap = (id, from, to) => { const u = U(id), t = uText(u), d = uDlg(u); t.text = t.text.split(from).join(to); d.lines.forEach(l => { l[1] = l[1].split(from).join(to); });
+    u.words = u.words.map(w => { if (!w.ex || !w.ex.includes(from) || !w.cz || w.cz2) return w; const form = w.ex.slice(w.cz.s, w.cz.e), ex = w.ex.split(from).join(to), i = ex.indexOf(form); return i < 0 ? w : W(`${w.nl}|${w.en}|${ex.slice(0, i)}[${form}]${ex.slice(i + form.length)}|${w.exEn || ''}`, { deck: id }); }); };
+  // gemeente: the dialogue agrees with the letter, and the speaking task happens at the gemeente
+  swap('u18', 'Ja, om tien uur.', 'Ja, om tien uur veertig.');
+  Object.assign(transfers.u18, { title: 'Moving your appointment by phone', who: 'an employee at the gemeente', sit: 'You cannot come to your appointment on Tuesday. You call the gemeente to move it.', goals: ['Say why you are calling', 'Give your name and address', 'Agree on a new day and time'], open: 'Gemeente Oosterveld, goedemorgen. Waarmee kan ik u helpen?', twist: 'Vrijdag kan niet. Kunt u maandag om negen uur?', m1: 'Goedemorgen. Ik heb dinsdag een afspraak, maar ik kan niet komen.', m2: 'Ja, maandag om negen uur is goed. Dank u wel.' });
+  window.NL_CONV.u18 = ['Medewerker', 'Gemeente Oosterveld, goedemorgen. Waarmee kan ik u helpen?', 'Say you cannot come to your appointment|Goedemorgen. Ik kan niet naar mijn afspraak komen.', 'Wanneer is uw afspraak?', 'Say Tuesday at twenty to eleven|Dinsdag om tien uur veertig.', 'Wat is uw naam?', 'Say your name|Mijn naam is Sam Brown.', 'Kunt u uw achternaam spellen?', 'Spell it|B, R, O, W, N.', 'En uw adres?', 'Give your address|Parkstraat twaalf in Utrecht.', 'Wilt u een nieuwe afspraak?', 'Say yes, please|Ja, graag.', 'Donderdag om half drie?', 'Say that is not possible|Nee, dan kan ik niet. Ik werk.', 'Vrijdag om negen uur?', 'Agree and thank them|Ja, dat is goed. Dank u wel.', 'Goed. U krijgt een brief. Nog een fijne dag!', 'Say goodbye|Dank u wel. Tot vrijdag!'];
+  if (window.NL_LEARN.u18) delete window.NL_LEARN.u18.conv;
+  // the neighbours of Unit 1 stay the only neighbours on the Kastanjelaan
+  swap('u20', 'Mijn buren Jan en Hanneke hebben mij uitgenodigd.', 'Mijn collega Hanneke en haar man Jan hebben mij uitgenodigd.');
+  { const q = uText(U('u20')).qs[0]; q[1] = 'Her teacher|A colleague|Her neighbours'; q[2] = 1; }
+  { const u = U('u20'); u.words = u.words.map(w => w.nl !== 'de buren' ? w : W("de collega|colleague|Mijn [collega] Hanneke en haar man Jan hebben mij uitgenodigd.|My colleague Hanneke and her husband Jan have invited me.", { deck: 'u20' })); }
+  { const r = roleplays.find(x => x.id === U('u18').rp); if (r && /huisarts|praktijk|GP/i.test(r.title + r.role + r.start)) Object.assign(r, { title: 'Moving your appointment', role: 'You are an employee at the gemeente Oosterveld. The learner calls to move an appointment. Use u.', start: 'Gemeente Oosterveld, goedemorgen. Waarmee kan ik u helpen?' }); }
+  swap('u21', 'Buren Kastanjelaan', 'Buren Beukenstraat'); uText(U('u21')).title = String(uText(U('u21')).title).replace('Kastanjelaan', 'Beukenstraat');
+}
+indexWords();
 
 checkUnitGrammar();
 route();
