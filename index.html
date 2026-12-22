@@ -1505,7 +1505,7 @@ function renderUnitLesson(l, g) {
   const u = units.find(x => x.id === st.unit), gi = u.gram.indexOf(l.id), ex = lessonExamples(u, l, gi === 1 ? 'dlg' : 'text');
   const vids = gramClips(l), left = vids.slice(0, 1).filter(c => !clipDone(c.id)).length, nPr = l.ex.filter(e => e[0] !== 't').length, nTr = lessonTrans(l).length;
   // one clear way forward; the → arrow in the bar above already skips the video
-  const next = left ? `<button class="pri" data-a="gvid" data-id="${l.id}">Next: Video →</button>` : g.done ? `${nextBtn()}<button class="ghost" data-a="practice" data-id="${l.id}">Practise again</button>` : `<button class="pri" data-a="practice" data-id="${l.id}">Next: Practice →</button>`;
+  const next = g.done ? `${nextBtn()}<button class="ghost" data-a="practice" data-id="${l.id}">Practise again</button>` : `<button class="pri" data-a="practice" data-id="${l.id}">Next: Practice →</button>`;
   // short title, the goal as one line under it; the way forward comes after the whole explanation
   main.innerHTML = `<div class="lesson"><span class="tag lv">${l.level} · Grammar</span><h1 style="margin-top:10px">${esc(shortTitle(l))}</h1>
   <div class="gsplit"><div>${ex.list && ex.list.length ? `<div class="card" style="margin:0 0 12px"><b>${ex.from === 'text' ? 'You read this in the text' : 'You heard this in the dialogue'}</b><ul style="margin:6px 0 0">${ex.list.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}${reportBtn('Grammar lesson: ' + l.title)}</div>
@@ -5241,6 +5241,9 @@ indexWords();
   return le(u, l, from); }; }
 { const lb = lockedBy; lockedBy = u => u.id === 'u1c' ? null : lb(u); }
 { const us = uSteps; uSteps = u => u.id === 'u1b' ? us(u).filter(x => x.k !== 'test') : us(u); }
+
+/* grammar: practice comes straight after the explanation; the teacher video is last */
+{ const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); return /^g\d$/.test(k) ? [...P.filter(p => p.n !== 'Teacher video'), ...P.filter(p => p.n === 'Teacher video')] : P; }; }
 
 checkUnitGrammar();
 route();
