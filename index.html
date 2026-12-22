@@ -531,6 +531,12 @@ input.tg{max-width:100%}input.tg.yes{border-bottom-color:var(--ok);background:va
 .um-level{font-size:12px;font-weight:700;opacity:.6;margin:8px 0 2px 8px}
 .um-unit>summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 8px;border-radius:6px}.um-unit>summary.on{font-weight:800;color:var(--blue)}
 .um-unit>.um-step,.um-unit>.um-parts{margin-inline-start:14px;width:calc(100% - 14px)}
+/* a thin chevron at the right instead of the browser's triangle */
+.um-unit>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.um-unit>summary::-webkit-details-marker{display:none}
+.um-unit>summary::after{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;opacity:.45;transform:rotate(-45deg);transition:transform .15s;margin-inline-end:4px}
+.um-unit[open]>summary::after{transform:rotate(45deg)}
+.um-unit>summary:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
 </style>
 </head>
 <body>
