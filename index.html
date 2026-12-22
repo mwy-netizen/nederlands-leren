@@ -548,7 +548,6 @@ input.tg{max-width:100%}input.tg.yes{border-bottom-color:var(--ok);background:va
 .navbtn:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);border-color:transparent;color:var(--ink)}
 .partbar{justify-content:space-between;margin-bottom:22px}.pwhere{color:var(--mute);font-size:14px}.pwhere b{font-weight:600}
 @media(min-width:861px){.partbar .pdots{display:none}}
-.partbar .navbtn.dup{visibility:hidden}
 /* orange means "do this"; blue means sound and what is selected */
 button.blue:not([data-a="say"]):not([data-a="readall"]):not([data-a*="play"]){background:var(--orbg);color:#fff}
 button.pri,button.blue{box-shadow:none}
@@ -574,6 +573,23 @@ body.onprogress #lvlbar{visibility:hidden}
 #audiobar select{width:auto!important;min-width:0}
 #main p.big{font-weight:500!important;font-size:17px!important;line-height:1.6!important;font-family:inherit!important;color:var(--ink)}
 #audiobar select{width:60px!important}
+/* one column on every page, so the bar, the title and the content share their edges */
+main{max-width:1060px!important;margin-inline:auto}
+main .lesson{margin-inline:0;max-width:100%}
+.partbar .navbtn{padding:0 4px}.partbar .navbtn:hover{background:transparent;color:var(--blue)}
+main .tag.lv{display:none}
+/* Extra practice: an ordinary menu item right under Voortgang */
+@media(min-width:861px){
+aside nav details.more{margin:0;border:0;padding:0}
+aside nav details.more summary{position:relative;flex-direction:column;align-items:flex-start;gap:0;padding:7px 12px;line-height:1.3;color:var(--ink);font-weight:600}
+aside nav details.more summary small{margin:0;font-size:12.5px;color:var(--mute)}
+aside nav details.more summary::after,aside nav details.more[open] summary::after{content:"";position:absolute;right:16px;top:calc(50% - 4px);width:6px;height:6px;margin:0;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;opacity:.45;transform:rotate(-45deg)}
+aside nav details.more[open] summary::after{transform:rotate(45deg)}
+#unitmap{border-top:1px solid var(--line);padding-top:4px}
+}
+/* the top bar starts and ends on the same edges as the page below it */
+#topbar{padding-inline:max(clamp(16px,3.5vw,56px),calc((100% - 1060px)/2 + clamp(16px,3.5vw,56px)))}
+.partbar .navbtn{padding:0}
 </style>
 </head>
 <body>
@@ -5467,16 +5483,23 @@ document.addEventListener('toggle', e => { const d = e.target; if (!d.classList 
   if (d.open === UM.open.has(d.dataset.u)) return; d.open ? UM.open.add(d.dataset.u) : UM.open.delete(d.dataset.u); unitMap(); }, true);
 unitMap();
 
-/* one way forward per screen: hide the bar's arrow when the page has its own "next" button */
-{ let pend = 0; const run = () => { pend = 0;
-    const top = main.querySelector('.partbar [data-a=partnext], .partbar [data-a=unext], .partbar .navbtn:last-child');
-    if (!top) return;
-    const own = [...main.querySelectorAll('button')].some(b => !b.closest('.partbar') && b.offsetParent && !b.disabled && /^(Next|Continue)\b/.test(b.textContent.trim()));
-    if (top.classList.contains('dup') !== own) top.classList.toggle('dup', own); };
-  new MutationObserver(() => { if (!pend) pend = requestAnimationFrame(run); }).observe(main, { childList: true, subtree: true }); }
+
 
 { const vp = V.progress; V.progress = () => { vp(); document.body.classList.add('onprogress'); }; }
 window.addEventListener('hashchange', () => document.body.classList.toggle('onprogress', location.hash === '#progress'));
+
+/* every step bar reads the same: Previous on the left, Next on the right */
+{ const tidy = () => {
+    const bar = main.querySelector('.partbar');
+    if (bar) { const nx = [...bar.querySelectorAll('button.navbtn')].pop(); const sp = nx && nx.querySelector('span'); if (sp && /^(Continue|Next step)$/.test(sp.textContent.trim())) sp.textContent = 'Next'; }
+    // video titles written in capitals are shown in sentence case
+    main.querySelectorAll('h1,h2,h3,b').forEach(el => { if (el.children.length) return; const t = el.textContent; if (t.length > 8 && /[A-Z]{3}/.test(t) && !/[a-zà-ÿ]/.test(t)) el.textContent = t.charAt(0) + t.slice(1).toLowerCase().replace(/\b(dutch|netherlands|a1|a2|b1)\b/g, w => /^[ab]\d$/.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)); });
+  };
+  let pend = 0; new MutationObserver(() => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; tidy(); }); }).observe(main, { childList: true, subtree: true, characterData: true }); }
+/* the video is the last part of a grammar step, so its button goes forward, never back to the practice */
+{ const rc = renderClip; renderClip = function () { rc(); const R = st.c.ret; if (!R || !R.list || !inUnit()) return;
+    main.querySelectorAll('[data-a=clippractice],[data-a=clipback]').forEach(b => { b.dataset.a = 'clipdone'; b.textContent = 'Next →'; }); }; }
+A.clipdone = () => { st.c.ret = null; st.c.open = null; const X = partPos(); if (X && X.i < X.P.length - 1) return partMove(1); const n = unitNext(); if (n) { const t = document.createElement('button'); t.dataset.a = 'unext'; main.appendChild(t); t.click(); t.remove(); } else go('home'); };
 
 checkUnitGrammar();
 route();
