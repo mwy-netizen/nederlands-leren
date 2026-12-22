@@ -521,6 +521,10 @@ aside{overflow-y:auto}aside > *{flex:none}
 .um-parts{display:flex;flex-direction:column;margin-inline-start:10px;border-inline-start:1px solid var(--line);padding-inline-start:6px}
 .um-part{font-size:13.5px;color:var(--mute);min-height:28px!important}.um-part.on{background:var(--bluebg);color:#fff;font-weight:600}
 @media(max-width:860px){#unitmap{display:none}}
+/* report: a small flag in the bottom-right corner of the page; listen: a speaker just above the text */
+.repfab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:40px;height:40px;min-height:40px!important;padding:0!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);color:var(--mute);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+@media(max-width:860px){.repfab{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+.readtop{display:flex;justify-content:flex-end;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -1937,8 +1941,8 @@ function renderText() {
       ${a != null ? `<div class="row" style="margin-top:14px;justify-content:space-between"><b style="color:var(--${a === +c ? 'ok' : 'bad'})">${a === +c ? 'Goed zo!' : 'Not quite: the right answer is marked.'}</b><button class="pri" data-a="rqgo" data-q="${allDone && last ? nQ : Math.min(cur + 1, nQ)}">${last ? (allDone ? 'See result →' : 'Next →') : 'Next question →'}</button></div>` : ''}</div>`;
   }
   main.innerHTML = `${inUnit() ? '' : backUnit()}<div class="row fithead" style="justify-content:space-between;align-items:flex-end;gap:10px"><div><div class="row" style="gap:8px">${t.story ? '<button class="ghost sm" data-a="nav" data-v="extra">← Stories</button>' : (inUnit() ? '' : '<button class="ghost sm" data-a="rlist">← All texts</button>')}${t.easy ? `<div class="segctl" role="group" aria-label="Text level"><button class="${useEasy ? 'on' : ''}" ${useEasy ? 'aria-pressed="true"' : 'data-a="thard"'}>Easier · A1</button><button class="${useEasy ? '' : 'on'}" ${useEasy ? 'data-a="thard"' : 'aria-pressed="true"'}>Challenge · ${t.level === 'A1' ? 'A1+' : t.level}</button></div>` : `<span class="tag lv">${t.level}</span>`}</div><h1 style="margin:6px 0 0">${esc(t.title)}</h1></div>
-  <div class="row" style="gap:8px"><button class="blue sm" data-a="readall">${PLAY} Listen to the text</button></div></div>
-  <div class="split"><div class="pane-text"><div class="reader" id="reader">${paras}</div></div>
+</div>
+  <div class="split"><div class="pane-text"><div class="readtop"><button class="play sm" data-a="readall" aria-label="Listen to the text" title="Listen to the text">${PLAY}</button></div><div class="reader" id="reader">${paras}</div></div>
   <div class="pane-q"><div class="row" style="justify-content:space-between;margin:0 0 10px"><span></span><span class="row" style="gap:4px">${dots}</span></div>${right}</div></div>`;
   afterTextRender(t);
   fitSplit(); setTimeout(fitSplit, 40); setTimeout(fitSplit, 250); // again after the part bar is added
@@ -2338,7 +2342,7 @@ const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const myLv = () => S.settings.level === 'A0' ? 'A1' : S.settings.level;
 const ytLink = (c, label = 'Open on YouTube ↗') => `<a class="btn blue ytl" href="${ytURL(c)}" target="_blank" rel="noopener" data-id="${esc(c.id)}">${label}</a>`;
 document.addEventListener('click', e => { const a = e.target.closest('a.ytl'); if (a && !(S.clipLog || {})[a.dataset.id]) logClip(a.dataset.id, {}); });
-const reportBtn = what => `<button class="sm ghost" data-a="report" data-w="${esc(what)}" title="Something wrong here? Tell me.">⚑ Report a mistake</button>`;
+const reportBtn = what => `<button class="repfab" data-a="report" data-w="${esc(what)}" title="Report a mistake" aria-label="Report a mistake">⚑</button>`;
 function addMine(nl, en, ex) { nl = nl.trim(); if (!nl || !en) return false; if (!WMAP.has(nl.toLowerCase())) { S.custom.push({ nl, en, ex: ex || '', exEn: '' }); if (S.settings.decks && !S.settings.decks.includes('mine')) S.settings.decks.push('mine'); indexWords(); } pickWord(WMAP.has(nl.toLowerCase()) ? WMAP.get(nl.toLowerCase()).nl : nl); return true; }
 const monthKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 
