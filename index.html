@@ -4690,7 +4690,7 @@ A.ldshplay = b => toggleAudio(b, async () => {
 { const vl = V.ladder; V.ladder = () => {
   vl(); const LD = st.ld; if (!LD || !(inUnit() && st.uk === 'speak')) return;
   const cur = LD.part || LD.open || [1, 2, 4, 3, 5].find(x => !ladderOf(LD.u)[x]) || 1;
-  if (cur === 2) { const card = main.querySelector('.convo.shadow'); if (card) { const box = card.parentElement; [...box.children].filter(x => x.tagName === 'P').forEach(x => x.remove()); const q = box.querySelector('.qactions'); if (q) q.innerHTML = `<button class="blue" data-a="ldshplay">${ICON('play')}<span>Play all</span></button><button class="ghost" data-a="ldmark" data-k="2" aria-label="Done">${ICON('check')}</button>`; } }
+  if (cur === 2) { const card = main.querySelector('.convo.shadow'); if (card) { const box = card.parentElement; [...box.children].filter(x => x.tagName === 'P').forEach(x => x.remove()); const q = box.querySelector('.qactions'); if (q) { q.innerHTML = `<button class="blue" data-a="ldshplay">${ICON('play')}<span>Play all</span></button>`; q.style.margin = '0 0 14px'; box.prepend(q); } } }
   if (cur === 1 && D) main.querySelectorAll('.gsplit .recbox').forEach(x => x.remove());
 }; }
 
