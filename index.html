@@ -509,6 +509,8 @@ main{padding-bottom:96px!important}#toast{bottom:80px}.compose{bottom:62px}
 .meform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
 .me2{margin-top:8px}
 .rlin{display:flex;gap:8px;align-self:flex-end;width:min(100%,420px)}.rlin input{flex:1}
+
+.udict .diff{font-size:17px}.mission,.culturebar{margin-top:14px}.questbtn{margin-top:10px}
 </style>
 </head>
 <body>
@@ -915,7 +917,7 @@ function asideH() { const a = document.querySelector('aside'); if (a) document.d
 window.addEventListener('resize', asideH);
 function route() {
   const h = location.hash.slice(1); routed = h; if (h !== 'games' && st.gm) st.gm = null;
-  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf'].includes(h) ? h : 'home';
+  view = NAV.some(n => n[0] === h) || ['transfer', 'boss', 'snack', 'produce', 'ladder', 'games', 'quest', 'validate', 'perf', 'udict'].includes(h) ? h : 'home';
   const link = ([k, nl, en]) => `<a href="#${k}" class="${k === view ? 'on' : ''}" ${k === view ? 'aria-current="page"' : ''}>${nl}<small>${en}</small></a>`;
   const extra = NAV.slice(4), inExtra = extra.some(n => n[0] === view);
   $('#nav').innerHTML = NAV.slice(0, 4).map(link).join('') +
@@ -4877,6 +4879,56 @@ A.rlmic = b => { const u = units.find(x => x.id === st.unit), i = b.dataset.i, e
 { const vp = V.progress; V.progress = () => { vp(); if (st.pg.tab !== 'overview') return;
   main.querySelectorAll('.card p, .card .small.muted').forEach(x => { if (/^(The bar shows|Your average|Coverage figures|One week and one month)/.test(x.textContent.trim())) x.remove(); else if (x.children.length === 0) x.textContent = x.textContent.replace(/\s*\((you produced|words and)[^)]*\)/i, ''); });
 }; }
+
+/* ====================== Extra practice inside the units ====================== */
+// per unit: short story, city quest, mission number, culture note number
+const UX = { u1: [null, null, 0, 2], u2: ['s2', 'boodschappen', 2, 15], u3: ['s3', null, 11, 19], u4: ['s1', null, 3, 6], u10: [null, null, 11, 0], u11: [null, null, 7, 13], u12: [null, null, 1, 10], u13: [null, null, 8, 3], u14: [null, null, 9, 5], u15: [null, null, 6, 14], u16: [null, null, 9, 7], u17: [null, null, 5, 18], u18: [null, 'gemeente', 10, 21], u19: [null, null, 6, 17], u20: [null, null, 4, 12], u21: [null, null, 10, 20], u5: ['s4', 'huisarts', 8, 17], u6: ['s6', null, 4, 11], u7: ['s5', 'kamer', 8, 1], u8: [null, 'sollicitatie', 11, 4], u9: [null, 'verjaardag', 10, 8] };
+const curU = () => units.find(x => x.id === st.unit);
+const readingExtra = () => { const u = inUnit() && st.uk === 'read' && curU(); return u && st.r.open && st.r.open !== u.text ? u : null; };
+
+/* Listen: a dictation with sentences you have not heard yet, and two lines of fast everyday speech */
+const dictLines = u => (((window.NL_CONV || {})[u.id] || []).slice(1).filter((l, i) => i % 2 === 0)).map(l => l.split(/(?<=[.!?])\s+/)).flat().filter(s => { const n = s.split(' ').length; return n >= 4 && n <= 9; }).slice(0, 3);
+V.udict = () => {
+  const u = curU(); if (!u) return go('home');
+  const L = dictLines(u).map(nl => ['', nl]), D2 = st.ud && st.ud.u === u.id ? st.ud : (st.ud = { u: u.id, a: {} }), n = units.indexOf(u);
+  const fast = [REDUCE[(n * 2) % REDUCE.length], REDUCE[(n * 2 + 1) % REDUCE.length]];
+  main.innerHTML = `<div class="lesson"><h1>Dictation</h1>${L.map(([, nl], i) => { const r = D2.a[i];
+    return `<div class="card udict"><div class="row" style="gap:8px;flex-wrap:nowrap">${playBtn(nl, 'sm')}<button class="ghost sm" data-a="say" data-t="${esc(nl)}" data-r="0.7">Slow</button><input type="text" data-ud="${i}" value="${r ? esc(r.v) : ''}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type what you hear" ${r ? 'disabled' : ''} style="flex:1">${r ? '' : `<button class="blue sm" data-a="udcheck" data-i="${i}" aria-label="Check">${ICON('check')}</button>`}</div>${r ? `<div class="diff" style="margin-top:8px">${r.pct === 100 ? `<span class="hit">${esc(nl)}</span>` : `${r.html}<div><b>${esc(nl)}</b></div>`}</div>` : ''}</div>`; }).join('')}
+  <details class="wordbar"><summary>${ICON('ear')} <b>Fast speech</b></summary>${fast.map(([w, sp]) => `<div class="row" style="gap:8px;margin-top:8px">${playBtn(w, 'sm')}<span>${esc(w)}</span><span class="muted">→</span><b>${esc(sp)}</b></div>`).join('')}</details>
+  <div class="qactions">${nextBtn()}</div></div>`;
+};
+A.udcheck = b => { const u = curU(), i = +b.dataset.i, v = (main.querySelector(`[data-ud="${i}"]`) || {}).value || ''; if (!v.trim()) return; const nl = dictLines(u)[i]; st.ud.a[i] = { v, ...diffWords(nl, v) }; gain(st.ud.a[i].pct === 100 ? 3 : 1, 'dict'); V.udict(); };
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.ud != null) { e.preventDefault(); A.udcheck({ dataset: { i: e.target.dataset.ud } }); } });
+
+/* the new parts in the part bar */
+{ const sp = stepParts; stepParts = function (u, k) {
+  const P = sp(u, k), x = UX[u.id] || [];
+  if (k === 'read') {
+    const key = u.id + ':' + k, on = id => () => view === 'read' && !st.kwrc[key] && st.r.open === id, open = id => () => { st.kwrc[key] = 0; Object.assign(st.r, { open: id, qa: {} }); go('read'); };
+    if (P[0]) P[0].on = on(u.text);
+    const ep = unitEp(u); if (ep) P.push({ n: 'Story', go: open(ep.id), on: on(ep.id) });
+    if (x[0] && stories.some(t => t.id === x[0])) P.push({ n: 'Short story', go: open(x[0]), on: on(x[0]) });
+  }
+  if (k === 'listen' && dictLines(u).length) P.push({ n: 'Dictation', go: () => { if (location.hash !== '#udict') go('udict'); else V.udict(); }, on: () => view === 'udict' });
+  return P;
+}; }
+// inside the story parts, "next" means the next part, not the key words of the unit text
+{ const nb = nextBtn; nextBtn = function (cls = 'pri') { return readingExtra() ? `<button class="${cls}" data-a="partnext">Next →</button>` : nb(cls); }; }
+{ const rt = renderText; renderText = function () { rt(); const u = readingExtra(); if (!u) return;
+  main.querySelectorAll('[data-a=sopen]').forEach(b => (b.closest('p') || b).remove()); // no jumping out of the unit
+  main.querySelectorAll('[data-a=nav][data-v=extra]').forEach(b => b.remove());
+  const c = CULT[(UX[u.id] || [])[3]]; if (c && st.r.open === (unitEp(u) || {}).id && !main.querySelector('.culturebar')) main.querySelector('.pane-text').insertAdjacentHTML('beforeend', `<details class="wordbar culturebar"><summary>${ICON('globe')} <b>${esc(c.t)}</b></summary><p style="margin:8px 0 0;line-height:1.6">${cultHTML(c)}</p></details>`);
+  fitSplit(); }; }
+// arriving at the Read step again starts at the unit text
+{ const us = A.ustep; A.ustep = b => { if (b.dataset.k === 'read') st.kwrc[st.unit + ':read'] = 0; us(b); }; }
+
+/* Real life: speak — take it outside the app */
+{ const vt = V.transfer; V.transfer = () => { vt(); const u = curU(), host = u && main.querySelector('.rl'); if (!host) return;
+  const x = UX[u.id] || [], m = missions[x[2]], q = QUESTS.find(z => z.id === x[1]), done = (S.umis || {})[u.id];
+  if (m) host.insertAdjacentHTML('beforeend', `<details class="wordbar mission"><summary>${ICON('map')} <b>${esc(m.t)}</b> ${done ? '<span class="tag ok">✓</span>' : ''}</summary><p style="margin:8px 0">${esc(m.d)}</p>${m.p.map(([nl]) => `<div class="row" style="gap:8px;margin:4px 0;flex-wrap:nowrap">${playBtn(nl, 'sm')}<b>${esc(nl)}</b></div>`).join('')}${done ? '' : `<button class="ghost sm" data-a="umis">${ICON('check')} I did it</button>`}</details>`);
+  if (q) host.insertAdjacentHTML('beforeend', `<button class="ghost questbtn" data-a="qopen" data-id="${q.id}">${ICON('map')} ${esc(q.n)}</button>`);
+}; }
+A.umis = () => { (S.umis = S.umis || {})[st.unit] = dkey(); gain(10, null); save(); V.transfer(); const d = main.querySelector('.mission'); if (d) d.open = true; };
 
 checkUnitGrammar();
 route();
