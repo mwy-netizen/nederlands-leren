@@ -5060,6 +5060,36 @@ const pname = n => SHORTP[n] || n;
 { const vh = V.home; V.home = () => { vh(); const u = resumePoint().u, keep = [st.uk, st.unit];
   main.querySelectorAll('.path2 [data-a=ugo]').forEach(b => { const P = stepParts(u, b.dataset.k); if (P.length > 1) b.parentElement.querySelector('.t').insertAdjacentHTML('beforeend', `<div class="small muted">${P.map(p => esc(pname(p.n))).join(' · ')}</div>`); }); [st.uk, st.unit] = keep; }; V.course = V.home; }
 
+/* ====================== Sentence Builder, Verb Battle, life in the Netherlands, level finale ====================== */
+Object.assign(GNAME, { build: 'Build the sentence', verb: 'Verb battle', knm: 'Life in the Netherlands', level: 'Level check' });
+const KNMU = { u1: [1], u5: [3], u6: [4], u7: [2], u8: [0], u9: [1], u10: [7], u11: [2], u12: [1], u14: [4], u17: [0], u18: [5, 6], u19: [3] };
+const knmFor = u => (KNMU[u.id] || []).flatMap(t => KNM.filter(q => q[0] === t));
+const buildItems = u => { const d = dialogues.find(x => x.id === u.dlg); return (d ? d.lines : []).flatMap(l => l[1].split(/(?<=[.?!])\s+/)).filter(s => { const n = s.split(/\s+/).length; return n >= 4 && n <= 8 && !/[,;:“”"()]/.test(s); }).map(s => { const w = s.replace(/[.?!]+$/, '').split(/\s+/); return ['o', w.join('|'), w.join(' '), '']; }); };
+const lastLevelUnit = u => units.filter(x => x.level === u.level).pop() === u;
+{ const sp = stepParts; stepParts = function (u, k) {
+  const P = sp(u, k);
+  const part = id => ({ n: GNAME[id], go: () => { st.uk = k; st.ug = id; st.gm = null; st.kn = null; if (location.hash !== '#ugame') go('ugame'); else V.ugame(); }, on: () => st.uk === k && st.ug === id && (view === 'ugame' || (view === 'games' && !!st.gm && st.gm.unit === u.id)) });
+  if (k === 'recap' && units.indexOf(u) > 0) P.push(part('verb'));
+  if (k === 'g' + u.gram.length && buildItems(u).length >= 3) { const i = P.findIndex(p => p.n === 'Practice'); if (i >= 0) P.splice(i, 0, part('build')); }
+  if (k === 'transfer' && knmFor(u).length) { const i = P.findIndex(p => p.n === 'Try it outside'); P.splice(i < 0 ? P.length : i, 0, part('knm')); }
+  if (k === 'test' && lastLevelUnit(u)) P.push(part('level'));
+  return P;
+}; }
+{ const vu = V.ugame; V.ugame = () => {
+  const u = curU(), id = st.ug; if (!u || (id !== 'knm' && id !== 'level')) return vu();
+  if (id === 'level') { main.innerHTML = `<div class="lesson"><h1>${u.level} check</h1><div class="row" style="gap:8px;flex-wrap:wrap"><button class="pri" data-a="check" data-l="${u.level}">Skills check</button><button class="blue" data-a="nav" data-v="exam">Exam practice</button></div><div class="qactions">${nextBtn('ghost')}</div></div>`; return; }
+  const K = st.kn && st.kn.u === u.id ? st.kn : (st.kn = { u: u.id, list: shuffle(knmFor(u)).slice(0, 3), i: 0, pick: null }), q = K.list[K.i];
+  if (!q) { main.innerHTML = `<div class="lesson"><h1>${GNAME.knm}</h1><p><b>Klaar.</b></p><div class="qactions">${nextBtn()}</div></div>`; return; }
+  const [, text, opts, right, why] = q, done = K.pick != null;
+  K.order = K.order && K.at === K.i ? K.order : shuffle(opts.split('|').map((o, i) => i)); K.at = K.i;
+  main.innerHTML = `<div class="lesson"><h1>${GNAME.knm}</h1><p class="big" lang="nl">${esc(text)}</p><div class="opts">${K.order.map(i => `<button data-a="knpick" data-i="${i}" ${done ? 'disabled' : ''} class="${done ? (i === right ? 'right' : i === K.pick ? 'wrong' : '') : ''}" lang="nl">${esc(opts.split('|')[i])}</button>`).join('')}</div>
+    ${done ? `<div class="res ${K.pick === right ? 'ok' : 'bad'}" lang="nl">${esc(why || '')}</div><div class="qactions"><button class="pri" data-a="knnext">Next →</button></div>` : ''}</div>`;
+}; }
+A.knpick = b => { st.kn.pick = +b.dataset.i; V.ugame(); };
+A.knnext = () => { st.kn.i++; st.kn.pick = null; V.ugame(); };
+{ const up = A.uplay; A.uplay = b => { const u = curU(), id = st.ug; if (!u || (id !== 'build' && id !== 'verb')) return up(b);
+  gStart(id); const G = st.gm; G.unit = u.id; if (id === 'build') { G.list = shuffle(buildItems(u)); G.tiles = null; G.i = 0; const e = G.list[0]; G.tiles = { e, pool: shuffle(e[1].split('|')), ans: [] }; } V.games(); }; }
+
 checkUnitGrammar();
 route();
 if (!S.settings.onboarded) openSettings(true);
