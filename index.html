@@ -481,6 +481,26 @@ input.cgap.no{border-bottom-color:var(--bad);background:var(--badbg)}
 .kdline input.kdin,.lesson input.cgap{height:1.7em!important;min-height:0!important;line-height:1.3!important;vertical-align:baseline;margin:0 3px}
 .kdline input.kdin:focus,.lesson input.cgap:focus{box-shadow:none}
 .rl .cline.r{flex-direction:row;align-items:center;gap:8px;align-self:flex-end;justify-content:flex-end}.rl .cline.r .lrc{margin:0;flex-wrap:nowrap}
+
+/* ===== learning round ===== */
+.pref[hidden]{display:none!important}.flash .play + button,.flash .play ~ .blue{margin-top:12px}
+button kbd{display:none}
+.lvpick{display:grid;gap:10px}.lvpick button{justify-content:space-between;width:100%}.lvpick small{color:var(--mute)}
+.setfold{margin:12px 0;border:1px solid var(--line);border-radius:var(--rs);padding:10px 12px}.setfold summary{cursor:pointer;font-weight:700}
+.moregrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tabbar{display:none}
+@media(max-width:860px){
+aside{display:none!important}
+#tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--side);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#tabbar button{flex-direction:column;gap:2px;background:none;font-size:11.5px;min-height:52px;padding:4px;color:var(--mute)}
+#tabbar button.on{color:var(--or)}
+main{padding-bottom:96px!important}#toast{bottom:80px}.compose{bottom:62px}
+}
+.evidence{display:flex;gap:8px;align-items:center;margin-top:12px;border-left:4px solid var(--or);padding:6px 10px;background:var(--panel2);border-radius:0 var(--rs) var(--rs) 0}
+.reader .w.evid{background:light-dark(#fff1c2,#4a3c12)}
+.meform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.me2{margin-top:8px}
+.rlin{display:flex;gap:8px;align-self:flex-end;width:min(100%,420px)}.rlin input{flex:1}
 </style>
 </head>
 <body>
@@ -516,6 +536,7 @@ input.cgap.no{border-bottom-color:var(--bad);background:var(--badbg)}
 <script src="a1gloss.js"></script>
 <script src="a1gramx.js"></script>
 <script src="conv.js"></script>
+<script src="learn.js"></script>
 <script>
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -1542,7 +1563,7 @@ function renderQuiz() {
     inner = `<div class="q">${qText(it.e[1])}</div>
     <form data-f="qtypem" class="row" style="flex-wrap:nowrap"><input type="text" id="qin" autocomplete="off" autocapitalize="off" spellcheck="false" ${a ? `disabled value="${esc(a.input)}"` : ''} aria-label="Answer" placeholder="Type your answer"><button class="blue" ${a ? 'disabled' : ''}>Check</button></form>
     ${a ? '' : '<p class="row"><button class="sm ghost" data-a="showopts">Show choices</button></p>'}`;
-  } else if (type === 'o' && typedOK && !Q.showTiles) {
+  } else if (type === 'o' && typedOK && !Q.showTiles && !it.tiles) {
     const bank = Q.bank || (Q.bank = shuffle(it.e[1].split('|')));
     inner = `<div class="q">Write the sentence, using all these words</div>
     <div class="tiles">${bank.map(w => `<span class="chip" style="display:inline-block;padding:8px 12px;margin:4px;border:1px solid var(--line);border-radius:10px">${esc(w)}</span>`).join('')}</div>
@@ -3358,7 +3379,7 @@ function scriptConvHTML(u) {
     const informal = L.some(l => /\b(je|jij|jou|jouw)\b/i.test(l[1])) && !L.some(l => /\b(u|uw)\b/i.test(l[1]));
     SC.repPhrase = informal ? ['Sorry, kun je dat herhalen?', 'Kun je iets langzamer praten?'][Math.floor(Math.random() * 2)] : REPAIR[Math.floor(Math.random() * 2)][0]; }
   const shown = L.slice(0, SC.i), done = SC.i >= L.length, pending = !done && SC.rep >= 0 && SC.rep < SC.i && !SC.repOk;
-  const others = () => shuffle(dialogues.filter(x => x.id !== d.id).flatMap(x => x.lines.filter(l => l[0] === 1).map(l => l[1]))).slice(0, 2);
+  const others = () => (((window.NL_LEARN || {})[u.id] || {}).no || {})[SC.i] || shuffle(dialogues.filter(x => x.id !== d.id).flatMap(x => x.lines.filter(l => l[0] === 1).map(l => l[1]))).slice(0, 2);
   if (pending && !SC.ropts) SC.ropts = shuffle([SC.repPhrase, ...others()]);
   if (!done && !SC.opts) SC.opts = shuffle([L[SC.i][1], ...others()]);
   const tw = (talkOf(u) || {}).twist, twAsk = done && tw && !SC.twOk;
@@ -4705,7 +4726,7 @@ function wordBar(u) {
   return `<details class="wordbar"><summary>${ICON('book')} <b>Words</b></summary><div class="chips">${L.map(([nl, en]) => `<button class="wchip" data-a="wchip" data-t="${esc(nl)}"><span>${esc(nl)}</span><small hidden>${esc(en)}</small></button>`).join('')}</div></details>`;
 }
 A.wchip = b => { const m = b.querySelector('small'); m.hidden = !m.hidden; if (!m.hidden) say(b.dataset.t); };
-const convOf = u => { const c = (window.NL_CONV || {})[u.id]; if (!c) return null; const [who, ...raw] = c; return { who, lines: raw.map((l, i) => i % 2 ? [1, l.split('|')[1], l.split('|')[0]] : [0, l]) }; };
+let convOf = u => { const c = (window.NL_CONV || {})[u.id]; if (!c) return null; const [who, ...raw] = c; return { who, lines: raw.map((l, i) => i % 2 ? [1, l.split('|')[1], l.split('|')[0]] : [0, l]) }; };
 V.transfer = () => {
   const u = units.find(x => x.id === st.unit), T = u && transfers[u.id], C = u && convOf(u);
   if (!T || !C) return go('home');
@@ -4723,6 +4744,119 @@ A.rlplay = b => toggleAudio(b, () => { const u = units.find(x => x.id === st.uni
 
 /* results and done boxes: the score and the next button are enough */
 { const db = doneBox; doneBox = (ok, total, tip) => db(ok, total, tip).replace(/<p class="muted">[\s\S]*?<\/p>/, ''); }
+
+/* ====================== Learning round: welcome, phone tabs, plausible choices, own answers, evidence, word order ====================== */
+const LEARN = id => (window.NL_LEARN || {})[id] || {};
+
+/* welcome: one question */
+{ const os = openSettings; openSettings = function (first) {
+  if (first) { modal(`<h2>Welkom!</h2><div class="lvpick">${[['A0', 'New to Dutch'], ['A1', 'A few basics'], ['A2', 'Simple conversations'], ['B1', 'Intermediate']].map(([v, n]) => `<button class="ghost" data-a="pick_level" data-v="${v}">${n}<small>${v === 'A0' ? 'A0' : v}</small></button>`).join('')}</div>`); return; }
+  os(first);
+  const box = $('#mbox');
+  if ($('#pName') && !$('#pCountry')) $('#pName').closest('.pref').insertAdjacentHTML('afterend', `<div class="pref"><label for="pCountry">Country (in Dutch)</label><input type="text" id="pCountry" value="${esc((S.profile || {}).country || '')}" placeholder="Turkije"></div>`);
+  box.querySelectorAll('.pref .small.muted, p.small.muted, hr').forEach(x => { if (!x.closest('.pref label')) x.remove(); });
+  const fold = (title, ids) => { const els = ids.map(i => box.querySelector('#' + i)).filter(Boolean).map(e => e.closest('.pref')).filter(Boolean); if (!els.length) return; const d = document.createElement('details'); d.className = 'setfold'; d.innerHTML = `<summary>${title}</summary>`; els[0].before(d); els.forEach(e => d.appendChild(e)); };
+  box.querySelectorAll('h3').forEach(h => h.remove());
+  fold('About you', ['pName', 'pCountry', 'pCity', 'pJob', 'pHob', 'pFam', 'pGoal']);
+  fold('AI tutor', ['sKey', 'sModel']);
+  fold('Sound', ['sVoice', 'sV1', 'sV2', 'sRate']);
+  fold('Learning', ['sNew', 'sTyped', 'sWeek', 'sLock']);
+}; }
+A.pick_level = b => { S.settings.level = b.dataset.v; S.settings.onboarded = true; S.settings.decks = null; save(); closeModal(); route(); };
+{ const se = saveExtra; saveExtra = function () { const c = $('#pCountry') ? $('#pCountry').value.trim() : (S.profile || {}).country || ''; se(); S.profile = { ...(S.profile || {}), country: c }; }; }
+{ const md = modal; modal = function (html) { md(html); const b = $('#mbox'); if (b.querySelector('.pp')) b.querySelectorAll('p.muted, p.small, .pp .small').forEach(x => x.remove()); }; }
+
+/* phone: tabs at the bottom instead of the crowded header */
+const tabbar = document.createElement('nav'); tabbar.id = 'tabbar'; tabbar.setAttribute('aria-label', 'Main'); document.body.appendChild(tabbar);
+function drawTabs() {
+  const T = [['home', 'map', 'Cursus'], ['words', 'book', 'Woorden'], ['grammar', 'pencil', 'Grammatica']];
+  const here = inUnit() ? 'home' : view;
+  tabbar.innerHTML = T.map(([v, i, n]) => `<button data-a="tab" data-v="${v}" class="${here === v ? 'on' : ''}">${ICON(i)}<span>${n}</span></button>`).join('') + `<button data-a="more" class="${T.some(t => t[0] === here) ? '' : 'on'}">${ICON('folder')}<span>Meer</span></button>`;
+}
+A.tab = b => { st.unit = null; st.uk = null; st.s.src = null; st.s.stage = null; if (b.dataset.v === 'words') st.w.q = null; if (b.dataset.v === 'grammar') { st.g.lesson = null; st.g.quiz = null; } closeModal(); go(b.dataset.v); };
+A.more = () => modal(`<div class="moregrid">${NAV.slice(3).map(([k, nl]) => `<button class="ghost" data-a="tab" data-v="${k}">${esc(nl)}</button>`).join('')}<button class="blue" data-a="settings">Settings</button></div>`);
+{ const r = route; route = function () { r(); drawTabs(); }; }
+
+/* word review: the card and the buttons, nothing else */
+{ const rc = renderCard; renderCard = function () { rc(); if (!st.w.q) return;
+  main.querySelectorAll(':scope > p.small, .flash p.muted:not(.small), .flash > .small.muted:not(p):not(.ex), .head .muted.small').forEach(x => x.remove());
+  const m = main.querySelector('.flash p.small.muted'); if (m) m.innerHTML = m.innerHTML.replace(/^Missing: /, '');
+}; }
+
+/* fairer marking: the usual alternatives are accepted, and you can overrule it */
+function variants(s) {
+  const out = new Set([norm(s)]), swap = [['je', 'jij'], ['we', 'wij'], ['ze', 'zij'], ['me', 'mij'], ['niks', 'niets']];
+  for (const [a, b] of swap) for (const v of [...out]) { const w = v.split(' '); w.forEach((x, i) => { if (x === a || x === b) { const c = w.slice(); c[i] = x === a ? b : a; out.add(c.join(' ')); } }); }
+  const time = '(vandaag|morgen|gisteren|nu|daarna|meestal|vanavond|vanmiddag)', subj = '(ik|je|jij|we|wij|hij|zij|ze|u)';
+  for (const v of [...out]) { let m = v.match(new RegExp(`^${subj} (\\S+) ${time}( .+)?$`)); if (m) out.add(`${m[3]} ${m[2]} ${m[1]}${m[4] || ''}`);
+    m = v.match(new RegExp(`^${time} (\\S+) ${subj}( .+)?$`)); if (m) out.add(`${m[3]} ${m[2]} ${m[1]}${m[4] || ''}`); }
+  return out;
+}
+{ const aq = answerQuiz; answerQuiz = function (ok, extra) {
+  const Q = st.g.quiz, it = Q && Q.items[Q.i];
+  if (!ok && it && it.e[0] === 't' && extra && extra.input) { const got = variants(extra.input); if (String(it.e[2]).split('|').some(a => [...variants(a)].some(v => got.has(v)))) ok = true; }
+  aq(ok, extra);
+}; }
+{ const rq = renderQuiz; renderQuiz = function () { rq(); const Q = st.g.quiz, it = Q && Q.items[Q.i], a = Q && Q.ans;
+  if (!AI && a && !a.ok && it && it.e[0] === 't' && !Q.test && !Q.place) { const q = main.querySelector('.qactions'); if (q) q.insertAdjacentHTML('beforeend', `<button class="ghost" data-a="myok">${ICON('check')} I was right</button>`); } }; }
+A.myok = () => { const Q = st.g.quiz, it = Q.items[Q.i], a = Q.ans; if (!a || a.ok) return; a.ok = true;
+  if (!a.retried) { Q.score++; const p = Q.per[it.l.id]; if (p) p[0]++; Q.wl = (Q.wl || []).filter(x => x.i !== Q.i); }
+  S.errs = (S.errs || []).filter(x => x.key !== it.nbKey); (S.reports = S.reports || []).push({ d: dkey(), w: `Check this translation (${it.l.title}): ${it.e[1]}`, note: a.input }); save(); renderQuiz(); };
+
+/* gist: three summaries that are close, so you have to understand */
+{ const gs = gistScreen; gistScreen = function () { const d = dialogues.find(x => x.id === st.l.dlg), u = units.find(x => x.dlg === d.id), alt = u && LEARN(u.id).gist; const G = st.gist || (st.gist = {}), g = G[d.id] || (G[d.id] = {}); if (!g.opts && alt) g.opts = shuffle([d.title, ...alt]); gs(); }; }
+
+/* wrong answer in reading or listening: show the line that holds the answer */
+const sentences = s => String(s).split(/(?<=[.!?]["”]?)\s+|\n+/).filter(Boolean);
+function showEvidence(line, inText) {
+  const q = main.querySelector('.pane-q .quiz'); if (!q || q.querySelector('.evidence')) return;
+  q.insertAdjacentHTML('beforeend', `<div class="evidence">${playBtn(line, 'sm')}<span>${esc(line)}</span></div>`);
+  if (inText) { const want = line.split(/\s+/), W = [...main.querySelectorAll('#reader .w')]; for (let i = 0; i + want.length <= W.length; i++) if (want.every((w, j) => W[i + j].textContent === w)) { want.forEach((_, j) => W[i + j].classList.add('evid')); W[i].scrollIntoView({ block: 'nearest' }); break; } }
+}
+{ const rt = renderText; renderText = function () { rt(); const R = st.r, t = allTexts().find(x => x.id === R.open), u = t && units.find(x => x.text === t.id); if (!u) return;
+  const i = R.qv, a = R.qa[i], qz = qList('t', t)[i]; if (a == null || !qz || a === +qz.c) return;
+  const base = sentences(t.easy || t.text)[((LEARN(u.id).ev || {}).t || [])[i]]; if (!base) return;
+  let line = base; if (t.easy && R.hard) { const bag = new Set(norm(base).split(' ')); line = sentences(t.text).map(s => [norm(s).split(' ').filter(w => bag.has(w)).length, s]).sort((x, y) => y[0] - x[0])[0][1]; }
+  showEvidence(line, true); }; }
+{ const vl = V.listen; V.listen = () => { vl(); const L = st.l, d = L.tab === 'dlg' && dialogues.find(x => x.id === L.dlg), u = d && units.find(x => x.dlg === d.id); if (!u || !main.querySelector('.pane-q')) return;
+  const i = L.qv, a = L.qa[i], qz = qList('d', d)[i]; if (a == null || !qz || a === qz.c) return;
+  const l = d.lines[((LEARN(u.id).ev || {}).d || [])[i]]; if (l) showEvidence(l[1], false); }; }
+
+/* sentence writing: word order first, then new sentences, then a few from earlier units */
+{ const sb = startBuild; startBuild = function (u) {
+  const L = LEARN(u.id); if (!L.new) return sb(u);
+  const pl = { id: 'build-' + u.id, title: 'Sentences: ' + u.title, ex: [] };
+  const tr = (s, key) => { const [en, ...nl] = s.split('|').filter(Boolean); return { e: ['t', en, nl.join('|'), ''], l: pl, part: 2, nbKey: key + en }; };
+  const order = L.order.map((s, i) => { const alts = s.split('||'), w = alts[0].replace(/[.,?!]/g, '').split(' '); if (!/^(Ik|Utrecht|Nederlands|Zwolle)$/.test(w[0])) w[0] = w[0].toLowerCase(); return { e: ['o', w.join('|'), alts.join('||'), ''], l: pl, part: 2, tiles: true, nbKey: 'wo:' + u.id + i }; });
+  const earlier = shuffle(units.slice(0, units.indexOf(u)).flatMap(x => LEARN(x.id).new || [])).slice(0, 2);
+  const old = shuffle(u.words.filter(w => w.ex && w.exEn && w.ex.split(' ').length >= 3 && w.ex.split(' ').length <= 10)).slice(0, 2).map(w => ({ e: ['t', w.exEn, w.ex, ''], l: pl, part: 2, nbKey: 'bd:' + w.nl }));
+  startQuiz([...order, ...shuffle([...L.new.map(s => tr(s, 'bd:')), ...earlier.map(s => tr(s, 'bd:')), ...old])], 'Write sentences · ' + u.title, null); st.g.quiz.build = u.id; V.grammar();
+}; }
+
+/* real life: your own details and your own answers */
+const rlDone = u => { const C = convOf(u), A2 = (st.rl || {})[u.id] || {}; const mine = C.lines.map((l, i) => [l, i]).filter(([l]) => l[0] === 1); return [mine.filter(([, i]) => (A2[i] || '').trim().length > 1 || RS.map[`rl-${u.id}-${i}`]).length, mine.length]; };
+function personal(line) {
+  const p = S.profile || {};
+  if (p.name) line = line.replace(/S, A, M\. Sam\./, p.name.toUpperCase().split('').join(', ') + '. ' + p.name + '.').replace(/Sam Brown|Sam de Vries|\bSam\b/g, p.name);
+  if (p.country) line = line.replace('uit Engeland', 'uit ' + p.country);
+  if (p.city) line = line.replace('woon nu in Utrecht', 'woon nu in ' + p.city);
+  if (p.job) line = line.replace('als verpleegkundige in het ziekenhuis', 'als ' + p.job);
+  return line;
+}
+{ const base = u => { const c = (window.NL_CONV || {})[u.id]; if (!c) return null; const [who, ...raw] = c; return { who, lines: raw.map((l, i) => i % 2 ? [1, personal(l.split('|')[1]), l.split('|')[0]] : [0, personal(l)]) }; }; convOf = base; }
+function rlRefresh(u) { const [n, t] = rlDone(u), b = $('#rldone'); if (b) { b.disabled = n < t; b.innerHTML = `${ICON('check')} Done ${n}/${t}`; } }
+{ const vt = V.transfer; V.transfer = () => { vt(); const u = units.find(x => x.id === st.unit); if (!u || !main.querySelector('.rl')) return;
+  const p = S.profile || {}, A2 = ((st.rl = st.rl || {})[u.id] = st.rl[u.id] || {});
+  main.querySelector('.wordbar').insertAdjacentHTML('afterend', `<details class="wordbar me2" ${p.name ? '' : 'open'}><summary>${ICON('smile')} <b>About you</b></summary><div class="meform">${[['name', 'Name'], ['country', 'Country'], ['city', 'Town'], ['job', 'Job']].map(([k, n]) => `<input type="text" data-me="${k}" value="${esc(p[k] || '')}" placeholder="${n}" aria-label="${n}">`).join('')}</div></details>`);
+  main.querySelectorAll('.rl .cline.r').forEach(row => { const key = row.querySelector('[data-a=recme]'), i = +((key && key.dataset.t.split('-').pop()) ?? -1); const idx = i >= 0 ? i : [...main.querySelectorAll('.rl .dline')].indexOf(row);
+    row.insertAdjacentHTML('afterend', `<div class="rlin"><input type="text" data-rl="${idx}" value="${esc(A2[idx] || '')}" placeholder="…" aria-label="Your answer" autocomplete="off">${D ? `<button class="micb ghost needs-mic" data-a="rlmic" data-i="${idx}" aria-label="Speak">${ICON('mic')}</button>` : ''}</div>`);
+    if (D) row.querySelectorAll('.recbox').forEach(x => x.remove()); });
+  const done = main.querySelector('[data-a=tfdone]'); if (done) { done.id = 'rldone'; rlRefresh(u); }
+}; }
+document.addEventListener('input', e => { const u = units.find(x => x.id === st.unit); if (!u || !e.target.dataset) return; if (e.target.dataset.rl != null) { st.rl[u.id][e.target.dataset.rl] = e.target.value; rlRefresh(u); } });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.me; if (!k) return; S.profile = { ...(S.profile || {}), [k]: e.target.value.trim() }; save(); const y = scrollY; V.transfer(); const d = main.querySelector('.me2'); if (d) d.open = true; scrollTo(0, y); });
+A.rlmic = b => { const u = units.find(x => x.id === st.unit), i = b.dataset.i, el = main.querySelector(`[data-rl="${i}"]`); micStart(b, t => { el.value = t; st.rl[u.id][i] = t; rlRefresh(u); }, () => { }); };
+{ const rr = recRefresh; recRefresh = function () { rr(); const u = units.find(x => x.id === st.unit); if (u && main.querySelector('#rldone')) rlRefresh(u); }; }
 
 checkUnitGrammar();
 route();
