@@ -528,6 +528,9 @@ aside{overflow-y:auto}aside > *{flex:none}
 .card1{display:flex;gap:12px;align-items:flex-start;max-width:640px;margin:0 0 14px;background:#fdf3d8;color:#3a2f1b;font-size:18px}.card1 p{margin:4px 0 0}
 input.tg{max-width:100%}input.tg.yes{border-bottom-color:var(--ok);background:var(--okbg)}input.tg.no{border-bottom-color:var(--bad)}input.tg.shown{border-bottom-color:var(--or);color:var(--or)}
 .tghead{margin:14px 0 6px}.tgtry{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:8px}
+.um-level{font-size:12px;font-weight:700;opacity:.6;margin:8px 0 2px 8px}
+.um-unit>summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 8px;border-radius:6px}.um-unit>summary.on{font-weight:800;color:var(--blue)}
+.um-unit>.um-step,.um-unit>.um-parts{margin-inline-start:14px;width:calc(100% - 14px)}
 </style>
 </head>
 <body>
@@ -5393,6 +5396,33 @@ A.tgall = b => { b.closest('.tghead').nextElementSibling.querySelectorAll('input
   if (box && st.g.lesson === 'getal1' && !box.querySelector('.tgtry')) { const rule = [...box.querySelectorAll('p')].find(p => p.textContent.startsWith('From 21 on'));
     if (rule) { rule.insertAdjacentHTML('afterend', '<p class="small muted">Your turn: say the last number first.</p><div class="tgtry" lang="nl"></div>'); const host = box.querySelector('.tgtry');
       [['57', 'zevenenvijftig'], ['82', 'tweeëntachtig / tweeentachtig'], ['46', 'zesenveertig']].forEach(([d, w]) => { const s = document.createElement('span'); tgInput(s, w, d + ' = '); host.appendChild(s); }); } } }; }
+
+/* every unit in the sidebar, each a dropdown with its steps; the one you are in is open */
+const UM = { open: new Set(), last: null };
+unitMap = function () {
+  const box = $('#unitmap'); if (!box) return;
+  const cur = (inUnit() && curU()) || resumePoint().u, here = inUnit() && curU() === cur ? st.uk : null, keep = [st.uk, st.unit];
+  if (UM.last !== cur.id) { UM.open.add(cur.id); if (UM.last) UM.open.delete(UM.last); UM.last = cur.id; }
+  let h = '', lv = '';
+  for (const u of units) {
+    if (u.level !== lv) { lv = u.level; h += `<div class="um-level">${lv}</div>`; }
+    const open = UM.open.has(u.id);
+    h += `<details class="um-unit" data-u="${u.id}" ${open ? 'open' : ''}><summary class="${u === cur ? 'on' : ''}">${unum(u)} · ${esc(u.title)}</summary>`;
+    if (open) for (const x of uSteps(u)) {
+      const on = u === cur && x.k === here;
+      h += `<button class="um-step ${on ? 'on' : ''}" data-a="ugo" data-u="${u.id}" data-k="${x.k}"><span>${esc(x.n)}</span>${stepDone(u, x.k) ? ICON('check') : ''}</button>`;
+      if (on) { const X = partPos(); if (X && X.P.length > 1) h += `<div class="um-parts">${X.P.map((p, j) => `<button class="um-part ${j === X.i ? 'on' : ''}" data-a="partgo" data-i="${j}">${esc(pname(p.n))}</button>`).join('')}</div>`; }
+    }
+    h += '</details>';
+  }
+  [st.uk, st.unit] = keep;
+  if (box.__h === h) return;
+  const side = box.closest('aside'), top = side ? side.scrollTop : 0;
+  box.__h = h; box.innerHTML = h; if (side) side.scrollTop = top;
+};
+document.addEventListener('toggle', e => { const d = e.target; if (!d.classList || !d.classList.contains('um-unit')) return;
+  if (d.open === UM.open.has(d.dataset.u)) return; d.open ? UM.open.add(d.dataset.u) : UM.open.delete(d.dataset.u); unitMap(); }, true);
+unitMap();
 
 checkUnitGrammar();
 route();
