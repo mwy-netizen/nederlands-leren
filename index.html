@@ -557,6 +557,7 @@ aside{overflow-y:auto}aside > *{flex:none}
 <script src="a1gramx.js"></script>
 <script src="conv.js"></script>
 <script src="learn.js"></script>
+<script src="a1more.js"></script>
 <script>
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -5011,7 +5012,7 @@ A.uplay = () => {
   const en = w => w.en.split(/[;,]/)[0].trim();
   if (id === 'memory') { const six = ws.slice(0, 6); G.cards = shuffle([...six.map((w, i) => ({ p: i, t: w.nl.replace(/^(de|het) /, ''), nl: w.nl })), ...six.map((w, i) => ({ p: i, t: en(w) }))]); }
   if (id === 'dehet') { const n = unitNouns(u); G.list = shuffle(n.length >= 6 ? n : [...n, ...before.flatMap(unitNouns)].slice(0, 14)); if (!G.list.length) G.list = gNouns(); }
-  if (id === 'speed') { const old = shuffle(clean(before.slice(-3).flatMap(x => x.words))); G.list = old.map(w => { const right = en(w), wrong = shuffle(old.filter(x => en(x) !== right)).slice(0, 3).map(en); return { q: w.nl, o: shuffle([right, ...wrong]), a: right, t: `${w.nl} = ${right}` }; }); }
+  if (id === 'speed') { const old = shuffle(clean(before.slice(-3).flatMap(x => [...x.words, ...(x.more || [])]))); G.list = old.map(w => { const right = en(w), wrong = shuffle(old.filter(x => en(x) !== right)).slice(0, 3).map(en); return { q: w.nl, o: shuffle([right, ...wrong]), a: right, t: `${w.nl} = ${right}` }; }); }
   if (id === 'detect') G.list = ws.slice(0, 10).map(w => ({ say: w.nl, opts: shuffle([w.nl, ...shuffle(ws.filter(x => x !== w)).slice(0, 2).map(x => x.nl)]) }));
   if (id === 'spot') G.list = shuffle(spotItems(lessonOf(u, st.uk))).slice(0, 8).map(([q, right, wrong, why]) => { const bad = Math.random() < .5 && wrong.length, put = w => plain(q).replace(/\s*\(.*?\)/g, '').replace('___', w).trim().replace(/^./, c => c.toUpperCase()); return { s: put(bad ? shuffle(wrong.slice())[0] : right), ok: !bad, fix: put(right), why }; });
   V.games();
@@ -5089,6 +5090,40 @@ A.knpick = b => { st.kn.pick = +b.dataset.i; V.ugame(); };
 A.knnext = () => { st.kn.i++; st.kn.pick = null; V.ugame(); };
 { const up = A.uplay; A.uplay = b => { const u = curU(), id = st.ug; if (!u || (id !== 'build' && id !== 'verb')) return up(b);
   gStart(id); const G = st.gm; G.unit = u.id; if (id === 'build') { G.list = shuffle(buildItems(u)); G.tiles = null; G.i = 0; const e = G.list[0]; G.tiles = { e, pool: shuffle(e[1].split('|')), ans: [] }; } V.games(); }; }
+
+/* ====================== A second reading and listening per A1 unit, with the common words ====================== */
+{ const M = window.NL_A1B || {};
+  for (const u of units) {
+    const m = M[u.id]; if (!m) continue;
+    const id = 'b-' + u.id;
+    texts.push({ id, level: 'A1', title: m.t, text: m.text, gloss: {}, qs: m.qs });
+    dialogues.push({ id, level: 'A1', title: m.d, who: m.who, lines: m.lines, qs: m.dq });
+    const deck = new Map(decks.flatMap(d => d.words).map(w => [w.nl, w])), extra = m.extra.map(l => window.NL._word(l, { deck: u.id }));
+    u.moreRead = [...m.read.map(n => deck.get(n)).filter(Boolean), ...extra.filter((w, i) => i % 2 === 0)];
+    u.moreListen = [...m.listen.map(n => deck.get(n)).filter(Boolean), ...extra.filter((w, i) => i % 2 === 1)];
+    u.more = [...u.moreRead, ...u.moreListen];
+    const small = decks.find(d => d.id === 'f-a1-small'), have = new Set(small.words.map(w => w.nl)); extra.forEach(w => have.has(w.nl) || small.words.push(w));
+  }
+}
+indexWords();
+Object.assign(GNAME, { more: 'New words' });
+{ const sp = stepParts; stepParts = function (u, k) {
+  const P = sp(u, k); if (!u.more || (k !== 'read' && k !== 'listen')) return P;
+  const id = 'b-' + u.id, second = () => k === 'read' ? st.r.open === id : st.l.dlg === id;
+  P.forEach(p => { const on = p.on; p.on = () => !(view === k && second()) && on(); });
+  P.push({ n: 'New words', go: () => { st.uk = k; st.ug = 'more'; if (location.hash !== '#ugame') go('ugame'); else V.ugame(); }, on: () => st.uk === k && st.ug === 'more' && view === 'ugame' });
+  P.push({ n: k === 'read' ? 'Second text' : 'Second dialogue', go: () => {
+    st.uk = k;
+    if (k === 'read') { delete st.kwrc[u.id + ':read']; Object.assign(st.r, { open: id }); go('read'); }
+    else { delete st.kwrc[u.id + ':listen']; const G = st.gist || (st.gist = {}); (G[id] || (G[id] = {})).done = 1; Object.assign(st.l, { tab: 'dlg', dlg: id }); go('listen'); }
+  }, on: () => view === k && second() });
+  return P;
+}; }
+{ const vu = V.ugame; V.ugame = () => {
+  const u = curU(); if (st.ug !== 'more' || !u || !u.more) return vu();
+  const L = st.uk === 'listen' ? u.moreListen : u.moreRead;
+  main.innerHTML = `<div class="lesson"><h1>New words</h1><div class="grid2">${L.map(w => `<div class="card kwc" data-a="flip" tabindex="0" role="button" aria-expanded="false"><div class="row" style="gap:8px;flex-wrap:nowrap">${playBtn(w.nl, 'sm')}<b style="font-size:19px">${wordHTML(w.nl)}</b></div>${w.ex ? `<div class="small" style="margin-top:4px">${esc(w.ex)}</div>` : ''}<div class="mean2" hidden><b>${esc(w.en)}</b>${w.exEn ? `<div class="small muted">${esc(w.exEn)}</div>` : ''}</div></div>`).join('')}</div><div class="qactions">${nextBtn()}</div></div>`;
+}; }
 
 checkUnitGrammar();
 route();
