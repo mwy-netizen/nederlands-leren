@@ -2868,10 +2868,17 @@ const IDB = { p: null, open() { return this.p || (this.p = new Promise((res, rej
   async get(k) { const d = await this.open(); return new Promise(res => { const q = d.transaction('rec').objectStore('rec').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } };
 const MR = { rec: null, on: false, chunks: [] };
 /* ----- backup: download a file, automatic backup to a file (Edge/Chrome), weekly reminder ----- */
-const BK = { h: null, perm: false, t: null, canAuto: 'showSaveFilePicker' in window };
-function bkDownload() {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = `nlearn-backup-${dkey()}.json`;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+const BK = { h: null, perm: false, t: null, canAuto: 'showSaveFilePicker' in window && !(window.claude && window.claude.use) };
+async function bkDownload() {
+  const filename = `nlearn-backup-${dkey()}.json`, data = JSON.stringify(S);
+  if (window.claude && window.claude.use) { // inside claude.ai a page cannot download by itself; the viewer confirms the file
+    const d = await window.claude.use('downloads');
+    if (!d) return toast('Downloading is not available here. Use “Copy and paste instead”.');
+    try { await d.save({ filename, data }); } catch (e) { return toast(e && e.code === 'declined' ? 'Backup not saved.' : 'The file could not be saved. Use “Copy and paste instead”.'); }
+  } else {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
   S.lastBackup = dnum(); save(); toast('Backup file saved (look in your Downloads folder).');
 }
 function bkSchedule() { if (!BK.h || !BK.perm) return; clearTimeout(BK.t); BK.t = setTimeout(bkWrite, 5000); }
@@ -2899,7 +2906,7 @@ function bkButtons() {
   return `<div class="row" style="gap:8px"><button class="sm blue" data-a="bkdl">⬇ Download backup file</button>${BK.canAuto ? (S.autoBk && BK.h ? (BK.perm ? '<button class="sm ghost" data-a="bkoff">Turn off automatic backup</button>' : '<button class="sm pri" data-a="bkresume">Resume automatic backup</button>') : '<button class="sm ghost" data-a="bkon">Back up automatically to a file</button>') : ''}<label class="sm ghost" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:600;font-size:15px">Restore from file<input type="file" accept=".json,application/json" data-f="bkfile" hidden></label></div>`;
 }
 function bkCardHTML() {
-  return `<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Backup</h3><p class="small muted">${dbOK ? 'Your progress syncs to your Claude account.' : 'Your progress is saved only in this browser. Clearing the browser data deletes it.'} ${bkAutoOn() ? '<b style="color:var(--ok)">✓ Automatic backup is on</b>: every change is saved to your backup file.' : `Last backup: <b>${bkAgo()}</b>.`}${BK.canAuto ? '' : ' Automatic backup works in Edge and Chrome; here, download a file once a week.'}</p>
+  return `<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Backup</h3><p class="small muted">${dbOK ? 'Your progress syncs to your Claude account.' : 'Your progress is saved only in this browser. Clearing the browser data deletes it.'} ${bkAutoOn() ? '<b style="color:var(--ok)">✓ Automatic backup is on</b>: every change is saved to your backup file.' : `Last backup: <b>${bkAgo()}</b>.`}${BK.canAuto ? '' : ' Download a file once a week.'}</p>
   ${bkButtons()}<details class="small" style="margin-top:8px"><summary>Copy and paste instead</summary><div class="row" style="margin-top:6px"><button class="sm ghost" data-a="export2">Copy progress backup</button><button class="sm ghost" data-a="import2">Restore from pasted text</button></div></details><div id="setx"></div></div>`;
 }
 // Home: a gentle reminder when there is progress to lose and no backup for a week (or the automatic backup is paused).
@@ -5464,13 +5471,14 @@ A.tgall = b => { b.closest('.tghead').nextElementSibling.querySelectorAll('input
       [['57', 'zevenenvijftig'], ['82', 'tweeëntachtig / tweeentachtig'], ['46', 'zesenveertig']].forEach(([d, w]) => { const s = document.createElement('span'); tgInput(s, w, d + ' = '); host.appendChild(s); }); } } }; }
 
 /* every unit in the sidebar, each a dropdown with its steps; the one you are in is open */
-const UM = { open: new Set(), last: null };
+const UM = { open: new Set(), last: null }, SHOWN = new Set(['A1']);
 unitMap = function () {
   const box = $('#unitmap'); if (!box) return;
   const cur = (inUnit() && curU()) || resumePoint().u, here = inUnit() && curU() === cur ? st.uk : null, keep = [st.uk, st.unit];
   if (UM.last !== cur.id) { UM.open.add(cur.id); if (UM.last) UM.open.delete(UM.last); UM.last = cur.id; }
   let h = '', lv = '';
   for (const u of units) {
+    if (!SHOWN.has(u.level) && u !== cur) continue; // other levels are hidden for now: add them to SHOWN to bring them back
     if (u.level !== lv) { lv = u.level; h += `<div class="um-level">${lv}</div>`; }
     const open = UM.open.has(u.id);
     h += `<details class="um-unit" data-u="${u.id}" ${open ? 'open' : ''}><summary class="${u === cur ? 'on' : ''}">${unum(u)} · ${esc(u.title)}</summary>`;
