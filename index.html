@@ -592,6 +592,10 @@ aside nav details.more[open] summary::after{transform:rotate(45deg)}
 .partbar .navbtn{padding:0}
 /* no arrows in the sidebar: the titles themselves open and close */
 .um-unit>summary::after,.um-unit[open]>summary::after,aside nav details.more summary::after,aside nav details.more[open] summary::after{content:none}
+
+details.vquiz{margin-top:14px}
+details.vquiz>summary{cursor:pointer;font-weight:700;list-style:none;display:inline-block;border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 16px}
+details.vquiz>summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -637,6 +641,7 @@ const { units, decks, grammar, dictation, dialogues, pairs, sounds, texts, writi
 // extra A1 grammar practice (a1gramx.js): added to each lesson, so every practice round can draw a different mix
 grammar.forEach(l => { const x = (window.NL_GRAMX || {})[l.id]; if (x && !l.__gx) { l.ex.push(...x); l.__gx = true; } });
 let unum = u => units.indexOf(u) + 1;
+const STORY = new Set(['u1','u1b','u1c','u2','u3','u4','u10','u11','u12','u13','u14','u15','u16','u17','u18','u19','u20','u21']);
 const transfers = NLc.transfer || {}, stories = NLc.stories || [], missions = NLc.missions || [];
 // Each unit's transfer task can also be done as an AI conversation: register it as a role-play.
 for (const [uid, T] of Object.entries(transfers)) roleplays.push({ id: 'tf-' + uid, level: (units.find(u => u.id === uid) || {}).level || 'A1', title: T.title, hidden: true, start: T.open,
@@ -1842,7 +1847,7 @@ V.listen = () => {
     ${ans != null ? `<div class="row" style="justify-content:center;margin-top:14px">${playBtn(p[0], 'sm')} ${esc(p[0])} &nbsp; ${playBtn(p[1], 'sm')} ${esc(p[1])}</div><button class="pri" style="margin-top:14px" data-a="pairnext" id="pnext">Next pair</button>` : ''}
     <p class="small muted">${L.pscore[0]} / ${L.pscore[1]} right this session. Training your ear for vowel length and Dutch-only sounds makes everything else easier to understand.</p></div>`;
   }
-  if (inUnit() && st.uk === 'listen' && L.tab !== 'real') { if (st.unit === 'u3') body = reduceHTML('New in this unit. Before you listen: in fast everyday speech, Dutch speakers shorten small words. Read the pairs and play them, then listen for them in the dialogue and the videos.') + body; }
+  if (inUnit() && st.uk === 'listen' && L.tab !== 'real') { if (false) body = reduceHTML('New in this unit. Before you listen: in fast everyday speech, Dutch speakers shorten small words. Read the pairs and play them, then listen for them in the dialogue and the videos.') + body; }
   main.innerHTML = `${inUnit() ? '' : `<div class="head"><div><h1>Luisteren</h1><p class="muted">Train your ear: dictation for detail, dialogues for meaning, sound pairs for precision.</p></div></div>`}
   <div class="tabs">${tabs.map(([k, n]) => `<button class="${L.tab === k ? 'on' : ''}" data-a="ltab" data-t="${k}">${n}</button>`).join('')}</div>${body}`;
   const di = $('#din'); if (di) di.focus(); const dn = $('#dnext') || $('#pnext'); if (dn) dn.focus();
@@ -5003,7 +5008,7 @@ units.forEach(u => { if (ladderDone(u.id) >= 4 && !((S.units[u.id] || {}).done |
   const gi = u.gram.indexOf(b.dataset.id), L = LEARN(u.id), all = L.new || []; if (gi < 0 || !all.length) return;
   const l = grammar.find(x => x.id === b.dataset.id);
   const own = all.filter((s, i) => i % u.gram.length === gi).map(s => { const [en, ...nl] = s.split('|').filter(Boolean); return { e: ['t', en, nl.join('|'), ''], l, part: 2, nbKey: 'bd:' + en }; });
-  const gram = /^u1[bc]?$/.test(u.id) ? [] : Q.items.slice(Q.parts[0]).slice(0, 2);
+  const gram = STORY.has(u.id) ? [] : Q.items.slice(Q.parts[0]).slice(0, 2);
   Q.items.splice(Q.parts[0], Q.items.length, ...gram, ...own); Q.parts[1] = gram.length + own.length;
   const o = (L.order || [])[gi]; if (o) { const alts = o.split('||'), w = alts[0].replace(/[.,?!]/g, '').split(' '); if (!/^(Ik|Utrecht|Nederlands|Zwolle)$/.test(w[0])) w[0] = w[0].toLowerCase(); Q.items.splice(Q.parts[0], 0, { e: ['o', w.join('|'), alts.join('||'), ''], l, part: 1, tiles: true, nbKey: 'wo:' + u.id + gi }); Q.parts[0]++; }
   renderQuiz(); }; }
@@ -5094,16 +5099,16 @@ indexWords();
   if (u && u.id === 'u1' && l.id === 'zijn') return { from: 'text', list: ['Ik <b>ben</b> Sam.', 'Mijn huis <b>is</b> klein, maar gezellig.', 'Ik <b>heb</b> al een bed en een tafel.'] };
   if (u && u.id === 'u1' && l.id === 'present') return { from: 'dlg', list: ['Ik <b>woon</b> hiernaast.', 'Ik <b>kom</b> uit Utrecht.', 'Ik <b>werk</b> bij een bedrijf in de stad.'] };
   return le(u, l, from); }; }
-{ const vt = V.transfer; V.transfer = () => { vt(); if (/^u1[bc]?$/.test(st.unit)) main.querySelectorAll('[data-a=tfchat], [data-a=bossgo]').forEach(x => x.remove()); }; }
-{ const vl = V.ladder; V.ladder = () => { vl(); if (st.ld && /^u1[bc]?$/.test(st.ld.u)) main.querySelectorAll('.optch').forEach(x => x.remove()); }; }
+{ const vt = V.transfer; V.transfer = () => { vt(); if (STORY.has(st.unit)) main.querySelectorAll('[data-a=tfchat], [data-a=bossgo]').forEach(x => x.remove()); }; }
+{ const vl = V.ladder; V.ladder = () => { vl(); if (st.ld && STORY.has(st.ld.u)) main.querySelectorAll('.optch').forEach(x => x.remove()); }; }
 
 /* Unit 1 speaking: one dialogue practice with pauses, then the video. No sound drill, script picking or question rounds */
-{ const pd = pairDrillHTML; pairDrillHTML = u => /^u1[bc]?$/.test(u.id) ? '' : pd(u); }
-{ const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); return /^u1[bc]?$/.test(u.id) && k === 'speak' ? P.filter(p => p.n === 'Repeat the dialogue' || p.n === 'Speaking video') : P; }; }
-{ const vl = V.ladder; V.ladder = () => { const LD = st.ld; if (LD && /^u1[bc]?$/.test(LD.u) && LD.part !== 'v') { LD.part = 2; LD.open = 2; } vl(); }; }
-{ const lm = ladderMark; ladderMark = function (id, k) { lm(id, k); if (/^u1[bc]?$/.test(id) && k === 2) { markUnit(u => u.id === id, 'speak'); save(); } }; }
+{ const pd = pairDrillHTML; pairDrillHTML = u => STORY.has(u.id) ? '' : pd(u); }
+{ const sp = stepParts; stepParts = function (u, k) { const P = sp(u, k); return STORY.has(u.id) && k === 'speak' ? P.filter(p => p.n === 'Repeat the dialogue' || p.n === 'Speaking video') : P; }; }
+{ const vl = V.ladder; V.ladder = () => { const LD = st.ld; if (LD && STORY.has(LD.u) && LD.part !== 'v') { LD.part = 2; LD.open = 2; } vl(); }; }
+{ const lm = ladderMark; ladderMark = function (id, k) { lm(id, k); if (STORY.has(id) && k === 2) { markUnit(u => u.id === id, 'speak'); save(); } }; }
 if (ladderOf('u1')[2]) markUnit(u => u.id === 'u1', 'speak');
-{ const us = uSteps; uSteps = u => us(u).map(x => /^u1[bc]?$/.test(u.id) && x.k === 'speak' ? { ...x, t: u.id === 'u1' ? 'Repeat the dialogue, then a speaking video' : 'Repeat the dialogue', d: 'Take your side of the conversation at the door.' } : x); }
+{ const us = uSteps; uSteps = u => us(u).map(x => STORY.has(u.id) && x.k === 'speak' ? { ...x, t: 'Repeat the dialogue', d: 'Take your side of the conversation at the door.' } : x); }
 
 /* ====================== Unit 1 test: use what you learned, in writing and speaking ====================== */
 const TQ = (() => {
@@ -5173,7 +5178,7 @@ V.u1test = () => {
     ${q.line ? `<div class="row" style="gap:8px;flex-wrap:nowrap;margin-bottom:8px">${playBtn(q.line, 'sm')}<b lang="nl" style="font-size:20px">${esc(q.line)}</b></div>` : ''}<h2>${esc(q.ask)}</h2>
     ${q.kind === 'speak' && !D ? '<p class="muted small">Say it aloud, then type what you said.</p>' : ''}
     <div class="row" style="gap:8px;flex-wrap:nowrap">${q.kind === 'note' ? `<textarea id="t1in" rows="5" lang="nl" style="flex:1" ${checked ? 'disabled' : ''}>${esc(X.v)}</textarea>` : `<input type="text" id="t1in" lang="nl" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0" value="${esc(X.v)}" ${checked ? 'disabled' : ''} aria-label="Your answer">`}${q.kind === 'speak' && D && !checked ? `<button class="mic" data-a="t1mic" aria-label="Speak">${MIC}</button>` : ''}</div>
-    ${checked ? `<div class="res ${ok ? 'ok' : 'bad'}">${ok ? '✓ Good.' : 'Not quite.'} <span class="small">For example:</span> <b lang="nl">${esc(q.model)}</b> ${playBtn(q.model, 'sm')}</div><div class="row" style="gap:8px;margin-top:12px"><button class="pri" data-a="t1next">Next →</button>${ok ? '' : '<button class="ghost" data-a="t1mine">My answer was right</button>'}</div>` : '<div style="margin-top:12px"><button class="pri" data-a="t1check">Check</button></div>'}</div>`;
+    ${checked ? `<div class="res ${ok ? 'ok' : 'bad'}">${ok ? '✓ Good.' : 'Not quite.'} ${q.model ? `<span class="small">For example:</span> <b lang="nl">${esc(q.model)}</b> ${playBtn(q.model, 'sm')}` : ''}</div><div class="row" style="gap:8px;margin-top:12px"><button class="pri" data-a="t1next">Next →</button>${ok ? '' : '<button class="ghost" data-a="t1mine">My answer was right</button>'}</div>` : '<div style="margin-top:12px"><button class="pri" data-a="t1check">Check</button></div>'}</div>`;
   const inp = $('#t1in'); if (inp && !checked) { inp.oninput = () => X.v = inp.value; inp.focus(); }
 };
 Object.assign(A, {
@@ -5502,6 +5507,516 @@ window.addEventListener('hashchange', () => document.body.classList.toggle('onpr
 { const rc = renderClip; renderClip = function () { rc(); const R = st.c.ret; if (!R || !R.list || !inUnit()) return;
     main.querySelectorAll('[data-a=clippractice],[data-a=clipback]').forEach(b => { b.dataset.a = 'clipdone'; b.textContent = 'Next →'; }); }; }
 A.clipdone = () => { st.c.ret = null; st.c.open = null; const X = partPos(); if (X && X.i < X.P.length - 1) return partMove(1); const n = unitNext(); if (n) { const t = document.createElement('button'); t.dataset.a = 'unext'; main.appendChild(t); t.click(); t.remove(); } else go('home'); };
+
+const STORYDATA = [];
+/* Story units 4–8 (market, Sam's day, train, Fatima's family, Sam's home) */
+STORYDATA.push(
+{ id: 'u2',
+  t: 'Op de markt', text: 'Het is zaterdag. Ik ga met Els naar de markt op het plein. De markt is groot en heel druk.\nEerst gaan we naar de groentekraam. Els koopt tomaten, uien en een kilo aardappels. Ik koop appels en bananen.\nDan gaan we naar de kaasboer. "Wilt u proeven?" vraagt hij. De kaas is lekker, maar niet goedkoop.\nBij de bloemen zie ik meneer De Vries. Hij koopt een kaart en een groene pen. Waarom een groene pen?',
+  qs: ['Who does Sam go to the market with?|Els|Tom|Fatima|met Els', 'What does Els buy?|Tomatoes, onions and potatoes|Apples and bananas|Cheese and flowers|Els koopt', 'How is the cheese?|Tasty, but not cheap|Cheap, but not tasty|Old|De kaas is lekker', 'What does meneer De Vries buy?|A card and a green pen|Flowers|A newspaper|groene pen'],
+  dt: 'At the vegetable stall', who: ['Verkoper', 'Sam'], lines: ['Goedemorgen! Wat mag het zijn?', 'Goedemorgen. Ik wil graag een kilo appels.', 'Alstublieft. Anders nog iets?', 'Ja, ook zes bananen. Zijn de aardbeien vers?', 'Ja, heel vers. Eén doosje kost drie euro.', 'Dat is duur. Twee doosjes voor vijf euro?', 'Vooruit, omdat het zaterdag is. Verder nog iets?', 'Nee, dat was het. Hoeveel is het samen?', 'Dat is samen negen euro vijftig.', 'Kan ik pinnen?', 'Natuurlijk. Hier is uw tas. Fijn weekend!', 'Dank u wel. Tot volgende week!'],
+  dqs: ['What does Sam buy first?|A kilo of apples|Strawberries|Potatoes|kilo appels', 'What does one box of strawberries cost?|Three euros|Five euros|Nine euros|kost drie euro', 'What is the total?|€9.50|€5.00|€3.00|negen euro', 'How does Sam pay?|By card|Cash|Later|pinnen'],
+  words: 'de markt|market\nhet plein|square\ndruk|busy\nde aardappel|potato|aardappels\nde kaas|cheese\nproeven|to taste\ngoedkoop|cheap\nkopen|to buy|koopt\nde pen|pen\nde appel|apple|appels\nde banaan|banana|bananen\nvers|fresh\nduur|expensive\nhet doosje|small box|doosje\nsamen|together, in total\npinnen|to pay by card\nde tas|bag',
+  gist: ['At the doctor', 'Asking the way'],
+  nw: ['I would like a kilo of apples.|Ik wil graag een kilo appels.', 'How much is it?|Hoeveel is het?||Hoeveel kost het?||Wat kost het?', 'The cheese is expensive.|De kaas is duur.', 'Are the bananas fresh?|Zijn de bananen vers?', 'We are buying tomatoes.|Wij kopen tomaten.||We kopen tomaten.', 'Can I pay by card?|Kan ik pinnen?', 'The market is busy.|De markt is druk.', 'I have two bags.|Ik heb twee tassen.'],
+  order: ['Ik wil graag een kilo appels.', 'Op zaterdag gaan we naar de markt.'],
+  wt: ['A shopping note for Els', 'Els is ill and you go to the market for her. Write her a short message in Dutch: say you are going to the market, ask what she needs, and say what you will buy for yourself.', 'Hoi Els! Ik ga naar de markt. Wat heb je nodig? Ik koop appels en kaas. Wil je ook brood? Groetjes, Sam.'],
+  sp: ['At the cheese stall', 'de kaasboer', 'Goedemiddag! Zegt u het maar.~Ask for a piece of young cheese~Goedemiddag. Een stuk jonge kaas, alstublieft.', 'Wilt u even proeven?~Say yes please and that it is tasty~Ja, graag. Mmm, lekker!', 'Hoeveel wilt u?~Ask for half a kilo~Een halve kilo, alstublieft.', 'Anders nog iets?~Say no and ask the price~Nee, dank u. Wat kost het?', 'Zes euro, alstublieft.~Ask if you can pay by card~Kan ik pinnen?', 'Jazeker. Nog een fijne dag!~Thank him and say goodbye~Dank u wel. Tot ziens!'],
+  test: ['W|Say you would like a kilo of apples.|ik wil graag een kilo appels;mag ik een kilo appels;een kilo appels alstublieft', 'W|Ask how much it costs.|hoeveel kost het;wat kost het;hoeveel is het;hoeveel is dat', 'W|Say the cheese is expensive.|de kaas is duur', 'W|Say you are going to the market.|ik ga naar de markt', 'W|Ask if you can pay by card.|kan ik pinnen;mag ik pinnen', 'S|Order half a kilo of tomatoes.|~hal(f|ve) kilo tomaten|Zegt u het maar.', 'S|Say that is all.|~(dat was het|dat is alles|dat is genoeg|nee dank)|Anders nog iets?', 'S|Say yes, and that it is tasty.|~lekker|Wilt u even proeven?', 'S|Say you buy apples and cheese on Saturday.|~appels.*kaas|Wat koop je op zaterdag?', 'W|Say the strawberries are fresh.|de aardbeien zijn vers', 'W|Ask what Els needs.|wat heb je nodig;wat heeft els nodig;wat heb jij nodig']
+},
+{ id: 'u3',
+  t: 'Mijn dag', text: 'Maandag tot en met vrijdag sta ik om half zeven op. Eerst neem ik een douche en dan ontbijt ik. Ik eet brood met kaas en ik drink koffie.\nOm half acht fiets ik naar het ziekenhuis. Ik werk niet in de avond, maar ik begin vroeg. Om twaalf uur lunch ik met mijn collega Priya.\nNa het werk doe ik boodschappen en ik kook. Soms eet ik bij Els en Tom. Om elf uur ga ik naar bed.\nVandaag zie ik iets bij de deur van meneer De Vries: een groene pen. Is hij de schrijver?',
+  qs: ['What time does Sam get up?|6:30|7:30|7:00|half zeven', 'How does Sam get to work?|By bike|By bus|On foot|fiets ik', 'Who does Sam have lunch with?|Priya|Els|Fatima|lunch ik', 'What does Sam see at meneer De Vries’s door?|A green pen|A card|A dog|groene pen'],
+  dt: 'A busy week', who: ['Fatima', 'Sam'], lines: ['Hoi Sam! Je bent altijd weg. Werk je zo veel?', 'Ja, ik werk van maandag tot vrijdag.', 'Hoe laat begin je?', 'Ik begin om acht uur, dus ik sta om half zeven op.', 'Dat is vroeg! En wat doe je na het werk?', 'Meestal kook ik en dan lees ik een boek.', 'Kijk je geen televisie?', 'Nee, niet vaak. Wanneer ben jij vrij?', 'Woensdagmiddag. Dan speel ik met de kinderen.', 'Zullen we dan samen koffiedrinken?', 'Ja, gezellig! Woensdag om drie uur.', 'Prima. Tot woensdag!'],
+  dqs: ['When does Sam work?|Monday to Friday|Only Wednesday|At the weekend|maandag tot vrijdag', 'What does Sam usually do after work?|Cook and read|Watch TV|Play sport|Meestal kook ik', 'When is Fatima free?|Wednesday afternoon|Monday morning|Friday evening|Woensdagmiddag', 'What will they do together?|Drink coffee|Go to the market|Cook dinner|koffiedrinken'],
+  words: 'opstaan|to get up|sta\nde douche|shower\nontbijten|to have breakfast|ontbijt\nfietsen|to cycle|fiets\nbeginnen|to begin|begin\nvroeg|early\nlunchen|to have lunch|lunch\nde collega|colleague\nna|after|Na\nsoms|sometimes|Soms\naltijd|always\nmeestal|usually|Meestal\nlezen|to read|lees\nniet vaak|not often\nvrij|free\nprima|fine|Prima',
+  gist: ['Buying a train ticket', 'Ordering food'],
+  nw: ['I get up at seven.|Ik sta om zeven uur op.||Om zeven uur sta ik op.', 'First I drink coffee.|Eerst drink ik koffie.', 'I do not work on Saturday.|Ik werk niet op zaterdag.||Op zaterdag werk ik niet.||Ik werk zaterdag niet.||Zaterdag werk ik niet.', 'I have no car.|Ik heb geen auto.', 'Then I cycle to work.|Dan fiets ik naar mijn werk.||Dan fiets ik naar het werk.', 'When are you free?|Wanneer ben je vrij?||Wanneer ben jij vrij?', 'In the evening I read a book.|In de avond lees ik een boek.||’s Avonds lees ik een boek.', 'Do you watch television?|Kijk je televisie?||Kijk jij televisie?||Kijk je tv?'],
+  order: ['Om zeven uur sta ik op.||Ik sta om zeven uur op.', 'Na het werk doe ik boodschappen.||Ik doe boodschappen na het werk.'],
+  wt: ['My week, for Fatima', 'Fatima wants to know when you have time. Write her 5–6 sentences in Dutch about your week: when you get up, when you work, what you do in the evening and when you are free.', 'Hoi Fatima! Ik sta om half zeven op. Ik werk van maandag tot vrijdag. Na het werk kook ik. In de avond lees ik een boek. Op zaterdag ben ik vrij. Groetjes, Sam.'],
+  sp: ['Meneer De Vries asks about your day', 'meneer De Vries', 'Goedemorgen! U bent vroeg vandaag. Hoe laat staat u op?~Say you get up at half past six~Ik sta om half zeven op.', 'Zo vroeg! Waar werkt u?~Say you work at the hospital~Ik werk in het ziekenhuis.', 'Werkt u ook in het weekend?~Say no, not at the weekend~Nee, in het weekend werk ik niet.', 'Wat doet u dan?~Say you walk and read~Dan wandel ik en ik lees.', 'Mooi. Ik schrijf graag.~Ask what he writes~O, wat schrijft u?', 'Ach… kleine kaartjes. Fijne dag!~Say goodbye~Tot ziens, meneer De Vries!'],
+  test: ['W|Say you get up at seven.|ik sta om zeven uur op;om zeven uur sta ik op;ik sta om 7 uur op', 'W|Say you do not work on Sunday.|~(ik werk niet op zondag|op zondag werk ik niet|ik werk zondag niet|zondag werk ik niet)', 'W|Say first you eat bread, using eerst.|~eerst eet ik brood|ik eet eerst brood', 'W|Ask someone when they are free.|wanneer ben je vrij;wanneer ben jij vrij;wanneer bent u vrij', 'W|Say you have no television.|ik heb geen televisie;ik heb geen tv', 'S|Say what time you start work: eight.|~(om )?(acht|8)|Hoe laat begin je?', 'S|Say you usually cook after work.|~kook|Wat doe je na het werk?', 'S|Accept: Wednesday at three.|~(ja|gezellig|prima|goed|leuk)|Zullen we woensdag koffiedrinken?', 'W|Say you cycle to work.|ik fiets naar mijn werk;ik fiets naar het werk', 'S|Say you do not watch television often.|~(niet vaak|nee)|Kijk je vaak televisie?', 'W|Say in the evening you read a book.|~((in de avond|s avonds) lees ik|ik lees s avonds)']
+},
+{ id: 'u4',
+  t: 'Met de trein', text: 'Vandaag ga ik met Tom naar Amsterdam. Eerst wil ik naar het station fietsen, maar mijn band is lek. We kunnen lopen, maar dat duurt lang.\nDe fietsenmaker kan de band vandaag maken. We nemen de bus naar het station. Daar moet ik een kaartje kopen.\nDe trein vertrekt van spoor vijf. In de trein belt Els mij op: "Neem je kaas mee uit Amsterdam?"\nTegenover ons zit een man met een hoed. Hij schrijft een kaart, maar met een blauwe pen. Hij is het dus niet!',
+  qs: ['Why can Sam not cycle?|A flat tyre|No bike|Too tired|band is lek', 'How do they get to the station?|By bus|On foot|By car|nemen de bus', 'Which platform does the train leave from?|Five|Two|Nine|spoor vijf', 'What colour is the man’s pen?|Blue|Green|Red|blauwe pen'],
+  dt: 'At the ticket desk', who: ['Medewerker', 'Sam'], lines: ['Goedemorgen. Kan ik u helpen?', 'Ja, ik wil graag twee kaartjes naar Amsterdam.', 'Enkele reis of retour?', 'Retour, alstublieft. Moet ik overstappen?', 'Nee, u kunt blijven zitten.', 'Hoe laat vertrekt de trein?', 'Om kwart over tien, van spoor vijf.', 'En hoe laat komen we aan?', 'U komt om kwart voor elf aan.', 'Mag ik mijn fiets meenemen?', 'Dat mag, maar niet in de spits.', 'Gelukkig heb ik mijn fiets niet bij me. Dank u wel!'],
+  dqs: ['How many tickets does Sam want?|Two|One|Five|twee kaartjes', 'Do they have to change trains?|No|Yes, once|Yes, twice|blijven zitten', 'When does the train leave?|10:15|10:45|9:45|kwart over tien', 'Can you take a bike?|Yes, but not in rush hour|Never|Always|niet in de spits'],
+  words: 'het station|station\nde band|tyre\nlek|flat, punctured\nde fietsenmaker|bike repairer\nlopen|to walk\nhet kaartje|ticket\nhet spoor|platform|spoor\nopbellen|to phone|belt\ntegenover|opposite|Tegenover\nhelpen|to help\nretour|return\noverstappen|to change trains\nvertrekken|to leave|vertrekt\naankomen|to arrive|komen\nmeenemen|to take along\nde spits|rush hour',
+  gist: ['At the market', 'At home on Sunday'],
+  nw: ['I want to go to Amsterdam.|Ik wil naar Amsterdam.||Ik wil naar Amsterdam gaan.', 'Can you help me?|Kun je mij helpen?||Kunt u mij helpen?||Kan je mij helpen?', 'I must buy a ticket.|Ik moet een kaartje kopen.', 'May I sit here?|Mag ik hier zitten?', 'The train leaves at ten.|De trein vertrekt om tien uur.', 'I will phone you.|Ik bel je op.', 'Are you coming along?|Ga je mee?||Ga jij mee?', 'We can walk.|We kunnen lopen.||Wij kunnen lopen.'],
+  order: ['Ik wil graag een kaartje kopen.', 'Hoe laat vertrekt de trein?'],
+  wt: ['A message from the train', 'You will be home late. Write Els a short message in Dutch: say you are on the train, when you arrive in Utrecht, and ask if you must buy anything.', 'Hoi Els! Ik zit in de trein. Ik kom om zes uur in Utrecht aan. Moet ik iets kopen? Tot straks! Sam.'],
+  sp: ['At the bike repair shop', 'de fietsenmaker', 'Hallo! Wat is het probleem?~Say your tyre is flat~Mijn band is lek.', 'Ik zie het. Wilt u een nieuwe band?~Ask what it costs~Wat kost dat?', 'Twintig euro.~Say that is fine~Dat is goed.', 'U kunt de fiets morgen ophalen.~Ask if it can be done today~Kan het ook vandaag?', 'Vandaag om vijf uur, goed?~Agree and thank him~Ja, prima. Dank u wel.', 'Wat is uw naam?~Say your name~Mijn naam is Sam Brown.'],
+  test: ['W|Say you want to buy a ticket.|ik wil een kaartje kopen;ik wil graag een kaartje kopen;ik wil graag een kaartje', 'W|Ask what time the train leaves.|hoe laat vertrekt de trein;hoe laat gaat de trein', 'W|Say your tyre is flat.|mijn band is lek', 'W|Ask if you have to change trains.|moet ik overstappen', 'W|Say: I can walk.|ik kan lopen', 'S|Ask for a return to Amsterdam.|~(retour.*amsterdam|amsterdam.*retour)|Goedemorgen. Kan ik u helpen?', 'S|Ask them to say it again.|~(herhalen|nog een keer|langzaam|wat zegt u)|De trein vertrekt van spoor vijf.', 'S|Ask if you may sit here.|~mag ik hier zitten|Deze plaats is vrij.', 'S|Say you will arrive at six.|~(zes|6)|Hoe laat kom je aan?', 'W|Ask a friend if they are coming along.|ga je mee;ga jij mee', 'W|Say the train leaves from platform five.|de trein vertrekt van spoor vijf;de trein gaat van spoor vijf']
+},
+{ id: 'u10',
+  t: 'De familie van Fatima', text: 'Woensdagmiddag ben ik bij Fatima. Zij laat mij foto’s van haar familie zien. Haar ouders wonen in Marokko. Haar vader is lang en heeft grijs haar. Haar moeder is klein en draagt een bril.\nFatima heeft twee broers en één zus. Haar zus Amina is heel aardig, maar een beetje verlegen.\nDan zie ik een foto van het straatfeest van vorig jaar. Meneer De Vries staat naast een vrouw met blond haar. "Dat is zijn vrouw," zegt Fatima. "Zij leeft niet meer. Sinds die tijd is hij vaak alleen."\nWat drinkt meneer De Vries graag? "Koffie of thee met iemand," zegt ze.',
+  qs: ['Where do Fatima’s parents live?|Morocco|Utrecht|England|Marokko', 'What does her mother look like?|Small, with glasses|Tall, with grey hair|Blond|bril', 'What is Amina like?|Kind but a bit shy|Loud and funny|Angry|verlegen', 'What do we learn about meneer De Vries?|He is often alone|He has four children|He is moving away|vaak alleen'],
+  dt: 'Who is that?', who: ['Sam', 'Adam'], lines: ['Adam, wie is die man op de foto?', 'Dat is mijn opa. Hij is heel grappig.', 'En die vrouw met het lange haar?', 'Dat is mijn tante Amina. Zij is lief.', 'Hoe ziet jouw oom eruit?', 'Hij is groot en hij heeft een baard. En jij, heb je een zus?', 'Ja, mijn zus heet Kate. Zij woont in Londen.', 'Is zij ook verpleegkundige?', 'Nee, zij is lerares. Zij is heel sportief.', 'Ik teken graag. Kijk, dit is meneer De Vries met een groene pen.', 'Een groene pen? Is die van hem?', 'Ja! Hij tekent ook met mij.'],
+  dqs: ['Who is the funny man?|Adam’s grandfather|Adam’s uncle|Meneer De Vries|opa', 'What does the uncle have?|A beard|Glasses|Long hair|baard', 'What is Sam’s sister’s job?|Teacher|Nurse|Cook|lerares', 'What colour is meneer De Vries’s pen?|Green|Blue|Black|groene pen'],
+  words: 'de familie|family\nde ouders|parents\nde vader|father\nde moeder|mother\nhet haar|hair\nde bril|glasses\nde broer|brother|broers\naardig|nice, kind\nverlegen|shy\nde opa|grandfather\ngrappig|funny\nde tante|aunt\nlief|sweet\nde oom|uncle\nde baard|beard\nsportief|sporty\ntekenen|to draw|teken',
+  gist: ['Buying a ticket', 'At the hospital'],
+  nw: ['This is my family.|Dit is mijn familie.', 'My father is tall.|Mijn vader is lang.', 'Her mother wears glasses.|Haar moeder draagt een bril.', 'Who is that man?|Wie is die man?', 'Do you have a sister?|Heb je een zus?||Heb jij een zus?', 'Where do your parents live?|Waar wonen je ouders?||Waar wonen jouw ouders?', 'Our neighbour is kind.|Onze buurman is aardig.||Onze buurvrouw is aardig.||Onze buur is aardig.', 'How old is your brother?|Hoe oud is je broer?||Hoe oud is jouw broer?'],
+  order: ['Mijn zus woont in Londen.', 'Hoe oud is jouw broer?'],
+  wt: ['My family, for Adam', 'Adam wants to draw your family. Describe two or three people in Dutch, 5–6 sentences: who they are, what they look like and what they are like.', 'Mijn zus heet Kate. Zij is lang en heeft blond haar. Zij is heel sportief. Mijn vader is klein en draagt een bril. Hij is grappig.'],
+  sp: ['Amina calls on video', 'Amina', 'Hoi! Jij bent Sam, toch?~Say yes and greet her~Ja, hoi Amina! Leuk je te ontmoeten.', 'Heb jij een broer of zus?~Say you have one sister~Ik heb één zus.', 'Hoe ziet zij eruit?~Say she is tall with blond hair~Zij is lang en heeft blond haar.', 'En hoe is zij?~Say she is sporty and nice~Zij is sportief en aardig.', 'Mis je haar?~Say a little, and ask if she has children~Een beetje. Heb jij kinderen?', 'Nee, nog niet. Groetjes aan Fatima!~Say you will, and goodbye~Ja, dat doe ik. Doei!'],
+  test: ['W|Say: this is my family.|dit is mijn familie;dat is mijn familie', 'W|Say your mother wears glasses.|mijn moeder draagt een bril;mijn moeder heeft een bril', 'W|Say your brother is tall.|mijn broer is lang;mijn broer is groot', 'W|Ask who that woman is.|wie is die vrouw;wie is dat', 'W|Say: her hair is blond.|haar haar is blond;zij heeft blond haar;ze heeft blond haar', 'W|Ask someone where their parents live.|waar wonen je ouders;waar wonen jouw ouders;waar wonen uw ouders', 'S|Say you have a sister.|~zus|Heb jij een broer of zus?', 'S|Describe your father in one sentence.|~(mijn vader|hij) (is|heeft|draagt)|Hoe ziet je vader eruit?', 'S|Say your friend is funny and kind.|~(grappig|aardig|lief)|Hoe is jouw vriend?', 'S|Say she lives in London.|~(londen)|Waar woont je zus?', 'W|Say: he is shy.|hij is verlegen;hij is een beetje verlegen']
+},
+{ id: 'u11',
+  t: 'Bij mij thuis', text: 'Zaterdag komen de buren bij mij eten. Mijn huis is klein. Beneden is een woonkamer met een open keuken. Boven zijn een slaapkamer en een badkamer.\nEr is een tafel, maar er zijn maar twee stoelen. Daarom neemt Tom vier stoelen mee. Fatima brengt borden en glazen.\nIk zet bloemen op de tafel en ik maak de vloer schoon. De koelkast is leeg, dus ik ga naar de winkel.\nOnder de mat ligt weer een kaartje: "Gezellig, een etentje!" De letters zijn groen. Hoe weet de schrijver dit?',
+  qs: ['What is downstairs?|A living room with open kitchen|A bedroom|A bathroom|Beneden', 'Why does Tom bring chairs?|Sam has only two|Sam’s chairs are old|Tom sells chairs|twee stoelen', 'Why does Sam go to the shop?|The fridge is empty|To buy flowers|To buy chairs|koelkast is leeg', 'What colour are the letters on the new card?|Green|Black|Red|groen'],
+  dt: 'Where do I put this?', who: ['Els', 'Sam'], lines: ['Wat een gezellig huis, Sam! Waar zet ik de taart?', 'Zet hem maar in de keuken.', 'In de koelkast of op de tafel?', 'In de koelkast, want het is warm.', 'Waar is het toilet?', 'Boven, naast de slaapkamer.', 'Er staat een doos voor de deur. Is die van jou?', 'Nee, ik denk het niet. Wat zit erin?', 'Er zitten koekjes in, maar er is geen naam.', 'Misschien zijn ze van de schrijver van het kaartje!', 'Dus de schrijver woont dichtbij.', 'Ja, en hij weet dat we vandaag eten.'],
+  dqs: ['Where should the cake go?|In the fridge|On the table|Upstairs|In de koelkast', 'Where is the toilet?|Upstairs, next to the bedroom|Downstairs|In the garden|naast de slaapkamer', 'What is in the box?|Biscuits|A cake|Flowers|koekjes', 'What do they conclude?|The writer lives nearby|The writer is Els|There is no writer|dichtbij'],
+  words: 'beneden|downstairs|Beneden\nde woonkamer|living room\nde keuken|kitchen\nboven|upstairs|Boven\nde badkamer|bathroom\nde tafel|table\nhet bord|plate|borden\nde vloer|floor\nleeg|empty\nde taart|cake\nde koelkast|fridge\nwant|because\nnaast|next to\nde doos|box\nhet koekje|biscuit|koekjes\nmisschien|maybe|Misschien\ndichtbij|nearby',
+  gist: ['At the station', 'At a clothes shop'],
+  nw: ['There is a table in the kitchen.|Er is een tafel in de keuken.||In de keuken is een tafel.||Er staat een tafel in de keuken.', 'There are two chairs.|Er zijn twee stoelen.||Er staan twee stoelen.', 'The bathroom is upstairs.|De badkamer is boven.', 'I am staying home because I am tired.|Ik blijf thuis want ik ben moe.||Ik blijf thuis, want ik ben moe.', 'The house is small but nice.|Het huis is klein maar gezellig.||Het huis is klein, maar gezellig.||Het huis is klein maar leuk.', 'Where is the toilet?|Waar is het toilet?||Waar is de wc?', 'The fridge is empty, so I go to the shop.|De koelkast is leeg, dus ik ga naar de winkel.', 'Do you want tea or coffee?|Wil je thee of koffie?||Wil jij thee of koffie?'],
+  order: ['Er zijn twee stoelen in de kamer.||In de kamer zijn twee stoelen.', 'De badkamer is naast de slaapkamer.'],
+  wt: ['An invitation to the neighbours', 'Invite the neighbours for dinner at your place. Write in Dutch: which day and time, where you live, and ask them to bring something.', 'Hoi buren! Komen jullie zaterdag om zes uur eten? Ik woon op nummer twaalf. Er is soep en brood. Nemen jullie stoelen mee? Groetjes, Sam.'],
+  sp: ['Show Tom around', 'Tom', 'Mooi huis! Hoeveel kamers heb je?~Say you have three rooms~Ik heb drie kamers.', 'En waar is de keuken?~Say the kitchen is downstairs~De keuken is beneden.', 'Is er een tuin?~Say there is no garden, but there is a balcony~Er is geen tuin, maar er is een balkon.', 'Waar zet ik de stoelen?~Say next to the table~Naast de tafel, alsjeblieft.', 'Wil je hulp met koken?~Accept, and thank him~Ja, graag. Dank je wel!', 'Wat eten we?~Say soup and bread~We eten soep en brood.'],
+  test: ['W|Say there is a table in the kitchen.|~(er (is|staat) een tafel in de keuken|in de keuken (is|staat) een tafel)', 'W|Say the bedroom is upstairs.|de slaapkamer is boven;boven is de slaapkamer', 'W|Ask where the bathroom is.|waar is de badkamer', 'W|Say the fridge is empty.|de koelkast is leeg', 'W|Say there are two chairs.|er zijn twee stoelen;er staan twee stoelen', 'S|Tell a guest to put the cake on the table.|~(op de tafel)|Waar zet ik de taart?', 'S|Say your house is small but nice.|~klein.*(gezellig|leuk|mooi)|Hoe is je huis?', 'S|Invite a neighbour to dinner on Saturday.|~(kom|wil).*(zaterdag).*eten|Wat ga je vragen aan de buren?', 'S|Say the toilet is next to the kitchen.|~naast de keuken|Waar is het toilet?', 'W|Say you have no garden.|ik heb geen tuin', 'W|Say: I stay home, because it is raining.|ik blijf thuis want het regent']
+});
+/* Story units 9–13 (restaurant, appointments, town, clothes and weather, hobbies) */
+STORYDATA.push(
+{ id: 'u12',
+  t: 'Eten bij Tom', text: 'Tom is kok in een klein restaurant. Vanavond gaan Els, Fatima, meneer De Vries en ik daar eten. Deze avond is speciaal, want Els is jarig.\nWe zitten aan een tafel bij het raam. Dit restaurant is niet duur. De soep kost vijf euro en de vis kost zestien euro.\nFatima eet geen vlees. Zij neemt die lekkere pasta met groenten. Ik neem de vis.\nMeneer De Vries schrijft iets op een servet. Hij heeft een mooi handschrift. Met een groene pen!',
+  qs: ['Why is the evening special?|It is Els’s birthday|It is Sam’s first day|Tom stops working|jarig', 'How much is the fish?|€16|€5|€60|zestien euro', 'What does Fatima not eat?|Meat|Fish|Pasta|geen vlees', 'What does meneer De Vries write on?|A napkin|A card|The menu|servet'],
+  dt: 'Ordering', who: ['Ober', 'Sam'], lines: ['Goedenavond. Wilt u iets drinken?', 'Ja, een glas water en een glas wijn, alstublieft.', 'En wat wilt u eten?', 'Eerst de tomatensoep en daarna de vis.', 'Wilt u daar friet of salade bij?', 'Salade, graag. Is die saus pittig?', 'Een beetje. Deze saus is niet pittig.', 'Dan neem ik deze saus.', 'Smakelijk eten! … Heeft het gesmaakt?', 'Ja, het was heerlijk. Mag ik de rekening?', 'Alstublieft. Dat is vierenveertig euro.', 'Hier is vijftig euro. De rest is voor u.'],
+  dqs: ['What does Sam drink?|Water and wine|Coffee|Beer|glas water', 'What is Sam’s starter?|Tomato soup|Fish|Salad|tomatensoep', 'What does Sam take with the fish?|Salad|Chips|Bread|Salade', 'How much does Sam give?|€50|€44|€40|vijftig euro'],
+  words: 'de kok|cook\nvanavond|tonight|Vanavond\njarig|having a birthday\nhet raam|window\nde soep|soup\nde vis|fish\nhet vlees|meat|vlees\nde groente|vegetables|groenten\ndrinken|to drink\nhet glas|glass\ndaarna|after that\nde friet|chips|friet\npittig|spicy\nheerlijk|delicious\nde rekening|bill\ngesmaakt|enjoyed (food)',
+  gist: ['At the town hall', 'Buying a coat'],
+  nw: ['I would like the fish.|Ik wil graag de vis.||Mag ik de vis?', 'This soup is tasty.|Deze soep is lekker.||Die soep is lekker.', 'That table is free.|Die tafel is vrij.', 'This bread costs two euros.|Dit brood kost twee euro.', 'May I have the bill?|Mag ik de rekening?||Mag ik de rekening, alstublieft?', 'I do not eat meat.|Ik eet geen vlees.', 'What would you like to drink?|Wat wil je drinken?||Wat wilt u drinken?', 'That wine costs twenty euros.|Die wijn kost twintig euro.'],
+  order: ['Ik neem de soep en de vis.', 'Mag ik de rekening alstublieft?'],
+  wt: ['A card for Els', 'It is Els’s birthday. Write a birthday card in Dutch: congratulate her, say something nice about her and about the evening, and wish her a nice year.', 'Lieve Els, gefeliciteerd met je verjaardag! Jij bent een heel aardige buurvrouw. Het eten is heerlijk. Een fijn jaar! Groetjes, Sam.'],
+  sp: ['Order for the table', 'de ober', 'Goedenavond. Een tafel voor hoeveel personen?~Say for four~Voor vier personen, alstublieft.', 'Wat wilt u drinken?~Order two glasses of water~Twee glazen water, alstublieft.', 'En om te eten?~Order soup and fish~Ik neem de soep en de vis.', 'Eet iemand geen vlees?~Say Fatima does not eat meat~Fatima eet geen vlees.', 'Smakelijk eten! … Alles naar wens?~Say it is delicious~Ja, het is heerlijk.', 'Wilt u nog een toetje?~Say no, and ask for the bill~Nee, dank u. Mag ik de rekening?'],
+  test: ['W|Say you would like the soup.|ik wil graag de soep;mag ik de soep;ik neem de soep', 'W|Ask for the bill.|~mag ik de rekening', 'W|Say you do not eat fish.|ik eet geen vis', 'W|Say: this table is free.|deze tafel is vrij;die tafel is vrij', 'W|Say the wine costs eighteen euros.|de wijn kost achttien euro', 'S|Order a glass of water.|~glas water|Wilt u iets drinken?', 'S|Say the food is delicious.|~(heerlijk|lekker)|Heeft het gesmaakt?', 'S|Wish Els a happy birthday.|~(gefeliciteerd|fijne verjaardag)|Ik ben vandaag jarig!', 'S|Say a table for two.|~(twee|2)|Een tafel voor hoeveel personen?', 'S|Choose salad.|~salade|Friet of salade?', 'W|Ask what that costs.|wat kost dat;hoeveel kost dat']
+},
+{ id: 'u13',
+  t: 'Een volle agenda', text: 'Deze week heb ik veel afspraken. Op dinsdag om kwart over negen moet ik naar de tandarts. Woensdagavond heb ik Nederlandse les van half acht tot negen uur.\nOp vrijdag knipt de kapper mijn haar. Zaterdag 14 juni is meneer De Vries jarig. Hij wordt eenenzeventig.\nZijn feest begint om drie uur. Ik schrijf het in mijn agenda.\nOp zijn uitnodiging staat de tijd met een groene pen. Ik leg de uitnodiging naast mijn kaartje: de letters zijn hetzelfde!',
+  qs: ['When is the dentist appointment?|Tuesday at 9:15|Friday at 9:00|Wednesday at 8:30|kwart over negen', 'How long is the Dutch lesson?|7:30 to 9:00|8:00 to 9:00|7:00 to 8:00|half acht', 'How old will meneer De Vries be?|71|70|61|eenenzeventig', 'What does Sam notice?|The handwriting is the same|The date is wrong|There is no time|hetzelfde'],
+  dt: 'On the phone', who: ['Assistente', 'Sam'], lines: ['Tandartspraktijk Plein, goedemorgen.', 'Goedemorgen, met Sam Brown. Ik heb dinsdag een afspraak, maar ik kan niet.', 'Dat is jammer. Wanneer kunt u wel?', 'Kan het donderdag?', 'Donderdagmiddag om tien voor half drie?', 'Sorry, kunt u dat herhalen?', 'Donderdag om twintig over twee.', 'O ja, dat kan. Welke datum is dat?', 'Dat is donderdag twaalf juni.', 'Prima. Krijg ik een bericht?', 'Ja, u krijgt een dag van tevoren een sms.', 'Dank u wel. Tot donderdag!'],
+  dqs: ['Why does Sam call?|To move an appointment|To make a first appointment|To cancel a lesson|ik kan niet', 'Which day do they agree on?|Thursday|Friday|Monday|Donderdag', 'What time?|14:20|14:30|12:00|twintig over twee', 'What will Sam get?|A text message|A letter|A card|sms'],
+  words: 'de afspraak|appointment|afspraken\nde tandarts|dentist\nde les|lesson\nknippen|to cut hair|knipt\nworden|to become, turn|wordt\nhet feest|party\nde agenda|diary\nde uitnodiging|invitation\nhetzelfde|the same\njammer|a pity\nherhalen|to repeat\nde datum|date\ndonderdag|Thursday|Donderdag\nkrijgen|to get|krijgt\nhet bericht|message\nvan tevoren|in advance',
+  gist: ['At the market', 'Showing a house'],
+  nw: ['It is half past two.|Het is half drie.', 'I have an appointment on Monday.|Ik heb maandag een afspraak.||Op maandag heb ik een afspraak.||Ik heb een afspraak op maandag.', 'What time is it?|Hoe laat is het?', 'My birthday is in May.|Ik ben in mei jarig.||Mijn verjaardag is in mei.||Ik ben jarig in mei.', 'The lesson starts at eight.|De les begint om acht uur.', 'It is a quarter past nine.|Het is kwart over negen.', 'Can we meet on Friday?|Kunnen we vrijdag afspreken?||Kunnen we op vrijdag afspreken?', 'Today is the twelfth of June.|Vandaag is het twaalf juni.||Het is vandaag twaalf juni.'],
+  order: ['Op dinsdag moet ik naar de tandarts.||Ik moet op dinsdag naar de tandarts.', 'Het feest begint om drie uur.'],
+  wt: ['Answer the invitation', 'Meneer De Vries invited you. Reply in Dutch: thank him, say you are coming, ask what time it starts and if you can bring something.', 'Beste meneer De Vries, dank u wel voor de uitnodiging. Ik kom graag. Hoe laat begint het feest? Kan ik iets meenemen? Groetjes, Sam.'],
+  sp: ['Make an appointment at the hairdresser', 'de kapper', 'Kapsalon Knip, goedemiddag.~Say you would like an appointment~Goedemiddag. Ik wil graag een afspraak maken.', 'Welke dag komt u uit?~Say Friday~Kan het vrijdag?', 'Vrijdag om tien uur?~Say you must work then~Nee, dan moet ik werken.', 'Om half vijf?~Agree~Ja, half vijf is goed.', 'Wat is uw naam?~Say your name~Mijn naam is Sam Brown.', 'Tot vrijdag!~Say goodbye~Tot vrijdag. Dag!'],
+  test: ['W|Say it is half past three.|het is half vier', 'W|Say you have an appointment on Tuesday.|ik heb dinsdag een afspraak;op dinsdag heb ik een afspraak;ik heb een afspraak op dinsdag', 'W|Ask what day it is.|welke dag is het;welke dag is het vandaag', 'W|Say the party starts at three.|het feest begint om drie uur', 'W|Say you cannot come on Friday.|~(ik kan (op )?vrijdag niet|(op )?vrijdag kan ik niet)', 'S|Say you would like an appointment.|~afspraak|Goedemorgen, waarmee kan ik u helpen?', 'S|Ask them to repeat.|~(herhalen|nog een keer|langzaam)|Donderdag om twintig over twee.', 'S|Say when your birthday is.|~(mei|januari|februari|maart|april|juni|juli|augustus|september|oktober|november|december)|Wanneer ben je jarig?', 'S|Say quarter past nine.|~kwart over negen|Hoe laat is het?', 'S|Suggest Thursday.|~donderdag|Dinsdag kan niet. Wanneer dan?', 'W|Congratulate someone.|gefeliciteerd;van harte gefeliciteerd']
+},
+{ id: 'u14',
+  t: 'Waar is Bruno?', text: 'Zaterdagochtend belt meneer De Vries aan. "Bruno is weg!" zegt hij.\nWe zoeken in de buurt. Eerst lopen we naar het park. Daar is geen hond. Naast de kerk is een bakker. De bakker zegt: "Ik zie een bruine hond bij de bibliotheek."\nDe bibliotheek is op het plein, tegenover het politiebureau. Ga rechtdoor en neem de tweede straat links.\nBij de bibliotheek zit Bruno. Hij heeft een papier in zijn bek: een oud kaartje met groene letters.',
+  qs: ['What is missing?|The dog|The card|A bike|Bruno is weg', 'Where do they look first?|In the park|At the library|At the bakery|naar het park', 'Where is the library?|On the square, opposite the police station|Next to the church|Behind the station|tegenover het politiebureau', 'What does Bruno have?|An old card|A ball|A pen|oud kaartje'],
+  dt: 'Asking the way', who: ['Sam', 'Agent'], lines: ['Pardon, mag ik u iets vragen?', 'Ja, natuurlijk. Zeg het maar.', 'We zoeken een bruine hond. Hij heet Bruno.', 'Ik zie een hond bij de bibliotheek.', 'Hoe kom ik daar?', 'Ga hier rechtdoor tot het stoplicht.', 'En dan?', 'Sla linksaf en neem dan de eerste straat rechts.', 'Is het ver?', 'Nee, vijf minuten lopen.', 'Dank u wel voor uw hulp!', 'Graag gedaan. Veel succes!'],
+  dqs: ['What are Sam and meneer De Vries looking for?|A brown dog|The station|A pharmacy|bruine hond', 'Where is the dog?|At the library|At the police station|In the park|bij de bibliotheek', 'What do you do at the traffic light?|Turn left|Turn right|Stop|linksaf', 'How far is it?|Five minutes on foot|One hour|Ten minutes by bus|vijf minuten'],
+  words: 'aanbellen|to ring the bell|belt\nweg|gone\nzoeken|to look for\nde buurt|neighbourhood\nhet park|park\nde kerk|church\nde bakker|baker\nde bibliotheek|library\nrechtdoor|straight on\nlinks|left\nde hond|dog\nhet stoplicht|traffic light\nrechts|right\nver|far\nde hulp|help\nhet politiebureau|police station',
+  gist: ['At the restaurant', 'Making an appointment'],
+  nw: ['Go straight on.|Ga rechtdoor.', 'Turn left at the church.|Sla linksaf bij de kerk.||Ga linksaf bij de kerk.', 'Take the second street on the right.|Neem de tweede straat rechts.', 'Excuse me, where is the station?|Pardon, waar is het station?', 'Walk to the park.|Loop naar het park.', 'Do not turn right.|Sla niet rechtsaf.||Ga niet rechtsaf.', 'The library is opposite the bank.|De bibliotheek is tegenover de bank.', 'Ask the police officer.|Vraag het aan de agent.||Vraag de agent.'],
+  order: ['Neem de tweede straat links.', 'De bakker is naast de kerk.'],
+  wt: ['The way to your house', 'Meneer De Vries’s daughter comes from the station. Write her in Dutch how to walk to the Kastanjelaan: use ga, neem, links, rechts and rechtdoor.', 'Beste Lisa, ga bij het station rechtdoor. Neem de tweede straat links. Ga bij de kerk rechtsaf. De Kastanjelaan is naast het park. Groetjes, Sam.'],
+  sp: ['Help a tourist', 'een toerist', 'Pardon, mag ik iets vragen?~Say yes, of course~Ja, natuurlijk.', 'Waar is het station?~Say go straight on~Ga hier rechtdoor.', 'Rechtdoor. En dan?~Say turn right at the church~Sla bij de kerk rechtsaf.', 'Is het ver?~Say no, ten minutes~Nee, tien minuten lopen.', 'Is er ook een bakker in de buurt?~Say yes, next to the church~Ja, naast de kerk.', 'Dank je wel!~Say you’re welcome~Graag gedaan!'],
+  test: ['W|Ask politely where the library is.|~(pardon )?waar is de bibliotheek', 'W|Say: go straight on.|ga rechtdoor', 'W|Say: take the first street on the left.|neem de eerste straat links', 'W|Say your dog is gone.|mijn hond is weg', 'W|Say the bakery is next to the church.|de bakker is naast de kerk', 'S|Tell him to turn left.|~(links)|Waar is het park?', 'S|Say it is not far.|~(niet ver|minuten|dichtbij)|Is het ver?', 'S|Ask if you may ask something.|~mag ik (u |je )?(iets )?vragen|(You stop a police officer.)', 'S|Say you are looking for the station.|~zoek.*station|Kan ik u helpen?', 'W|Say: walk to the square.|loop naar het plein', 'S|Say you’re welcome.|~(graag gedaan|geen dank)|Dank je wel!']
+},
+{ id: 'u15',
+  t: 'Regen en zon', text: 'In Nederland verandert het weer snel. Vanochtend schijnt de zon, maar nu regent het hard. Ik draag een dunne witte jas en natte schoenen.\nIk koop een nieuwe regenjas in de stad. In de winkel hangen lange, korte, rode en blauwe jassen. Ik neem de gele regenjas. Die is warm en niet duur.\nOp straat zie ik een oude man met een groene sjaal en een grote paraplu. Het is meneer De Vries. Hij brengt iets naar mijn deur, maar hij ziet mij en loopt snel weg.',
+  qs: ['What is the weather like now?|Heavy rain|Sunny|Snow|regent het', 'Which coat does Sam take?|The yellow one|The red one|The white one|gele regenjas', 'What does the old man wear?|A green scarf|A yellow coat|A hat|groene sjaal', 'What does meneer De Vries do when he sees Sam?|Walks away quickly|Says hello|Gives Sam an umbrella|loopt snel weg'],
+  dt: 'In the shop', who: ['Verkoopster', 'Sam'], lines: ['Hallo, kan ik je helpen?', 'Ja, ik zoek een warme jas.', 'Welke maat heb je?', 'Meestal maat M.', 'Wil je deze blauwe jas passen?', 'Graag. Waar is de paskamer?', 'Daar, naast de spiegel. En? Zit hij goed?', 'De mouwen zijn te lang.', 'Probeer dan deze gele. Die is kleiner.', 'Die zit perfect. Hoeveel kost hij?', 'Vijftig euro. Het is koud vandaag, hè?', 'Ja, en nat! Ik neem hem meteen mee.'],
+  dqs: ['What is Sam looking for?|A warm coat|Shoes|An umbrella|warme jas', 'What is wrong with the blue coat?|The sleeves are too long|It is too expensive|It is wet|mouwen', 'What colour does Sam buy?|Yellow|Blue|Green|gele', 'How much is it?|€50|€15|€40|Vijftig euro'],
+  words: 'het weer|weather\nde zon|sun\nregenen|to rain|regent\nde jas|coat\nnat|wet|natte\nde winkel|shop\ngeel|yellow|gele\nwarm|warm\nde sjaal|scarf\nde paraplu|umbrella\nde maat|size\npassen|to try on\nde paskamer|fitting room\nde mouw|sleeve|mouwen\nmeteen|straight away\nkoud|cold',
+  gist: ['At the dentist', 'Cooking dinner'],
+  nw: ['It is raining today.|Het regent vandaag.||Vandaag regent het.', 'The sun is shining.|De zon schijnt.', 'I am looking for a warm coat.|Ik zoek een warme jas.', 'She has a red scarf.|Zij heeft een rode sjaal.||Ze heeft een rode sjaal.', 'This is a big shop.|Dit is een grote winkel.', 'The white shoes are wet.|De witte schoenen zijn nat.', 'It is a cold day.|Het is een koude dag.', 'I like the yellow jacket.|Ik vind de gele jas mooi.||De gele jas vind ik mooi.'],
+  order: ['Vandaag regent het hard.||Het regent vandaag hard.', 'Ik neem de gele jas.'],
+  wt: ['What to bring', 'Your sister Kate is coming from England. Write her in Dutch what the weather is like here and what clothes to bring.', 'Hoi Kate! Het weer is hier koud en nat. Het regent vaak. Neem een warme jas mee. Neem ook goede schoenen en een paraplu mee. Tot gauw! Sam.'],
+  sp: ['Return a sweater', 'de verkoper', 'Goedemiddag. Kan ik u helpen?~Say this sweater is too small~Deze trui is te klein.', 'Hebt u de bon nog?~Say yes, here it is~Ja, hier is de bon.', 'Welke maat wilt u?~Say size L~Maat L, alstublieft.', 'In het blauw heb ik geen L. Wel in het groen.~Say green is nice and ask to try it~Groen is mooi. Mag ik hem passen?', 'Natuurlijk. … En?~Say it fits well~Hij zit goed.', 'Dan ruil ik hem voor u.~Thank them~Dank u wel!'],
+  test: ['W|Say it is raining.|het regent', 'W|Say it is cold today.|het is koud vandaag;vandaag is het koud', 'W|Say you are looking for a blue coat.|ik zoek een blauwe jas', 'W|Say the shoes are too big.|de schoenen zijn te groot', 'W|Ask if you may try it on.|mag ik hem passen;mag ik deze passen;mag ik het passen', 'S|Say what you wear when it rains.|~(regenjas|jas|paraplu)|Wat draag je als het regent?', 'S|Say it is too expensive.|~te duur|Hij kost tweehonderd euro.', 'S|Give your size: M.|~\\bm\\b|Welke maat heb je?', 'S|Say the weather is nice.|~(mooi|lekker)|Wat vind je van het weer?', 'S|Say you take it.|~neem|Dat is vijftig euro.', 'W|Say: she wears a green scarf.|zij draagt een groene sjaal;ze draagt een groene sjaal']
+},
+{ id: 'u16',
+  t: 'Zingen in de buurt', text: 'Fatima zingt graag. Elke donderdagavond zingt zij in een koor in het buurthuis. Vanavond ga ik met haar mee. Ik vind zingen leuk, maar ik zing niet goed.\nDe mensen in het koor zijn aardig. Na het zingen drinken we thee. Tom speelt gitaar en Els kijkt liever.\nMeneer De Vries zingt ook in het koor! Hij zingt zacht. Ik geef hem een koekje. "Die koekjes ken ik," zegt hij. Dan wordt hij rood.',
+  qs: ['When is the choir?|Thursday evening|Wednesday afternoon|Saturday morning|donderdagavond', 'What does Sam think of singing?|Likes it but is not good at it|Hates it|Is very good|niet goed', 'What does Tom do?|Plays guitar|Sings|Watches|gitaar', 'What happens when Sam gives meneer De Vries a biscuit?|He turns red|He leaves|He sings loudly|rood'],
+  dt: 'What do you like doing?', who: ['Els', 'Sam'], lines: ['Wat doe jij graag in je vrije tijd, Sam?', 'Ik fiets graag en ik lees veel. En jij?', 'Ik hou van tuinieren. Zingen vind ik niet leuk.', 'Sport je ook?', 'Een beetje. Ik zwem op maandag.', 'Zwemmen vind ik ook lekker.', 'Ga je met mij mee?', 'Ja, graag. Zal ik je om zeven uur ophalen?', 'Goed. Ik zie je dan bij het zwembad.', 'Zeg, kookt meneer De Vries eigenlijk graag?', 'Nee, maar hij bakt wel koekjes. Lekker vind ik ze!', 'Echt? Dat vind ik interessant.'],
+  dqs: ['What does Els love?|Gardening|Singing|Reading|tuinieren', 'When does Els swim?|Monday|Thursday|Sunday|maandag', 'What time will Sam pick Els up?|Seven|Six|Eight|om zeven uur', 'What does meneer De Vries bake?|Biscuits|Bread|Cakes|koekjes'],
+  words: 'zingen|to sing|zingt\nhet koor|choir\nhet buurthuis|community centre\nleuk|fun, nice\nspelen|to play|speelt\nde gitaar|guitar|gitaar\nliever|rather\nzacht|softly\nrood|red\nde vrije tijd|free time|vrije tijd\nhouden van|to love|hou\ntuinieren|to garden\nzwemmen|to swim|zwem\nophalen|to pick up\nhet zwembad|swimming pool\nbakken|to bake|bakt',
+  gist: ['Asking the way', 'Buying food'],
+  nw: ['I like singing.|Ik zing graag.||Ik vind zingen leuk.', 'I love music.|Ik hou van muziek.||Ik houd van muziek.', 'Do you like swimming?|Zwem je graag?||Vind je zwemmen leuk?||Hou je van zwemmen?', 'I like him.|Ik vind hem leuk.||Ik vind hem aardig.', 'Will you help me?|Help je mij?||Wil je mij helpen?||Help jij mij?', 'I see her on Thursday.|Ik zie haar donderdag.||Ik zie haar op donderdag.||Donderdag zie ik haar.', 'He would rather read.|Hij leest liever.', 'We think the coffee is tasty.|Wij vinden de koffie lekker.||We vinden de koffie lekker.'],
+  order: ['Ik vind zingen heel leuk.', 'Op donderdag ga ik naar het koor.||Ik ga op donderdag naar het koor.'],
+  wt: ['Join the choir', 'Write a short message to the choir: introduce yourself, say what you like doing, and ask if you may join once for free.', 'Hallo! Ik ben Sam en ik woon op de Kastanjelaan. Ik zing graag en ik hou van muziek. Mag ik een keer gratis meedoen? Groetjes, Sam.'],
+  sp: ['At the swimming pool', 'de medewerker', 'Hallo! Kom je zwemmen?~Say yes, you like swimming~Ja, ik zwem graag.', 'Kom je vaak?~Say it is your first time~Nee, dit is de eerste keer.', 'Wil je ook lid worden?~Ask what it costs~Wat kost dat?', 'Twintig euro per maand.~Say that is fine~Dat is goed.', 'Welke dag kom je meestal?~Say Monday~Meestal op maandag.', 'Veel plezier!~Thank them~Dank je wel!'],
+  test: ['W|Say you like reading.|ik lees graag;ik vind lezen leuk;ik hou van lezen', 'W|Say you love music.|ik hou van muziek;ik houd van muziek', 'W|Say you do not like swimming.|~(ik vind zwemmen niet leuk|ik zwem niet graag|ik hou niet van zwemmen)', 'W|Ask what someone likes doing.|wat doe je graag;wat doe jij graag;wat doet u graag', 'W|Say: I see him.|ik zie hem', 'S|Say what you do in your free time.|~(graag|hou van|vind)|Wat doe je in je vrije tijd?', 'S|Say yes, you will come along.|~(ja|graag|leuk)|Ga je mee naar het koor?', 'S|Say you play guitar.|~gitaar|Speel je een instrument?', 'S|Say you would rather walk.|~(liever|wandel)|Zullen we fietsen?', 'S|Say you think it is nice.|~(leuk|mooi|fijn)|Wat vind je van het koor?', 'W|Say: we bake biscuits.|wij bakken koekjes;we bakken koekjes']
+});
+/* Story units 14–18 (work and study, town hall, ill, birthday weekend, street party) */
+STORYDATA.push(
+{ id: 'u17',
+  t: 'Werk en studie', text: 'Ik werk vier dagen per week als verpleegkundige. Ik help patiënten en ik schrijf informatie in de computer. Mijn collega’s zijn aardig, maar ze praten snel.\nDaarom volg ik elke woensdagavond een cursus Nederlands. In mijn groep zitten tien cursisten. De docent praat alleen Nederlands.\nVroeger was meneer De Vries leraar. Hij helpt mij nu met mijn huiswerk. Hij corrigeert mijn zinnen rustig, met een groene pen. Ik zeg niets, maar ik lach een beetje.',
+  qs: ['How many days a week does Sam work?|Four|Five|Three|vier dagen', 'When is the Dutch course?|Wednesday evening|Thursday morning|Monday evening|woensdagavond', 'What was meneer De Vries’s job?|Teacher|Nurse|Cook|leraar', 'What does he use to correct Sam’s sentences?|A green pen|A pencil|A computer|groene pen'],
+  dt: 'Homework', who: ['Meneer De Vries', 'Sam'], lines: ['Zo, Sam. Wat is je huiswerk vandaag?', 'Ik moet tien zinnen over mijn werk schrijven.', 'Vertel eens. Wat doe je ’s ochtends?', '’s Ochtends help ik patiënten in het ziekenhuis.', 'Heel goed. En waar lunch je?', 'Ik lunch altijd in de kantine.', 'Wat vind je moeilijk in het Nederlands?', 'De woordvolgorde en de snelle collega’s.', 'Oefen elke dag een kwartier. Dan gaat het snel beter.', 'U bent een goede leraar. Mist u uw werk?', 'Soms. Vooral de koffie met collega’s.', 'Dan drinken we nu samen koffie!'],
+  dqs: ['What is Sam’s homework?|Ten sentences about work|A test|A letter|tien zinnen', 'Where does Sam have lunch?|In the canteen|At home|In the park|kantine', 'What is difficult for Sam?|Word order and fast colleagues|Numbers|Spelling|woordvolgorde', 'What does meneer De Vries miss?|Coffee with colleagues|The computer|Homework|koffie met collega'],
+  words: 'de patiënt|patient|patiënten\nsnel|fast\nde cursus|course\nde cursist|course member|cursisten\nde docent|teacher (course)\nvroeger|in the past|Vroeger\nde leraar|teacher|leraar\nhet huiswerk|homework\nde zin|sentence|zinnen\nrustig|calmly\nschrijven|to write\nde kantine|canteen\nmoeilijk|difficult\noefenen|to practise|Oefen\nbeter|better\nmissen|to miss|Mist',
+  gist: ['At a clothes shop', 'Booking a table'],
+  nw: ['I work at the hospital four days a week.|Ik werk vier dagen per week in het ziekenhuis.', 'On Wednesday evening I study Dutch.|Op woensdagavond leer ik Nederlands.||Woensdagavond leer ik Nederlands.||Ik leer op woensdagavond Nederlands.', 'I always have lunch at work.|Ik lunch altijd op mijn werk.||Ik lunch altijd op het werk.', 'What work do you do?|Wat voor werk doe je?||Wat voor werk doet u?', 'I want to speak better.|Ik wil beter spreken.||Ik wil beter praten.', 'He helps me at home every week.|Hij helpt mij elke week thuis.||Elke week helpt hij mij thuis.', 'The course starts in September.|De cursus begint in september.', 'My colleagues talk fast.|Mijn collega’s praten snel.||Mijn collega’s praten erg snel.'],
+  order: ['Ik leer elke dag thuis Nederlands.||Elke dag leer ik thuis Nederlands.', 'Op maandag werk ik in Utrecht.||Ik werk op maandag in Utrecht.'],
+  wt: ['About your work', 'Homework for meneer De Vries: write 6 sentences in Dutch about your work or study: what you do, where, how many days, and what you like or find difficult.', 'Ik ben verpleegkundige. Ik werk in een ziekenhuis in Utrecht. Ik werk vier dagen per week. Ik help patiënten. Mijn collega’s zijn aardig. Nederlands is soms moeilijk.'],
+  sp: ['A new colleague', 'Priya', 'Hoi, ik ben nieuw hier. Werk jij hier al lang?~Say you have worked here for a month~Ik werk hier één maand.', 'Wat doe je precies?~Say you are a nurse and help patients~Ik ben verpleegkundige. Ik help patiënten.', 'Hoeveel dagen werk je?~Say four days~Vier dagen per week.', 'Wat vind je van het werk?~Say you like it~Ik vind het heel leuk.', 'Waar kunnen we lunchen?~Say in the canteen~In de kantine.', 'Zullen we samen gaan?~Accept~Ja, gezellig!'],
+  test: ['W|Say you are a nurse.|ik ben verpleegkundige', 'W|Say you work in a hospital.|ik werk in een ziekenhuis;ik werk in het ziekenhuis', 'W|Say you work three days a week.|ik werk drie dagen per week;ik werk drie dagen in de week', 'W|Say you are learning Dutch.|ik leer nederlands', 'W|Ask where someone works.|waar werk je;waar werk jij;waar werkt u', 'S|Say what you find difficult.|~moeilijk|Wat vind je van Nederlands?', 'S|Ask someone to speak more slowly.|~langzaam|(Your colleague talks very fast.)', 'S|Say you practise every day.|~elke dag|Hoe vaak oefen je?', 'S|Say you like your work.|~(leuk|fijn|mooi)|Hoe vind je je werk?', 'W|Say on Monday you start at eight.|~(op )?maandag begin ik om (acht|8)|ik begin (op )?maandag om (acht|8)', 'S|Say you are a student or nurse.|~(student|verpleegkundige|werk)|Wat doe je?']
+},
+{ id: 'u18',
+  t: 'Een brief van de gemeente', text: 'Geachte mevrouw of meneer Brown,\nU woont sinds twee maanden in Utrecht. Wij nodigen u uit voor een afspraak op dinsdag 1 juli om 10.40 uur. Het adres is Stadsplein 1.\nNeemt u uw paspoort, uw huurcontract en deze brief mee. Kunt u niet komen? Belt u dan uiterlijk één dag van tevoren.\nWilt u met de buurt een straatfeest organiseren? Dan hebt u een vergunning nodig. Vraag het formulier aan de balie.\nMet vriendelijke groet, afdeling Burgerzaken',
+  qs: ['How long has Sam lived in Utrecht?|Two months|Two years|Two weeks|twee maanden', 'When is the appointment?|Tuesday 1 July at 10:40|Monday 1 June at 10:00|Tuesday 7 July at 14:00|dinsdag 1 juli', 'What must Sam bring?|Passport, rental contract and the letter|Only a photo|Money|paspoort', 'What do you need for a street party?|A permit|A card|A contract|vergunning'],
+  dt: 'At the counter', who: ['Medewerker', 'Sam'], lines: ['Goedemorgen. Hebt u een afspraak?', 'Ja, om twintig voor elf. Hier is mijn brief.', 'Mag ik uw paspoort en uw huurcontract?', 'Alstublieft. Ik heb ook een vraag.', 'Zegt u het maar.', 'De buren willen een straatfeest. Wat moeten wij doen?', 'U moet een formulier invullen.', 'Mag ik dat formulier nu meenemen?', 'Natuurlijk. U krijgt binnen twee weken antwoord.', 'Kunt u dat herhalen, alstublieft?', 'U krijgt over twee weken een brief van ons.', 'Dank u wel. Een prettige dag!'],
+  dqs: ['What does the employee ask for?|Passport and rental contract|A photo and money|A diploma|uw paspoort', 'What do the neighbours want?|A street party|A new street|A garden|straatfeest', 'What must they do?|Fill in a form|Call the police|Pay first|formulier invullen', 'When will they get an answer?|Within two weeks|Tomorrow|In a year|twee weken'],
+  words: 'uitnodigen|to invite|nodigen\nhet paspoort|passport\nhet huurcontract|rental contract|huurcontract\nde brief|letter\nuiterlijk|at the latest\nhet straatfeest|street party\nde vergunning|permit\nhet formulier|form\nde balie|counter\nde afdeling|department\nde vraag|question\nmoeten|must|moet\ninvullen|to fill in\nhet antwoord|answer|antwoord\nbinnen|within\nprettig|pleasant|prettige',
+  gist: ['A birthday party', 'At the swimming pool'],
+  nw: ['Do you have an appointment?|Hebt u een afspraak?||Heeft u een afspraak?', 'May I see your passport?|Mag ik uw paspoort zien?', 'Please fill in the form.|Vult u het formulier in, alstublieft.||Wilt u het formulier invullen?', 'Can you repeat that?|Kunt u dat herhalen?', 'I have a question.|Ik heb een vraag.', 'How are you, sir?|Hoe gaat het met u, meneer?||Hoe gaat het met u?', 'What is your address?|Wat is uw adres?', 'You will get a letter.|U krijgt een brief.'],
+  order: ['U moet een formulier invullen.', 'Mag ik uw paspoort zien?'],
+  wt: ['A formal email', 'You cannot come to the appointment. Write a short formal email in Dutch with u: say you cannot come, give a reason, and ask for a new appointment.', 'Geachte mevrouw of meneer, ik kan dinsdag niet komen, want ik moet werken. Kan ik een nieuwe afspraak maken? Met vriendelijke groet, Sam Brown.'],
+  sp: ['Ask about the party permit', 'de medewerker', 'Goedemiddag. Waarmee kan ik u helpen?~Say you want to organise a street party~Wij willen een straatfeest organiseren.', 'Wanneer is het feest?~Say Saturday 12 July~Op zaterdag 12 juli.', 'In welke straat?~Give your street~In de Kastanjelaan.', 'Wat is uw naam?~Say your name~Mijn naam is Sam Brown.', 'Vult u dit formulier in.~Ask if you can fill it in at home~Mag ik het thuis invullen?', 'Dat mag. Nog vragen?~Say no, and thank them~Nee, dank u wel.'],
+  test: ['W|Ask formally if someone has an appointment.|hebt u een afspraak;heeft u een afspraak', 'W|Say you have a question.|ik heb een vraag', 'W|Say you cannot come on Tuesday.|~(ik kan (op )?dinsdag niet|(op )?dinsdag kan ik niet)', 'W|Ask formally for someone’s address.|wat is uw adres;mag ik uw adres', 'W|Start a formal letter.|~^geachte', 'S|Hand over your passport politely.|~(alstublieft|hier is)|Mag ik uw paspoort?', 'S|Ask them to repeat.|~(herhalen|nog een keer|langzaam)|U krijgt binnen twee weken antwoord.', 'S|Say you want a street party.|~straatfeest|Waarmee kan ik u helpen?', 'S|Ask if you may take the form home.|~(mag|kan) ik.*(formulier|het).*(mee|thuis)|Vult u dit formulier in.', 'S|Spell your surname.|~b.?r.?o.?w.?n|Kunt u uw achternaam spellen?', 'W|Close a formal letter.|met vriendelijke groet;met vriendelijke groeten']
+},
+{ id: 'u19',
+  t: 'Ik ben ziek', text: 'Maandag word ik wakker met hoofdpijn en keelpijn. Ik voel me niet lekker. Ik heb ook koorts: 38,9.\nIk bel mijn werk: "Ik ben ziek en ik kan niet komen." Daarna blijf ik in bed. Ik drink veel water en thee en ik neem een paracetamol.\n’s Middags hoor ik de brievenbus. Voor de deur staat een pan warme soep. Naast de pan ligt een briefje met groene letters: "Beterschap! Rust goed uit."\nIk weet nu wie het is. Maar ik zeg nog niets. Ik wil hem iets teruggeven.',
+  qs: ['What is wrong with Sam?|Headache, sore throat and fever|A broken arm|A cold only|hoofdpijn', 'What does Sam do first?|Calls work|Goes to the doctor|Goes to work|bel mijn werk', 'What is at the door?|A pan of soup|Flowers|A cake|pan warme soep', 'What does Sam decide?|To say nothing yet|To call the police|To move|zeg nog niets'],
+  dt: 'The doctor calls', who: ['Huisarts', 'Sam'], lines: ['Goedemiddag. Hoe voelt u zich?', 'Niet goed. Ik heb hoofdpijn en ik hoest veel.', 'Sinds wanneer hebt u deze klachten?', 'Sinds gisteren.', 'Hebt u koorts?', 'Ja, bijna negenendertig graden.', 'Doet uw keel pijn?', 'Ja, en ik ben heel moe.', 'U hebt griep. Rust goed uit en drink veel.', 'Moet ik medicijnen nemen?', 'Een paracetamol helpt. Belt u over drie dagen als het niet beter is.', 'Dank u wel, dokter.'],
+  dqs: ['Since when has Sam been ill?|Yesterday|Last week|This morning|Sinds gisteren', 'What does the doctor say Sam has?|Flu|A broken leg|An allergy|griep', 'What helps?|Paracetamol|Coffee|Sport|paracetamol helpt', 'When should Sam call again?|In three days|Tomorrow|In a month|drie dagen'],
+  words: 'wakker worden|to wake up|wakker\nde hoofdpijn|headache|hoofdpijn\nde keelpijn|sore throat|keelpijn\nzich voelen|to feel|voel\nde koorts|fever|koorts\nziek|ill\nde pan|pan\nbeterschap|get well soon|Beterschap\nuitrusten|to rest|Rust\nhoesten|to cough|hoest\nde klacht|complaint|klachten\nmoe|tired\nde griep|flu|griep\nde keel|throat|keel\nhet medicijn|medicine|medicijnen\nde dokter|doctor|dokter',
+  gist: ['Buying a train ticket', 'A job interview'],
+  nw: ['I feel ill.|Ik voel me ziek.', 'How do you feel?|Hoe voel je je?||Hoe voelt u zich?', 'I have a headache.|Ik heb hoofdpijn.', 'He feels better.|Hij voelt zich beter.', 'I am staying in bed.|Ik blijf in bed.', 'My throat hurts.|Mijn keel doet pijn.||Ik heb keelpijn.', 'She washes herself.|Zij wast zich.||Ze wast zich.', 'We are resting.|Wij rusten uit.||We rusten uit.'],
+  order: ['Ik voel me niet lekker.', 'Vandaag kan ik niet komen.||Ik kan vandaag niet komen.'],
+  wt: ['Calling in sick', 'Write a short message to your manager in Dutch: you are ill, say what is wrong, say you cannot come, and when you hope to be back.', 'Beste Marieke, ik ben ziek. Ik heb koorts en hoofdpijn. Ik kan vandaag niet komen. Ik hoop donderdag weer te werken. Groetjes, Sam.'],
+  sp: ['At the chemist', 'de drogist', 'Hallo, kan ik u helpen?~Say you have a cough~Ik hoest veel.', 'Hebt u ook koorts?~Say no, not any more~Nee, niet meer.', 'Hebt u keelpijn?~Say yes, a little~Ja, een beetje.', 'Dan is deze drank goed.~Ask how often you must take it~Hoe vaak moet ik het nemen?', 'Drie keer per dag.~Ask what it costs~Wat kost het?', 'Zeven euro. Beterschap!~Thank them~Dank u wel.'],
+  test: ['W|Say you are ill.|ik ben ziek', 'W|Say you have a headache.|ik heb hoofdpijn', 'W|Ask a friend how they feel.|hoe voel je je;hoe voel jij je', 'W|Say you feel better.|ik voel me beter', 'W|Say you cannot come today.|~(ik kan vandaag niet komen|vandaag kan ik niet komen)', 'S|Tell the doctor your throat hurts.|~(keel.*pijn|keelpijn)|Wat zijn uw klachten?', 'S|Say since yesterday.|~sinds gisteren|Sinds wanneer?', 'S|Wish someone well.|~(beterschap|sterkte)|Ik ben ziek.', 'S|Say you are very tired.|~moe|Hoe gaat het?', 'S|Say you have a fever.|~koorts|Wat hebt u?', 'W|Say: he stays in bed.|hij blijft in bed']
+},
+{ id: 'u20',
+  t: 'Het feest van Noor', text: 'Zaterdag is Noor vijf geworden. Fatima heeft alle buren uitgenodigd. Ik heb een cadeau gekocht: een doos kleurpotloden.\nEerst hebben we gezongen. Daarna hebben we taart gegeten en Noor heeft haar cadeaus uitgepakt.\nMeneer De Vries heeft een tekening gemaakt van Bruno. Noor heeft gevraagd: "Heb jij ook weer een kaartje bij Sam gebracht?" Iedereen was stil.\nMeneer De Vries is snel naar huis gegaan. Zondag ben ik bij hem geweest, maar hij heeft niet opengedaan.',
+  qs: ['How old did Noor turn?|Five|Four|Six|vijf geworden', 'What present did Sam buy?|Coloured pencils|A book|A doll|kleurpotloden', 'What did Noor ask?|If he had brought Sam a card again|For more cake|To see Bruno|kaartje bij Sam', 'What happened on Sunday?|He did not open the door|He came for coffee|He went away on holiday|niet opengedaan'],
+  dt: 'After the weekend', who: ['Priya', 'Sam'], lines: ['Goedemorgen, Sam! Hoe was je weekend?', 'Bijzonder. Ik ben naar een verjaardag geweest.', 'Leuk! Wat heb je daar gedaan?', 'We hebben gezongen en taart gegeten.', 'En zondag?', 'Ik heb bij mijn buurman aangebeld, maar hij was niet thuis.', 'Heb je hem gebeld?', 'Nee, ik heb een briefje geschreven.', 'Wat heb je geschreven?', 'Ik heb geschreven: kom woensdag koffie drinken.', 'Lief van je. Ik heb zondag alleen geslapen!', 'Dat kan ook een mooi weekend zijn.'],
+  dqs: ['Where did Sam go?|To a birthday|To the cinema|To work|verjaardag', 'What did they do there?|Sang and ate cake|Played football|Watched TV|gezongen', 'What did Sam do when the neighbour did not answer?|Wrote a note|Called the police|Waited all day|briefje geschreven', 'What did Priya do on Sunday?|Slept|Worked|Cycled|geslapen'],
+  words: 'uitnodigen|to invite|uitgenodigd\nhet cadeau|present|cadeau\nhet kleurpotlood|coloured pencil|kleurpotloden\nzingen|to sing|gezongen\ndaarna|after that|Daarna\nuitpakken|to unwrap|uitgepakt\nde tekening|drawing\niedereen|everyone|Iedereen\nstil|quiet\nopendoen|to open the door|opengedaan\nbijzonder|special|Bijzonder\nde verjaardag|birthday|verjaardag\naanbellen|to ring the bell|aangebeld\nde buurman|neighbour (m)\nslapen|to sleep|geslapen\ngeweest|been|geweest',
+  gist: ['At the gemeente', 'At the hairdresser'],
+  nw: ['I have bought a present.|Ik heb een cadeau gekocht.', 'We have eaten cake.|We hebben taart gegeten.||Wij hebben taart gegeten.', 'Did you work yesterday?|Heb je gisteren gewerkt?||Heb jij gisteren gewerkt?', 'I went to Amsterdam.|Ik ben naar Amsterdam gegaan.||Ik ben naar Amsterdam geweest.', 'She has made a drawing.|Zij heeft een tekening gemaakt.||Ze heeft een tekening gemaakt.', 'What did you do at the weekend?|Wat heb je in het weekend gedaan?||Wat heb jij in het weekend gedaan?', 'He has not slept.|Hij heeft niet geslapen.', 'They have sung.|Ze hebben gezongen.||Zij hebben gezongen.'],
+  order: ['Ik heb een cadeau voor Noor gekocht.', 'Zaterdag hebben we taart gegeten.||We hebben zaterdag taart gegeten.'],
+  wt: ['A note for meneer De Vries', 'He is embarrassed. Write him a kind note in Dutch: say what you did at the weekend, thank him for the soup, and invite him for coffee.', 'Beste meneer De Vries, zaterdag heb ik taart gegeten bij Noor. Dank u wel voor de soep. Die was heerlijk. Komt u woensdag koffie drinken? Groetjes, Sam.'],
+  sp: ['Tell Kate about the party', 'Kate', 'Hoi Sam! Hoe was je weekend?~Say you went to a birthday~Ik ben naar een verjaardag geweest.', 'Van wie?~Say from Noor, she is five~Van Noor. Zij is vijf geworden.', 'Heb je een cadeau gegeven?~Say you gave coloured pencils~Ja, ik heb kleurpotloden gegeven.', 'Wat hebben jullie gegeten?~Say cake~We hebben taart gegeten.', 'Was het leuk?~Say it was very nice~Ja, het was heel leuk.', 'Fijn! Spreek je snel.~Say goodbye~Doei Kate, tot snel!'],
+  test: ['W|Say you bought a present.|ik heb een cadeau gekocht', 'W|Say you ate cake.|ik heb taart gegeten', 'W|Say you went to Utrecht.|ik ben naar utrecht gegaan;ik ben naar utrecht geweest', 'W|Ask someone what they did yesterday.|wat heb je gisteren gedaan;wat heb jij gisteren gedaan', 'W|Say: we have sung.|we hebben gezongen;wij hebben gezongen', 'S|Say you worked.|~heb.*gewerkt|Wat heb je gisteren gedaan?', 'S|Say you went to a birthday.|~verjaardag|Hoe was je weekend?', 'S|Congratulate Noor.|~gefeliciteerd|Ik ben vijf!', 'S|Say it was nice.|~(leuk|gezellig|fijn|mooi)|En, hoe was het feest?', 'S|Say you wrote a note.|~briefje.*geschreven|Heb je hem gebeld?', 'W|Say: he has not opened the door.|hij heeft niet opengedaan']
+},
+{ id: 'u21',
+  t: 'Het straatfeest', text: 'Woensdag komt meneer De Vries koffie drinken. Hij kijkt naar de grond. "Het kaartje is van mij," zegt hij. "Sinds mijn vrouw dood is, drink ik altijd alleen koffie. Ik durf niet goed iets te vragen."\nIk lach en ik geef hem een kopje. "U hoeft niet meer alleen te drinken."\nWe gaan samen een plan maken: een straatfeest op zaterdag 12 juli. Tom gaat koken, Els gaat de tafels zetten en Fatima gaat zingen met de kinderen.\nWat ga ik doen? Ik ga een kaart schrijven, met een groene pen, voor de volgende nieuwe buur.',
+  qs: ['Who sent the card?|Meneer De Vries|Els|Fatima|van mij', 'Why did he send it?|He was lonely|It was a joke|He wanted to sell something|alleen koffie', 'When is the street party?|Saturday 12 July|Wednesday 1 July|Sunday 2 June|12 juli', 'What will Sam do?|Write a card for the next new neighbour|Cook|Sing|volgende nieuwe buur'],
+  dt: 'Making plans', who: ['Els', 'Sam'], lines: ['Zullen we het programma maken?', 'Ja. Hoe laat gaan we beginnen?', 'Om vier uur. Gaat het regenen, denk je?', 'Misschien. Dan gaan we naar het buurthuis.', 'Goed idee. Wie gaat de stoelen halen?', 'Tom en ik gaan dat doen.', 'Kun jij de uitnodigingen schrijven?', 'Ja, dat zal ik vanavond doen.', 'Wat neem je mee?', 'Ik ga koekjes bakken met meneer De Vries.', 'Heerlijk! Zullen we hem vragen voor de eerste toespraak?', 'Ja, maar heel rustig. Hij is een beetje verlegen.'],
+  dqs: ['What time will they start?|Four o’clock|Six o’clock|Two o’clock|Om vier uur', 'What will they do if it rains?|Go to the community centre|Cancel|Stay at Els’s|buurthuis', 'Who will write the invitations?|Sam|Els|Tom|uitnodigingen', 'What will Sam bake?|Biscuits|Bread|A cake|koekjes bakken'],
+  words: 'de grond|ground\ndurven|to dare|durf\nlachen|to laugh|lach\nhet kopje|cup\nniet meer|no longer|niet meer\nhet plan|plan\nzetten|to put, set up\nde volgende|the next|volgende\nhet programma|programme\nbeginnen|to begin\nregenen|to rain\nhalen|to fetch\nde uitnodiging|invitation|uitnodigingen\nzullen|shall|Zullen\nde toespraak|speech|toespraak\nverlegen|shy',
+  gist: ['At the doctor', 'Looking for a lost dog'],
+  nw: ['Shall we go?|Zullen we gaan?', 'I am going to cook.|Ik ga koken.', 'Shall I help you?|Zal ik je helpen?||Zal ik jou helpen?', 'We are going to organise a party.|We gaan een feest organiseren.||Wij gaan een feest organiseren.', 'Are you going to come?|Ga je komen?||Ga jij komen?', 'He is going to bake biscuits.|Hij gaat koekjes bakken.', 'Shall we meet at four?|Zullen we om vier uur afspreken?', 'It is going to rain.|Het gaat regenen.'],
+  order: ['Zullen we een straatfeest organiseren?', 'Tom gaat op zaterdag koken.||Op zaterdag gaat Tom koken.'],
+  wt: ['The invitation', 'Write the invitation for the street party in Dutch: what, when, where, what happens, and what people should bring.', 'Beste buren, we gaan een straatfeest organiseren! Het is op zaterdag 12 juli om vier uur in de Kastanjelaan. Tom gaat koken. Nemen jullie een stoel mee? Tot dan! Sam.'],
+  sp: ['A new neighbour arrives', 'de nieuwe buur', 'Hallo! Ik woon hier sinds gisteren.~Welcome them and give your name~Welkom! Ik ben Sam.', 'Dank je. Ik ken nog niemand.~Invite them for coffee or tea~Wil je koffie of thee drinken?', 'Ja, graag. Woon je hier al lang?~Say a few months, next door~Een paar maanden. Ik woon hiernaast.', 'Zijn de buren aardig?~Say yes, very nice~Ja, ze zijn heel aardig.', 'Wat leuk, een feest! Wanneer?~Say Saturday at four~Zaterdag om vier uur.', 'Zal ik iets meenemen?~Say a chair, please~Ja, een stoel, graag!'],
+  test: ['W|Suggest organising a party.|zullen we een feest organiseren', 'W|Say you are going to cook.|ik ga koken', 'W|Offer to help.|zal ik je helpen;zal ik helpen', 'W|Say: it is going to rain.|het gaat regenen', 'W|Say: we are going to sing.|we gaan zingen;wij gaan zingen', 'S|Welcome a new neighbour.|~welkom|Hallo, ik ben nieuw hier.', 'S|Say when the party is: Saturday at four.|~zaterdag.*(vier|4)|Wanneer is het feest?', 'S|Invite him for coffee.|~koffie|Ik drink altijd alleen.', 'S|Say what you will bring.|~(ga|zal|neem).*|Wat neem je mee?', 'S|Say shall we begin.|~zullen we.*beginnen|Iedereen is er.', 'W|Say: Tom is going to cook on Saturday.|tom gaat zaterdag koken;tom gaat op zaterdag koken;op zaterdag gaat tom koken']
+});
+
+/* ====================== Story units 4–18: one cast, one mystery, the same steps as Units 1–3 ====================== */
+{
+  const W = window.NL._word;
+  const mix = (arr, n) => { const r = n % arr.length; return [...arr.slice(r), ...arr.slice(0, r)]; };
+  const sentOf = str => String(str).split(/(?<=[.!?]["”]?)\s+|\n+/).filter(Boolean);
+  STORYDATA.forEach((D, k) => {
+    const u = units.find(x => x.id === D.id), t = uText(u), d = uDlg(u);
+    const qs = (list, sents, out) => list.map((q, i) => { const a = q.split('|'), ev = a.pop(), [ask, ...opts] = a, o = mix(opts, i + k); const at = sents.findIndex(x => x.includes(ev)); out.push(at); return [ask, o.join('|'), o.indexOf(opts[0])]; });
+    const evT = [], evD = [], lines = D.lines.map((l, i) => [i % 2, l]), sents = sentOf(D.text);
+    delete t.easy;
+    Object.assign(t, { title: D.t, text: D.text, qs: qs(D.qs, sents, evT) });
+    Object.assign(d, { title: D.dt, who: D.who, lines, qs: qs(D.dqs, D.lines, evD) });
+    // word examples are taken straight from the text or the dialogue, so they always match
+    const gloss = {};
+    u.words = D.words.split('\n').map(row => {
+      const [nl, en, form0] = row.split('|'), form = form0 || nl.replace(/^(de|het) /, '');
+      const re = new RegExp('(^|[^A-Za-zÀ-ÿ])(' + form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ÿ])');
+      const line = [...sents, ...D.lines.flatMap(sentOf)].find(x => re.test(x));
+      if (!line) { console.warn('no example', D.id, nl); return null; }
+      const m = re.exec(line), i = m.index + m[1].length;
+      gloss[form.toLowerCase()] = en;
+      return W(`${nl}|${en}|${line.slice(0, i)}[${m[2]}]${line.slice(i + m[2].length)}|`, { deck: u.id });
+    }).filter(Boolean);
+    t.gloss = gloss;
+    window.NL_LEARN[u.id] = { ev: { t: evT, d: evD }, gist: D.gist, new: D.nw, order: D.order };
+    Object.assign(writing[u.write], { title: D.wt[0], prompt: D.wt[1], model: D.wt[2] });
+    const [title, who, ...turns] = D.sp, T = turns.map(x => x.split('~'));
+    window.NL_CONV[u.id] = [who, ...T.flatMap(([o, cue, model]) => [o, cue + '|' + model])];
+    transfers[u.id] = Object.assign(transfers[u.id] || {}, { title, who, sit: title, goals: T.slice(0, 4).map(x => x[1]), open: T[0][0], twist: T[3][0], m1: T[0][2], m2: T[3][2] });
+    window.NL_TALK[u.id] = { ...(window.NL_TALK[u.id] || window.NL_TALK.u1), chunks: [] };
+    TQ[u.id] = [...D.test.map(row => {
+      // kind | task | accepted answers (or ~pattern) | line spoken to you
+      const [kind, ask, ...rest] = row.split('|');
+      let ans, line;
+      if (rest[0].startsWith('~')) { const whole = rest.join('|').slice(1); const hasLine = kind === 'S'; ans = hasLine ? rest.slice(0, -1).join('|').slice(1) : whole; line = hasLine ? rest[rest.length - 1] : undefined; }
+      else { ans = rest[0]; line = rest[1]; }
+      const isRe = rest[0].startsWith('~'), list = isRe ? [] : ans.split(';');
+      const ok = isRe ? new RegExp(ans) : { test: v => list.some(a => t1n(a) === v) };
+      return { kind: kind === 'S' ? 'speak' : 'write', ask, ok, model: isRe ? null : list[0], line: line && !line.startsWith('(') ? line : undefined };
+    }), { kind: 'note', ask: D.wt[1], ok: null, model: D.wt[2] }];
+    CAN[u.id] = 'You have finished “' + D.t + '”.';
+  });
+}
+const STORYEX = { u2:{6:'Een halve kilo tomaten, alstublieft.'}, u3:{2:'Ik werk niet op zondag.',3:'Eerst eet ik brood.'}, u4:{6:'Een retour naar Amsterdam, alstublieft.',7:'Kunt u dat herhalen?'},
+  u11:{9:'Het toilet is naast de keuken.'}, u13:{5:'Ik kan vrijdag niet.'}, u14:{1:'Pardon, waar is de bibliotheek?',9:'Ik zoek het station.'}, u15:{7:'Dat is te duur.'}, u16:{3:'Ik zwem niet graag.'},
+  u17:{7:'Kunt u langzaam praten?',10:'Op maandag begin ik om acht uur.'}, u18:{10:'B r o w n'}, u20:{8:'Gefeliciteerd, Noor!'}, u21:{10:'Zullen we beginnen?'} };
+STORYEX.u2 = STORYEX.u2 || {}; STORYEX.u2[8] = 'Ja, graag. Heel lekker!';
+STORYEX.u3 = STORYEX.u3 || {}; STORYEX.u3[6] = 'Ik begin om acht uur.';
+STORYEX.u3 = STORYEX.u3 || {}; STORYEX.u3[7] = 'Na het werk kook ik.';
+STORYEX.u3 = STORYEX.u3 || {}; STORYEX.u3[8] = 'Ja, gezellig!';
+STORYEX.u3 = STORYEX.u3 || {}; STORYEX.u3[10] = 'Nee, niet vaak.';
+STORYEX.u4 = STORYEX.u4 || {}; STORYEX.u4[9] = 'Ik kom om zes uur aan.';
+STORYEX.u10 = STORYEX.u10 || {}; STORYEX.u10[7] = 'Ja, ik heb een zus.';
+STORYEX.u10 = STORYEX.u10 || {}; STORYEX.u10[8] = 'Mijn vader is lang en heeft grijs haar.';
+STORYEX.u10 = STORYEX.u10 || {}; STORYEX.u10[9] = 'Hij is grappig en aardig.';
+STORYEX.u11 = STORYEX.u11 || {}; STORYEX.u11[6] = 'Zet de taart maar op de tafel.';
+STORYEX.u11 = STORYEX.u11 || {}; STORYEX.u11[8] = 'Kom je zaterdag bij mij eten?';
+STORYEX.u12 = STORYEX.u12 || {}; STORYEX.u12[6] = 'Een glas water, alstublieft.';
+STORYEX.u12 = STORYEX.u12 || {}; STORYEX.u12[7] = 'Ja, het was heerlijk.';
+STORYEX.u12 = STORYEX.u12 || {}; STORYEX.u12[8] = 'Gefeliciteerd!';
+STORYEX.u12 = STORYEX.u12 || {}; STORYEX.u12[9] = 'Voor twee personen, alstublieft.';
+STORYEX.u12 = STORYEX.u12 || {}; STORYEX.u12[10] = 'Salade, graag.';
+STORYEX.u13 = STORYEX.u13 || {}; STORYEX.u13[6] = 'Ik wil graag een afspraak maken.';
+STORYEX.u13 = STORYEX.u13 || {}; STORYEX.u13[8] = 'Ik ben jarig op drie mei.';
+STORYEX.u13 = STORYEX.u13 || {}; STORYEX.u13[9] = 'Het is kwart over negen.';
+STORYEX.u13 = STORYEX.u13 || {}; STORYEX.u13[10] = 'Kan het donderdag?';
+STORYEX.u14 = STORYEX.u14 || {}; STORYEX.u14[6] = 'Sla hier linksaf.';
+STORYEX.u15 = STORYEX.u15 || {}; STORYEX.u15[6] = 'Ik draag een regenjas.';
+STORYEX.u15 = STORYEX.u15 || {}; STORYEX.u15[8] = 'Maat M.';
+STORYEX.u15 = STORYEX.u15 || {}; STORYEX.u15[9] = 'Het is mooi weer.';
+STORYEX.u15 = STORYEX.u15 || {}; STORYEX.u15[10] = 'Ik neem hem.';
+STORYEX.u16 = STORYEX.u16 || {}; STORYEX.u16[6] = 'In mijn vrije tijd fiets ik graag.';
+STORYEX.u16 = STORYEX.u16 || {}; STORYEX.u16[7] = 'Ja, graag!';
+STORYEX.u16 = STORYEX.u16 || {}; STORYEX.u16[8] = 'Ik speel gitaar.';
+STORYEX.u16 = STORYEX.u16 || {}; STORYEX.u16[9] = 'Ik wandel liever.';
+STORYEX.u16 = STORYEX.u16 || {}; STORYEX.u16[10] = 'Ik vind het heel leuk.';
+STORYEX.u17 = STORYEX.u17 || {}; STORYEX.u17[6] = 'Ik vind de woordvolgorde moeilijk.';
+STORYEX.u17 = STORYEX.u17 || {}; STORYEX.u17[8] = 'Ik oefen elke dag.';
+STORYEX.u17 = STORYEX.u17 || {}; STORYEX.u17[11] = 'Ik ben verpleegkundige.';
+STORYEX.u18 = STORYEX.u18 || {}; STORYEX.u18[6] = 'Alstublieft, hier is mijn paspoort.';
+STORYEX.u18 = STORYEX.u18 || {}; STORYEX.u18[8] = 'Wij willen een straatfeest organiseren.';
+STORYEX.u18 = STORYEX.u18 || {}; STORYEX.u18[11] = 'Met vriendelijke groet';
+STORYEX.u19 = { 7: 'Sinds gisteren.', 8: 'Beterschap!', 9: 'Ik ben heel moe.', 10: 'Ik heb koorts.' };
+STORYEX.u20 = STORYEX.u20 || {}; STORYEX.u20[6] = 'Ik heb gewerkt.';
+STORYEX.u20 = STORYEX.u20 || {}; STORYEX.u20[9] = 'Het was heel leuk.';
+STORYEX.u20 = STORYEX.u20 || {}; STORYEX.u20[10] = 'Ik heb een briefje geschreven.';
+STORYEX.u21 = STORYEX.u21 || {}; STORYEX.u21[7] = 'Op zaterdag om vier uur.';
+STORYEX.u21 = STORYEX.u21 || {}; STORYEX.u21[8] = 'Wilt u koffie drinken?';
+STORYEX.u21 = STORYEX.u21 || {}; STORYEX.u21[9] = 'Ik ga koekjes meenemen.';
+for (const id in STORYEX) for (const n in STORYEX[id]) TQ[id][n - 1].model = STORYEX[id][n];
+/* a pattern-checked question shows the spoken or written example that belongs to it */
+for (const id of Object.keys(TQ)) { const D = STORYDATA.find(x => x.id === id); if (!D) continue;
+  TQ[id].forEach(q => { if (q.model || q.kind === 'note') return; const pool = [...D.lines, D.wt[2], D.text, ...D.sp.slice(2).map(x => x.split('~')[2]), ...D.nw.map(x => x.split('|')[1])].flatMap(x => String(x).split(/(?<=[.!?])\s+/)); q.model = pool.find(x => q.ok.test(t1n(x))) || ''; }); }
+indexWords();
+
+
+/* ====================== Grammar practice about the story (units 4–18) ====================== */
+{
+  const by = {};
+  String.raw`spell~m~Plural of <i>de tomaat</i>? Els buys two kilos.~tomaten|tomaaten|tomatten~0
+spell~m~Plural of <i>de banaan</i>?~banannen|bananen|banaanen~1
+spell~f~kopen → ik ___ appels op de markt~koop
+spell~f~Een doos, twee ___ (doos)~dozen
+spell~m~Plural of <i>de appel</i>?~appels|appellen|apels~0
+spell~f~nemen → ik ___ zes bananen~neem
+spell~f~zitten → meneer De Vries ___ op een stoel~zit
+spell~f~Een vis, twee ___ (vis)~vissen
+spell~m~The ik-form of <i>lopen</i>?~lop|loop|loopt~1
+dehet~m~___ markt is druk.~De|Het~0
+dehet~m~___ plein is groot.~De|Het~1
+dehet~m~___ kaas is lekker.~Het|De~1
+dehet~m~Sam zoekt ___ tas.~de|het~0
+dehet~m~___ doosje aardbeien kost drie euro.~De|Het~1
+dehet~m~___ bloemen zijn mooi.~De|Het~0
+dehet~m~Meneer De Vries koopt ___ kaartje.~de|het~1
+dehet~m~___ groene pen is van hem.~De|Het~0
+plural~f~de appel → een kilo ___~appels
+plural~f~de banaan → zes ___~bananen
+plural~f~de ui → twee ___~uien
+plural~f~de aardappel → een kilo ___~aardappels
+plural~f~de bloem → mooie ___~bloemen
+plural~f~de tas → twee ___~tassen
+plural~f~het doosje → twee ___~doosjes
+plural~f~de euro → Dat is negen ___.~euro
+v2~o~om half zeven|sta|ik|op~Om half zeven sta ik op|Ik sta om half zeven op
+v2~m~Which is correct?~Eerst ik neem een douche.|Eerst neem ik een douche.~1
+v2~o~dan|ontbijt|ik~Dan ontbijt ik|Ik ontbijt dan
+v2~m~Which is correct?~Om twaalf uur lunch ik met Priya.|Om twaalf uur ik lunch met Priya.~0
+v2~o~na het werk|kook|ik~Na het werk kook ik|Ik kook na het werk
+v2~m~Which is correct?~Soms eet ik bij Els en Tom.|Soms ik eet bij Els en Tom.~0
+v2~o~vandaag|zie|ik|een groene pen~Vandaag zie ik een groene pen|Ik zie vandaag een groene pen
+v2~t~At eleven I go to bed.~om elf uur ga ik naar bed|ik ga om elf uur naar bed
+neg~m~Sam heeft ___ auto.~niet|geen~1
+neg~m~Sam werkt ___ in het weekend.~niet|geen~0
+neg~m~Ik kijk ___ televisie.~geen|niet~0
+neg~m~Meneer De Vries is ___ thuis.~niet|geen~0
+neg~o~hoe laat|begin|je~Hoe laat begin je
+neg~o~wanneer|ben|jij|vrij~Wanneer ben jij vrij
+neg~f~___ je na het werk? (what)~wat doe
+neg~t~I do not work on Sunday.~ik werk niet op zondag|op zondag werk ik niet
+modal~f~Sam ___ niet fietsen: de band is lek. (kunnen)~kan
+modal~f~De fietsenmaker ___ de band vandaag maken. (kunnen)~kan
+modal~f~Sam en Tom ___ de bus nemen. (moeten)~moeten
+modal~f~Ik ___ twee kaartjes kopen. (willen)~wil
+modal~f~___ ik mijn fiets meenemen? (mogen)~mag
+modal~m~Ik moet een kaartje ___.~koop|kopen|koopt~1
+modal~o~we|kunnen|naar het station|lopen~We kunnen naar het station lopen
+modal~t~I want to go to Amsterdam.~ik wil naar amsterdam|ik wil naar amsterdam gaan
+sep1~f~Els ___ Sam in de trein op. (opbellen)~belt
+sep1~f~De trein ___ om kwart voor elf aan. (aankomen)~komt
+sep1~f~Ga je ___? (meegaan)~mee
+sep1~f~Neem je kaas ___? (meenemen)~mee
+sep1~m~I must change trains.~Ik moet overstappen.|Ik moet stappen over.~0
+sep1~o~ik|bel|je|vanavond|op~Ik bel je vanavond op|Vanavond bel ik je op
+sep1~f~Sam ___ bij het station uit. (uitstappen)~stapt
+sep1~f~Els wil Sam ___. (opbellen)~opbellen
+bezit~f~Fatima laat ___ foto’s zien. (her)~haar
+bezit~f~Dit is meneer De Vries en dat is ___ vrouw. (his)~zijn
+bezit~f~Sam, is dat ___ zus? (your)~jouw|je
+bezit~f~Ik heb een zus. ___ zus heet Kate. (my)~mijn
+bezit~f~Fatima’s ouders wonen ver. ___ huis is in Marokko. (their)~hun
+bezit~m~Wij hebben twee kinderen. ___ kinderen heten Adam en Noor.~Ons|Onze~1
+bezit~m~Wij wonen in een straat. ___ straat is gezellig.~Onze|Ons~0
+bezit~t~This is my family.~dit is mijn familie
+vraag~m~___ is die man op de foto? — Mijn opa.~Wie|Wat|Waar~0
+vraag~m~___ wonen je ouders? — In Marokko.~Wie|Waar|Wanneer~1
+vraag~m~___ broers heb je? — Twee.~Hoe|Hoeveel|Welke~1
+vraag~m~___ ziet je oom eruit? — Groot, met een baard.~Wat|Hoe|Waar~1
+vraag~m~___ foto is van het feest? — Die daar.~Welk|Welke~1
+vraag~f~___ drinkt meneer De Vries graag? (what)~wat
+vraag~o~hoe|oud|is|Noor~Hoe oud is Noor
+vraag~t~Who is that woman?~wie is die vrouw|wie is dat
+eris~m~___ een tafel bij Sam.~Er is|Er zijn~0
+eris~m~___ maar twee stoelen.~Er is|Er zijn~1
+eris~m~___ een slaapkamer boven.~Er is|Er zijn~0
+eris~m~De badkamer is ___. (upstairs)~beneden|boven~1
+eris~m~De bloemen staan ___ de tafel. (on)~op|onder|naast~0
+eris~m~Het kaartje ligt ___ de mat. (under)~op|onder|naast~1
+eris~m~Het toilet is ___ de slaapkamer. (next to)~tussen|naast|in~1
+eris~t~There are four chairs.~er zijn vier stoelen|er staan vier stoelen
+conj~f~Mijn huis is klein, ___ gezellig. (but)~maar
+conj~f~Tom neemt stoelen mee ___ Fatima brengt borden. (and)~en
+conj~f~Wil je thee ___ koffie? (or)~of
+conj~f~De koelkast is leeg, ___ Sam gaat naar de winkel. (so)~dus
+conj~f~Zet de taart in de koelkast, ___ het is warm. (because)~want
+conj~m~Which is correct?~Ik koop stoelen niet, want Tom heeft stoelen.|Ik koop geen stoelen, want Tom heeft stoelen.~1
+conj~o~want|de buren|komen|eten~Want de buren komen eten
+conj~t~The house is small but nice.~het huis is klein maar gezellig|het huis is klein, maar gezellig|het huis is klein maar leuk
+demo~m~___ soep kost vijf euro. (this, de soep)~Dit|Deze~1
+demo~m~___ restaurant is niet duur. (this, het restaurant)~Dit|Deze~0
+demo~m~___ pasta is lekker. (that, de pasta)~Dat|Die~1
+demo~m~___ glas is leeg. (that, het glas)~Dat|Die~0
+demo~f~Is ___ saus pittig? (this)~deze
+demo~f~Meneer De Vries schrijft op ___ servet. (that, het servet)~dat
+demo~f~___ zijn mijn buren. (those are)~dat
+demo~t~This table is free.~deze tafel is vrij
+getal~f~De soep kost ___ euro. (5)~vijf
+getal~f~De vis kost ___ euro. (16)~zestien
+getal~f~Dat is samen ___ euro. (44)~vierenveertig
+getal~f~Hier is ___ euro. (50)~vijftig
+getal~m~€9,50 = ?~negen euro vijftig|vijftig euro negen~0
+getal~m~Meneer De Vries is 70. ~zeventien|zeventig|zevenenzeventig~1
+getal~m~Which is right?~Het kost twee euro’s.|Het kost twee euro.~1
+getal~t~The wine costs eighteen euros.~de wijn kost achttien euro
+klok~m~De tandarts is om 9:15.~kwart voor negen|kwart over negen|kwart over tien~1
+klok~m~De les begint om 7:30.~half acht|half zeven|half negen~0
+klok~m~Het feest begint om 3:00.~drie uur|half drie~0
+klok~m~De afspraak is om 2:20.~tien voor half drie|tien over half drie~0
+klok~m~De trein gaat om 10:45.~kwart voor elf|kwart over elf~0
+klok~f~Hoe ___ is het? — Het is half vier.~laat
+klok~f~Het feest begint ___ drie uur.~om
+klok~t~It is half past two.~het is half drie
+tijd~m~Sam gaat ___ dinsdag naar de tandarts.~om|op~1
+tijd~m~Meneer De Vries is ___ juni jarig.~in|om~0
+tijd~m~De les is ___ half acht.~op|om~1
+tijd~m~Which is spelled correctly?~op Vrijdag|op vrijdag~1
+tijd~f~Na dinsdag komt ___.~woensdag
+tijd~f~De maand na mei is ___.~juni
+tijd~f~Sam is jarig ___ 3 mei.~op
+tijd~t~I have an appointment on Monday.~ik heb maandag een afspraak|op maandag heb ik een afspraak|ik heb een afspraak op maandag|ik heb op maandag een afspraak
+imp~f~(gaan) ___ rechtdoor tot het stoplicht.~ga
+imp~f~(nemen) ___ de eerste straat rechts.~neem
+imp~f~(lopen) ___ naar het park.~loop
+imp~f~(zoeken) ___ bij de bibliotheek.~zoek
+imp~m~Turn left.~Sla linksaf.|Sla rechtsaf.~0
+imp~m~Formal: Ask at the counter.~Vraag bij de balie.|Vraagt u bij de balie.~1
+imp~o~neem|de tweede straat|links~Neem de tweede straat links
+imp~t~Go straight on.~ga rechtdoor
+adje~f~Els draagt een ___ sjaal. (rood)~rode
+adje~f~Sam heeft een ___ huis. (klein)~klein
+adje~f~Dit is het ___ huis van Els. (groot)~grote
+adje~f~De ___ regenjas is warm. (geel)~gele
+adje~f~Sam draagt ___ schoenen. (nat)~natte
+adje~f~De jas is ___. (warm)~warm
+adje~f~Het is ___ weer. (koud)~koud
+adje~f~Meneer De Vries is een ___ man. (lief)~lieve
+graag~m~Fatima likes singing.~Fatima zingt graag.|Fatima graag zingt.~0
+graag~f~Els ___ van tuinieren. (houden)~houdt
+graag~f~Els kijkt ___ dan zingen. (rather)~liever
+graag~m~Zingen vind ik ___.~graag|leuk~1
+graag~m~De koekjes vind ik ___. (tasty)~lekker|graag~0
+graag~f~Sam zwemt ___ graag. (not)~niet
+graag~o~ik|fiets|graag~Ik fiets graag
+graag~t~I love music.~ik hou van muziek|ik houd van muziek
+objpron1~f~Sam gaat met ___ mee. (her: Fatima)~haar
+objpron1~f~Sam geeft ___ een koekje. (him)~hem
+objpron1~f~Meneer De Vries helpt ___. (me)~mij|me
+objpron1~f~Ik zal ___ om zeven uur ophalen. (you)~je|jou
+objpron1~f~Kom je met ___ mee? (us)~ons
+objpron1~f~Mag ik ___ iets vragen? (you, formal)~u
+objpron1~m~Do you know him?~Ken je hem?|Ken je hij?~0
+objpron1~t~I see her.~ik zie haar
+tmp~o~elke dag|ik|werk|in het ziekenhuis~Ik werk elke dag in het ziekenhuis|Elke dag werk ik in het ziekenhuis
+tmp~o~woensdag|heb|ik|les~Woensdag heb ik les|Ik heb woensdag les
+tmp~m~Which is correct?~Sam werkt vier dagen in Utrecht.|Sam in Utrecht werkt vier dagen.~0
+tmp~m~Which is correct?~Vroeger meneer De Vries was leraar.|Vroeger was meneer De Vries leraar.~1
+tmp~m~Which is correct?~Ik lunch om één uur in de kantine.|Ik lunch in de kantine om één uur.~0
+tmp~f~Meneer De Vries helpt mij ___. (now)~nu
+tmp~f~Mijn collega’s zijn ___ aardig. (also)~ook
+tmp~t~On Monday I work at home.~op maandag werk ik thuis|maandag werk ik thuis|ik werk op maandag thuis|ik werk maandag thuis
+formeel~m~The letter from the town hall says:~U woont in Utrecht.|Je woont in Utrecht.~0
+formeel~m~At the counter you say:~Mag ik je iets vragen?|Mag ik u iets vragen?~1
+formeel~f~___ u een afspraak? (hebben)~hebt|heeft
+formeel~f~___ u dat herhalen? (kunnen)~kunt
+formeel~f~Neemt u ___ paspoort mee. (your, formal)~uw
+formeel~m~You talk to Els, your neighbour:~Kom je ook?|Komt u ook?~0
+formeel~m~A formal letter ends with:~Groetjes|Met vriendelijke groet~1
+formeel~t~What is your address? (formal)~wat is uw adres
+refl1~f~Ik voel ___ niet lekker.~me|mij
+refl1~f~Hoe voelt u ___?~zich|u
+refl1~f~Sam voelt ___ ziek.~zich
+refl1~f~Voel jij ___ al beter?~je
+refl1~f~Wij wassen ___.~ons
+refl1~f~Fatima’s kinderen kleden ___ aan.~zich
+refl1~m~Sam rests well.~Sam rust goed uit.|Sam uitrust goed.~0
+refl1~t~I feel ill.~ik voel me ziek|ik voel mij ziek
+perf1~f~Sam heeft een cadeau ___. (kopen)~gekocht
+perf1~f~Wij hebben eerst ___. (zingen)~gezongen
+perf1~f~Daarna hebben we taart ___. (eten)~gegeten
+perf1~f~Meneer De Vries heeft een tekening ___. (maken)~gemaakt
+perf1~f~Noor heeft haar cadeaus ___. (uitpakken)~uitgepakt
+perf1~m~Meneer De Vries ___ naar huis gegaan.~heeft|is~1
+perf1~m~Sam ___ een briefje geschreven.~heeft|is~0
+perf1~t~I have bought a present.~ik heb een cadeau gekocht
+zullen~f~___ we een straatfeest organiseren? (shall)~zullen
+zullen~f~Tom ___ koken. (going to)~gaat
+zullen~f~Els en Tom ___ de tafels zetten. (going to)~gaan
+zullen~f~___ ik je helpen? (offer)~zal
+zullen~m~Shall we start at four?~Zullen we om vier uur beginnen?|Zullen om vier uur we beginnen?~0
+zullen~o~Fatima|gaat|met de kinderen|zingen~Fatima gaat met de kinderen zingen
+zullen~o~zullen we|koffie|drinken~Zullen we koffie drinken
+zullen~t~I am going to write a card.~ik ga een kaart schrijven`.split('\n').forEach(r => {
+    const [id, k, q, a, i] = r.split('~');
+    (by[id] = by[id] || []).push(k === 'm' ? ['m', q.trim(), a, +i, ''] : [k, q, a, '']);
+  });
+  for (const id in by) { const l = grammar.find(x => x.id === id); if (l) l.ex = by[id]; else console.warn('no lesson', id); }
+}
+/* the long transcript quiz under a teacher video opens only when asked for */
+{
+  const fold = () => { const main = document.querySelector('#main'); if (!main) return;
+    main.querySelectorAll('h3, h4, b').forEach(h => { if (!/Listening quiz made from this video/.test(h.textContent)) return;
+      const box = h.closest('.card') || h.parentElement; if (!box || box === main || box.dataset.folded) return; box.dataset.folded = '1';
+      const d = document.createElement('details'); d.className = 'vquiz'; const sum = document.createElement('summary'); sum.textContent = 'Video quiz';
+      box.before(d); d.append(sum, box); }); };
+  new MutationObserver(fold).observe(document.querySelector('#main'), { childList: true, subtree: true });
+}
 
 checkUnitGrammar();
 route();
