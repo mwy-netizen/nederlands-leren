@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Double · phone</title>
+<style>
+:root{--ink:#14213d;--cream:#fbf6ee;--orange:#c2410c;--blue:#2f56a6;--muted:#5f667a;--line:#e6ddce;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Plus Jakarta Sans",system-ui,sans-serif;background:linear-gradient(135deg,#efe7da,#dfe6f2);color:var(--ink);height:100dvh;display:flex;justify-content:center;align-items:center}
+#app{width:100%;max-width:440px;height:100%;max-height:860px;background:var(--cream);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:520px){#app{height:calc(100% - 32px);border-radius:32px;box-shadow:0 30px 60px rgba(15,20,36,.22)}}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 20px 4px}.top .x{font-size:20px;color:var(--muted);padding:4px}
+.bar{flex:1;display:flex;gap:5px}.bar i{flex:1;height:5px;border-radius:9px;background:var(--line)}.bar i.on{background:var(--orange)}
+.body{flex:1;min-height:0;overflow:auto;padding:8px 20px 12px;display:flex;flex-direction:column;gap:10px}
+.foot{padding:8px 20px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-top:6px}
+h1{font-size:30px;letter-spacing:-.6px}h2{font-size:25px;letter-spacing:-.5px;line-height:1.2}
+.muted{color:var(--muted);font-size:14px;line-height:1.45}
+.cta{width:100%;background:var(--orange);color:#fff;font-weight:700;border-radius:16px;padding:15px;box-shadow:0 8px 18px rgba(194,65,12,.28)}
+.ghost{color:var(--muted);font-weight:700;padding:8px}
+.card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 24px rgba(20,33,61,.08)}
+.hero{position:relative;flex:none}.hero svg{display:block;width:100%;height:240px}
+.hero div{text-shadow:0 2px 10px #0c1020;position:absolute;left:22px;top:18px;color:#fff}.hero .eyebrow{color:#fff;opacity:.85}
+.ep{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border-radius:18px;padding:13px 14px;box-shadow:0 6px 18px rgba(20,33,61,.07)}
+.ep b{display:block}.dot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#eee6d8;font-size:14px}
+.ep.done .dot{background:#2e7d4f;color:#fff}.ep.now .dot{background:var(--orange);color:#fff}
+.who{display:flex;align-items:center;gap:12px}.who svg{flex:none;border-radius:50%}
+.say{font-size:21px;font-weight:600;line-height:1.55}
+.w{border-radius:5px;padding:0 1px;cursor:pointer;border-bottom:2px dotted #c9bfae}
+.gl{min-height:22px;font-weight:700;color:var(--blue);font-size:14px}
+.round{width:60px;height:60px;border-radius:50%;background:var(--blue);color:#fff;font-size:20px;align-self:center;flex:none;box-shadow:0 10px 22px rgba(47,86,166,.3)}
+.opt{width:100%;text-align:left;background:#fff;border-radius:16px;padding:14px 16px;font-weight:600;border:2px solid transparent;box-shadow:0 4px 14px rgba(20,33,61,.06)}
+.opt.yes{border-color:#2e7d4f;background:#eef8f1}.opt.no{border-color:var(--orange);background:#fdeee6}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .opt{width:auto;padding:10px 16px}
+.gap{display:inline-block;min-width:80px;border-bottom:2px solid var(--orange);text-align:center;color:var(--blue)}
+input,textarea{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;resize:none}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1;min-width:0}
+.mic{flex:none;width:50px;height:50px;border-radius:50%;background:var(--orange);color:#fff;font-size:20px}.mic.live{box-shadow:0 0 0 7px rgba(194,65,12,.2)}
+.send{flex:none;background:var(--blue);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700}
+.fb{border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.5;background:#fff4df;border:1px solid #f0d49a}.fb.good{background:#eaf6ee;border-color:#bfdfca}
+.b{max-width:85%;padding:11px 15px;border-radius:19px;font-size:16px;line-height:1.45}
+.them{background:#fff;align-self:flex-start;border-bottom-left-radius:6px;box-shadow:0 4px 14px rgba(20,33,61,.07)}.me{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.goal{align-self:center;font-size:14px;font-weight:700;color:var(--blue);background:#e8eefb;border-radius:99px;padding:8px 14px;text-align:center}
+.art{display:block;width:100%;height:110px;flex:none;border-radius:18px}
+.prose{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.55}
+.cover{align-self:flex-end;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em}.cover b{color:var(--orange);letter-spacing:.15em}
+.tabs{display:flex;gap:8px}.tabs button{flex:1;padding:9px;border-radius:12px;font-weight:700;background:#eee6d8;color:var(--muted)}.tabs button.on{background:var(--ink);color:#fff}
+.opt small{display:block;font-weight:400;color:var(--muted)}
+.doc{background:#fffdf7;border:1px solid var(--line);border-radius:8px;padding:24px 20px;transform:rotate(-1deg);box-shadow:0 14px 30px rgba(20,33,61,.12);font-size:20px;line-height:1.7;color:#1f6b45}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let done = {};
+let flags = {}, clues = [];
+try { done = JSON.parse(localStorage.getItem('double-phone')) || {}; flags = JSON.parse(localStorage.getItem('double-phone-flags')) || {}; clues = JSON.parse(localStorage.getItem('double-phone-clues')) || []; } catch (e) { }
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+
+/* ---------- pictures ---------- */
+const face = (skin, hair, shirt, long, s = 52) => `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="${shirt}" opacity=".22"/><path d="M7 48c2-12 10-16 17-16s15 4 17 16z" fill="${shirt}"/>${long ? `<path d="M11 24c0-22 26-22 26 0l2 16H9z" fill="${hair}"/>` : ''}<ellipse cx="24" cy="21" rx="10.5" ry="12" fill="${skin}"/><path d="M13 19c0-15 22-15 22 0-5-1-9-4-10-7-3 4-8 6-12 7z" fill="${hair}"/><circle cx="20" cy="22" r="1.5"/><circle cx="28" cy="22" r="1.5"/><path d="M20 27q4 3 8 0" stroke="#8a3f30" stroke-width="1.4" fill="none"/></svg>`;
+const FACE = { Officer: face('#c98f6b', '#2b1c16', '#14213d', false), Robin: face('#f1c6a6', '#c98a3a', '#6a5a8c', true), Metin: face('#e8b592', '#3b2a22', '#2f56a6', false),
+  'Mevrouw Visser': face('#efc9ae', '#b9b6b3', '#b4533c', true), Joost: face('#b97f58', '#1d1512', '#c8902f', false) };
+/* a small backdrop for each place */
+const ART = (() => {
+  const box = (bg, g) => `<svg class="art" viewBox="0 0 390 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="390" height="110" fill="${bg}"/>${g}</svg>`;
+  const r = (x, y, w, h, f, x2 = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${x2}/>`, c = (x, y, q, f) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
+  const rain = [...Array(36)].map((_, i) => `<path d="M${(i * 47) % 390} ${(i * 29) % 90}l-5 14" stroke="#cfe0ff" stroke-opacity=".35"/>`).join('');
+  const cat = (x, y) => `<g fill="#14121c" transform="translate(${x} ${y})"><ellipse cx="0" cy="16" rx="13" ry="12"/><circle r="9"/><path d="M-9-2l1-12 8 7M9-2l-1-12-8 7"/><path d="M11 24q18 2 12-18" stroke="#14121c" stroke-width="4" fill="none"/><circle cx="-3" cy="-1" r="1.6" fill="#ffd24a"/><circle cx="3" cy="-1" r="1.6" fill="#ffd24a"/></g>`;
+  return {
+    airport: box('#1f2b4d', [0, 1, 2, 3, 4].map(i => r(12 + i * 78, 14, 66, 58, '#31446f')).join('') + '<path d="M70 46l70-6 22-18 9 1-10 18 34-2 8-9 6 1-4 17-135 5z" fill="#e9eefc"/>' + r(0, 82, 390, 28, '#c9bfae') + r(250, 58, 70, 30, '#8c5a3c') + c(285, 44, 12, '#c98f6b')),
+    car: box('#172040', r(0, 70, 390, 40, '#232a3f') + '<path d="M100 78q12-34 60-34h50q34 4 52 30l30 8v14H98z" fill="#b4533c"/><path d="M150 52h30v22h-48zM188 52h22q20 4 32 22h-54z" fill="#ffd98a"/>' + c(140, 96, 13, '#0c0f1d') + c(258, 96, 13, '#0c0f1d') + rain),
+    house: box('#2a2440', r(120, 30, 150, 80, '#6a5a8c') + '<path d="M110 32l85-28 85 28z" fill="#3d3157"/>' + r(138, 46, 32, 30, '#ffd98a') + r(220, 46, 32, 30, '#ffd98a') + r(182, 66, 26, 44, '#2a1d2a') + cat(154, 56)),
+    bedroom: box('#1b1a30', r(20, 14, 70, 52, '#34406a') + c(70, 30, 9, '#fbeecb') + r(130, 56, 200, 30, '#b95c40') + r(130, 40, 54, 20, '#f4ece0') + r(130, 86, 8, 18, '#4a2f22') + r(322, 86, 8, 18, '#4a2f22') + r(226, 90, 22, 13, '#9ad0ff')),
+    kitchen: box('#f3dfb6', r(0, 74, 390, 36, '#8c5a3c') + r(30, 14, 90, 46, '#a9c8e8') + '<path d="M180 76l60-30 8 28z" fill="#f4c542"/>' + c(214, 66, 4, '#c8902f') + c(232, 68, 3, '#c8902f') + r(280, 52, 26, 24, '#2f56a6') + cat(350, 50)),
+    street: box('#8fb3d9', [['#b4533c', 0], ['#2f6f6a', 78], ['#c8902f', 156], ['#6a5a8c', 234], ['#3f6390', 312]].map(([f, x]) => r(x, 36, 78, 66, f) + `<path d="M${x} 36l39-28 39 28z" fill="${f}"/>` + r(x + 14, 48, 18, 22, '#f4ece0') + r(x + 46, 48, 18, 22, '#f4ece0')).join('') + r(0, 100, 390, 10, '#27304c')),
+    bakery: box('#7a4a2e', r(0, 76, 390, 34, '#4a2f22') + [40, 110, 180].map(x => `<ellipse cx="${x}" cy="64" rx="30" ry="15" fill="#e0a55c"/><path d="M${x - 14} 56l8 12M${x} 54l8 12M${x + 14} 56l6 10" stroke="#a96f32" stroke-width="3"/>`).join('') + r(250, 16, 110, 34, '#f4ece0') + r(262, 26, 86, 4, '#7a4a2e') + r(262, 36, 60, 4, '#7a4a2e')),
+    bridge: box('#131c38', c(320, 26, 14, '#fbeecb') + r(0, 74, 390, 36, '#22365e') + '<path d="M0 66h390v10H330q-30 22-60 0H180q-30 22-60 0H30z" fill="#0c0f1d"/>' + r(70, 26, 4, 40, '#0c0f1d') + c(72, 24, 7, '#ffd98a') + c(214, 46, 6, '#05060c') + r(208, 50, 12, 18, '#05060c') + r(0, 90, 390, 2, '#fbeecb', 'opacity=".15"'))
+  };
+})();
+function street() {
+  const H = [[6, 128, '#b4533c'], [70, 108, '#2f6f6a'], [134, 150, '#c8902f'], [198, 118, '#6a5a8c'], [262, 138, '#b95c40'], [326, 104, '#3f6390']];
+  let g = '<svg viewBox="0 -40 390 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#172a55"/><stop offset="1" stop-color="#8a7690"/></linearGradient></defs><rect y="-40" width="390" height="270" fill="url(#sky)"/><circle cx="335" cy="10" r="15" fill="#fbeecb"/>';
+  H.forEach(([x, h, c], i) => {
+    const top = 210 - h;
+    g += `<path d="M${x} ${top}L${x + 29} ${top - 26}L${x + 58} ${top}V210H${x}z" fill="${c}"/>`;
+    for (let r = 0; r < Math.floor((h - 40) / 30); r++) for (let k = 0; k < 2; k++) g += `<rect x="${x + 10 + k * 25}" y="${top + 12 + r * 30}" width="13" height="19" rx="2" fill="${(i + r + k) % 3 ? '#33466b' : '#ffd98a'}"/>`;
+    g += `<path d="M${x + 20} 210v-22a9 9 0 0 1 18 0v22z" fill="#2a1d2a"/>`;
+  });
+  return g + '<rect y="210" width="390" height="20" fill="#27304c"/></svg>';
+}
+
+/* ---------- voice and microphone ---------- */
+let TTS = null, DIC = null, sink = null;
+const hasSS = 'speechSynthesis' in window;
+if (window.claude && claude.use) {
+  claude.use('tts').then(t => { TTS = t; }).catch(() => { });
+  claude.use('dictation').then(d => {
+    if (!d) return; DIC = d;
+    d.onPartial(({ text }) => sink && sink.partial(text)); d.onFinal(({ text }) => sink && sink.final(text));
+    d.onState(({ state }) => { const m = $('.mic'); if (m) m.classList.toggle('live', state !== 'idle'); });
+  }).catch(() => { });
+}
+function speak(text) {
+  if (TTS) return TTS.speak(text, { language: 'nl-NL', rate: .9 }).catch(() => { });
+  if (hasSS) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'nl-NL'; u.rate = .9; speechSynthesis.speak(u); }
+}
+
+/* ---------- marking ---------- */
+const clean = v => String(v).toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?;:"“”()…-]/g, ' ').replace(/\s+/g, ' ').trim();
+/* Many ways to say it: an answer passes when it is made of accepted phrases plus polite filler, with at least one accepted phrase. */
+const FILLER = /^(?:nee|ja|sorry|pardon|oh|o|hé|hoor|nou|maar|dus|eigenlijk|wel|nu|hallo|hoi|dag|goedemorgen|robin|dank je wel|dank je|dankjewel|bedankt|en jij)$/;
+function said(q, t) {
+  if (!q.ways) return false;
+  const core = new RegExp(`^(?:${q.ways})$`), w = t.split(' '), seen = {};
+  const go = (i, hit) => {
+    if (i === w.length) return hit;
+    if (seen[i + ':' + hit] !== undefined) return seen[i + ':' + hit];
+    for (let j = w.length; j > i; j--) { const part = w.slice(i, j).join(' '), c = core.test(part); if ((c || FILLER.test(part)) && go(j, hit || c)) return seen[i + ':' + hit] = true; }
+    return seen[i + ':' + hit] = false;
+  };
+  return go(0, false);
+}
+/* one word slightly off: say which one */
+function distance(a, b) {
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; }
+  return row[b.length];
+}
+function nearMiss(q, t) {
+  if (!q.model) return null;
+  const want = clean(q.model).split(' ');
+  for (const w of t.split(' ')) {
+    if (w.length < 4 || want.includes(w)) continue;
+    const m = want.find(x => x.length >= 4 && distance(w, x) <= (x.length >= 8 ? 2 : 1));
+    if (m) return { msg: `Almost. Check “${w}”: here you need “${m}”.`, hint: '' };
+  }
+  return null;
+}
+/* an obvious typo (two letters swapped, or one letter off in a long word) passes, with the spelling shown */
+let typo = '';
+function untypo(model, t) {
+  const want = clean(model || '').split(' '), fixed = [];
+  const out = t.split(' ').map(w => {
+    if (w.length < 3 || want.includes(w) || GLOSS[w]) return w;
+    const x = want.find(x => x.length === w.length && [...w].some((c, i) => i && w.slice(0, i - 1) + w[i] + w[i - 1] + w.slice(i + 1) === x))
+      || want.find(x => w.length >= 6 && distance(w, x) === 1 && !/^[tn]?$/.test(x.length > w.length ? x.replace(w, '') : w.replace(x, '')));
+    if (x) fixed.push(x);
+    return x || w;
+  }).join(' ');
+  typo = fixed.length ? `Small typo: it’s “${fixed.join('”, “')}”.` : '';
+  return out;
+}
+function mark(q, raw) {
+  const t = untypo(q.model, clean(raw));
+  if (!t) return { msg: 'Write or say your answer first.', hint: '' };
+  let m = /\bik (woont|komt|werkt|heet+t|hebt|heeft|bent|is|spreekt|leert|woons)\b/.exec(t);
+  if (m) return { msg: `With “ik” you can’t say “${m[1]}”.`, hint: 'ik ben · ik heb · ik kom · ik woon · ik werk' };
+  if (/\bniet (een|lamp|stoelen)\b/.test(t)) return { msg: 'Use “geen” to say you don’t have a thing.', hint: 'geen lamp · geen stoelen' };
+  if (/\bkom van\b/.test(t)) return { msg: 'For your country, use “komen uit”.', hint: 'Ik kom uit …' };
+  if ((q.ok && q.ok.test(t)) || said(q, t)) return null;
+  if (/\b(als|ben)( een)? verpleegkunde\b/.test(t)) return { msg: 'Almost. “Verpleegkunde” is nursing, the subject. A nurse is a “verpleegkundige”.', hint: '' };
+  const near = nearMiss(q, t); if (near) return near;
+  return { msg: 'I didn’t follow that. Try saying it another way.', hint: q.hint };
+}
+
+/*CONTENT*/
+
+/* ---------- screens ---------- */
+let E = 0, I = 0, S = {}, U = null;
+function home() {
+  sink = null; S = {};
+  const now = EPS.findIndex((e, i) => !done[i]);
+  if (U === null) U = now < 0 ? 0 : EPS[now].unit;
+  app.innerHTML = `<div class="hero">${street()}<div><p class="eyebrow">A1 · a mystery in Dutch</p><h1>The Double</h1></div></div>
+  <div class="body"><div class="tabs">${UNITS.map((u, k) => `<button class="${k === U ? 'on' : ''}" data-u="${k}">${k + 1} · ${u}</button>`).join('')}</div>${EPS.map((e, i) => e.unit !== U ? '' : `<button class="ep ${done[i] ? 'done' : i === now ? 'now' : ''}" data-ep="${i}"><span class="dot">${done[i] ? '✓' : i + 1}</span><span><b>${e.title}</b><span class="muted">${e.goal}</span></span></button>`).join('')}</div>
+  <div class="foot"><button class="cta" data-ep="${now < 0 ? 0 : now}">${now < 0 ? 'Play again' : now ? 'Continue the story' : 'Start the story'}</button>${clues.length ? `<button class="ghost" data-a="file">🗂 Case file (${clues.length})</button>` : ''}</div>`;
+}
+function file(k = clues.length - 1) {
+  const c = clues[k]; S = { clue: k };
+  app.innerHTML = `<div class="top"><button class="x" data-a="home" aria-label="Close">✕</button><div class="bar">${clues.map((x, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div></div><div class="body">${head(`Case file · ${k + 1} of ${clues.length}`, c.title)}<div class="doc">${words(c.nl)}</div><p class="gl" aria-live="polite"></p><p class="muted">${c.en}</p></div><div class="foot"><div class="row"><button class="ghost" data-a="hear">▶ Hear it</button><span style="flex:1"></span><button class="ghost" data-a="prev" ${k ? '' : 'disabled style="opacity:.3"'}>‹ Older</button><button class="ghost" data-a="newer" ${k < clues.length - 1 ? '' : 'disabled style="opacity:.3"'}>Newer ›</button></div></div>`;
+}
+function frame(body, foot) {
+  const n = EPS[E].steps.length;
+  app.innerHTML = `<div class="top"><button class="x" data-a="home" aria-label="Close">✕</button><div class="bar">${EPS[E].steps.map((s, i) => skipped(s) ? '' : `<i class="${i <= I ? 'on' : ''}"></i>`).join('')}</div></div><div class="body">${body}</div><div class="foot">${foot || ''}</div>`;
+}
+const next = (label = 'Continue') => `<button class="cta" data-a="next">${label}</button>`;
+const head = (kicker, title) => `<p class="eyebrow">${kicker}</p><h2>${title}</h2>`;
+const words = s => s.split(' ').map(w => { const k = clean(w); return GLOSS[k] ? `<span class="w" tabindex="0" data-w="${k}">${esc(w)}</span>` : esc(w); }).join(' ');
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+function open(i) { E = i; I = 0; S = {}; U = EPS[i].unit; render(); }
+function render() {
+  sink = null; if (DIC && DIC.active()) DIC.stop().catch(() => { });
+  const s = EPS[E].steps[I];
+  if (s.t === 'listen') {
+    if (S.k === undefined) { S.k = 0; speak(s.lines[0][1]); }
+    const k = S.k, [who, line] = s.lines[k];
+    frame(`${head(`Listen · ${k + 1} of ${s.lines.length}`, s.title)}<div class="card"><div class="who">${FACE[who]}<b>${who === 'Metin' ? 'Metin (you)' : who}</b></div><p class="say" style="margin-top:14px">${words(line)}</p><p class="gl" aria-live="polite"></p></div><button class="round" data-a="play" aria-label="Play the sentence">▶</button><p class="muted" style="text-align:center">Tap a word to see what it means</p>`,
+      `<button class="cta" data-a="line">${k + 1 < s.lines.length ? 'Next line' : 'Continue'}</button>`);
+  } else if (s.t === 'ask') {
+    S.o = S.o || shuffle(s.opts);
+    frame(`${head('Check', s.q)}${S.o.map(o => `<button class="opt ${S.pick === o ? (o === s.opts[0] ? 'yes' : 'no') : ''}" data-o="${esc(o)}">${o}</button>`).join('')}${S.pick ? `<div class="fb ${S.pick === s.opts[0] ? 'good' : ''}">${S.pick === s.opts[0] ? s.why : 'Not that one. Try again.'}</div>` : ''}`);
+    if (S.pick === s.opts[0]) auto();
+  } else if (s.t === 'gap') {
+    S.o = S.o || shuffle([s.right, ...s.others]);
+    const ok = S.pick === s.right;
+    frame(`${head('Words', 'Fill the gap')}<div class="card"><p class="say">${s.before} <span class="gap">${ok ? s.right : '&nbsp;'}</span>${s.after}</p><p class="muted" style="margin-top:8px">${s.en}</p></div><div class="chips">${S.o.map(o => `<button class="opt ${S.pick === o ? (ok ? 'yes' : 'no') : ''}" data-o="${o}">${o}</button>`).join('')}</div>${S.pick && !ok ? `<div class="fb">“${S.pick}” means “${GLOSS[S.pick] || S.pick}”. Try another.</div>` : ''}`);
+    if (ok) auto();
+  } else if (s.t === 'tip') {
+    frame(`${head('One thing to notice', s.title)}${s.rows.map(r => `<div class="card say">${r}</div>`).join('')}`, next('Try it'));
+  } else if (s.t === 'doc') {
+    frame(`${head('Read', s.title)}<div class="doc">${s.text}</div>`, next());
+  } else if (s.t === 'scene') {
+    frame(`${ART[s.art]}${head(s.kicker, s.title)}<div class="prose">${s.text}</div>`, next(s.go));
+  } else if (s.t === 'choose') {
+    const p = S.pick === undefined ? null : s.opts[S.pick];
+    frame(`${head('Your move', s.title)}<div class="b them">${words(s.them)}</div><p class="gl" aria-live="polite"></p>${p ? `<div class="b me">${p.nl}</div><p class="muted" style="text-align:right">${p.en}</p><div class="prose">${p.then}</div>` : ''}`,
+      p ? next() : s.opts.map((o, k) => `<button class="opt" data-c="${k}">${o.nl}</button>`).join(''));
+  } else if (s.t === 'clue') {
+    if (!clues.some(c => c.title === s.title)) { clues.push({ title: s.title, nl: s.nl, en: s.en }); save('double-phone-clues', clues); }
+    frame(`${head('New in your case file', s.title)}<div class="doc">${words(s.nl)}</div><p class="gl" aria-live="polite"></p><p class="muted">${s.en}</p>`, next('Keep it'));
+  } else if (s.t === 'talk') talkScreen(s);
+  else if (s.t === 'write') {
+    frame(`${head('Write', s.title)}<p class="muted">${s.task}</p><textarea id="in" rows="4" aria-label="Your text" placeholder="Schrijf hier…">${esc(S.v || '')}</textarea>${S.fb ? `<div class="fb ${S.ok ? 'good' : ''}">${S.fb}</div>` : ''}`,
+      S.ok ? (S.auto ? '' : next()) : `<button class="cta" data-a="check">Check</button>${S.n > 1 ? '<button class="ghost" data-a="skip">Show an example and move on</button>' : '<button class="ghost" data-a="next">Skip</button>'}`);
+    if (!S.ok) ready(); else if (S.auto) auto();
+  } else {
+    const ok = !S.weak && !EPS[E].weak;
+    if (ok) { done[E] = 1; save('double-phone', done); }
+    frame(`${ART[s.art]}${head(`End of episode ${E + 1} of ${EPS.length}`, s.title)}<div class="prose">${s.text}</div>${ok ? '' : '<div class="fb">Some answers needed showing, so this episode isn’t ticked yet. Play it again when you like.</div>'}`,
+      `${E + 1 < EPS.length ? `<button class="cta" data-ep="${E + 1}">Next episode</button>` : ''}<button class="ghost" data-a="home">All episodes</button>`);
+  }
+}
+function talkScreen(s) {
+  const C = S.c = S.c || { i: 0, log: [], n: 0, good: 0, hint: 0, slips: 0 };
+  const cover = s.cover ? `<p class="cover">YOUR COVER <b>${'●'.repeat(Math.max(0, 3 - C.slips))}${'○'.repeat(Math.min(3, C.slips))}</b></p>` : '';
+  const t = s.turns[C.i];
+  if (!t) {
+    const ok = C.good >= s.turns.length * .8; if (!ok) EPS[E].weak = true;
+    const last = C.log.slice(-2).map(([x, y]) => `<div class="b them">${x}</div><div class="b me">${esc(y)}</div>`).join('');
+    frame(`${last}<div class="b them">${C.slips && s.shaky ? s.shaky : s.bye}</div><div class="fb ${ok ? 'good' : ''}" style="margin-top:8px">${ok ? '<b>Good job!</b> Nicely handled.' : '<b>Good try!</b> Have another go and see how much you can say on your own.'}</div>`, ok ? next() : '<button class="cta" data-a="again">Try the conversation again</button><button class="ghost" data-a="next">Continue</button>');
+    const end = app.querySelector('.body'); end.scrollTop = end.scrollHeight;
+    return;
+  }
+  const help = s.free ? '' : C.hint ? `<p class="muted" style="text-align:center">${C.hint > 1 ? t.model : t.hint}</p>` : '';
+  frame(`${cover}${C.log.slice(-2).map(([a, b]) => `<div class="b them">${a}</div><div class="b me">${esc(b)}</div>`).join('')}${C.note ? `<p class="muted" style="text-align:right">${C.note}</p>` : ''}<div class="b them">${t.them}</div>${C.fb ? `<div class="fb">${esc(C.fb.msg)}${C.fb.hint && !s.free ? ' ' + esc(C.fb.hint) : ''}</div>` : ''}`,
+    `<div class="goal">${t.goal}</div>${help}<div class="row">${DIC ? '<button class="mic" data-a="mic" aria-label="Speak">🎤</button>' : ''}<input id="in" aria-label="Your answer" autocomplete="off" placeholder="${DIC ? 'Speak or type…' : 'Type your answer…'}" value="${esc(C.v || '')}"><button class="send" data-a="send">Send</button></div>
+    <div class="row" style="justify-content:space-between"><button class="ghost" data-a="play">▶ Hear it</button><button class="ghost" data-a="pass">Skip</button>${C.n > 1 ? '<button class="ghost" data-a="give">Show the answer</button>' : s.free ? '' : `<button class="ghost" data-a="hint">${C.hint > 1 ? 'Use this answer' : 'Hint'}</button>`}</div>`);
+  const b = app.querySelector('.body'); b.scrollTop = b.scrollHeight;
+  ready();
+}
+/* the answer box is ready to type in; on touch screens only after you have typed once, so the keyboard does not cover the mic */
+let typed = false;
+function ready() {
+  const i = $('#in'); if (!i || !(typed || matchMedia('(pointer:fine)').matches)) return;
+  i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length);
+}
+/* a right answer moves on by itself */
+function auto() { if (S.going) return; const mine = S; mine.going = true; setTimeout(() => { if (S === mine) step(); }, 750); }
+/* a step can depend on an earlier choice; with no choice made yet, neither version shows */
+const skipped = s => (s.if && flags[s.if] !== true) || (s.unless && flags[s.unless] !== false);
+function step() { do I++; while (skipped(EPS[E].steps[I])); S = { weak: S.weak }; render(); }
+const A = {
+  home, file: () => file(), prev: () => file(S.clue - 1), newer: () => file(S.clue + 1), hear: () => speak(clues[S.clue].nl.replace(/<[^>]+>/g, ' ')),
+  next: () => { const s = EPS[E].steps[I]; if (s.t === 'write' && !S.ok) EPS[E].weak = true; step(); },
+  play: () => { const s = EPS[E].steps[I]; speak(s.t === 'listen' ? s.lines[S.k][1] : s.turns[S.c.i].them); },
+  line: () => { const s = EPS[E].steps[I]; if (S.k + 1 < s.lines.length) { S.k++; render(); speak(s.lines[S.k][1]); } else step(); },
+  hint: () => { if (S.c.hint > 1) return A.give(); S.c.v = $('#in').value; S.c.hint++; render(); },
+  send: () => {
+    const C = S.c, t = EPS[E].steps[I].turns[C.i], v = $('#in').value, r = mark(t, v);
+    if (r) { C.fb = r; C.v = v; C.n++; if (C.n === 2) C.slips++; return render(); }
+    if (C.n < 2 && C.hint < 2) C.good++;
+    C.log.push([t.them, v.trim()]); Object.assign(C, { i: C.i + 1, n: 0, hint: 0, fb: null, v: '', note: typo }); render();
+  },
+  pass: () => { const C = S.c; C.slips++; const t = EPS[E].steps[I].turns[C.i]; C.log.push([t.them, '…']); Object.assign(C, { i: C.i + 1, n: 0, hint: 0, fb: null, v: '', note: '' }); render(); },
+  give: () => { const C = S.c; if (C.n < 2) C.slips++; const t = EPS[E].steps[I].turns[C.i]; C.log.push([t.them, t.model]); Object.assign(C, { i: C.i + 1, n: 0, hint: 0, fb: null, v: '', note: '' }); render(); },
+  again: () => { EPS[E].weak = false; S.c = null; render(); },
+  mic: () => {
+    if (!DIC) return;
+    if (DIC.active()) return DIC.stop().catch(() => { });
+    const input = $('#in'); let got = '';
+    sink = { partial: x => { input.value = got + x; }, final: x => { got += x; input.value = got.trim(); } };
+    DIC.start({ language: 'nl' }).catch(() => { });
+  },
+  check: () => {
+    const s = EPS[E].steps[I], v = $('#in').value, r = mark({ ok: /./ }, v), t = untypo(s.model, clean(v));
+    const miss = s.need.filter(([re]) => !re.test(t)).map(x => x[1]);
+    S.v = v; S.n = (S.n || 0) + 1; S.ok = !r && !miss.length; S.auto = S.ok && !typo;
+    S.fb = r ? `${r.msg} ${r.hint}` : miss.length ? `Still missing: ${miss.join(' and ')}.` : `That does the job. ${typo}`;
+    render();
+  },
+  skip: () => { const s = EPS[E].steps[I]; EPS[E].weak = true; S.ok = true; S.v = s.model; S.fb = `Example: ${s.model}`; render(); }
+};
+app.addEventListener('click', ev => {
+  const w = ev.target.closest('[data-w]');
+  if (w) { $('.gl').textContent = `${w.dataset.w}: ${GLOSS[w.dataset.w]}`; return; }
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.ep !== undefined) { EPS[+b.dataset.ep].weak = false; open(+b.dataset.ep); }
+  else if (b.dataset.u !== undefined) { U = +b.dataset.u; home(); }
+  else if (b.dataset.c !== undefined) { S.pick = +b.dataset.c; const s = EPS[E].steps[I]; flags[s.flag] = S.pick === 0; save('double-phone-flags', flags); render(); }
+  else if (b.dataset.o !== undefined) { S.pick = b.dataset.o; render(); }
+  else if (A[b.dataset.a]) A[b.dataset.a]();
+});
+app.addEventListener('input', () => { typed = true; });
+app.addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter') return;
+  if (ev.target.matches('input#in')) { ev.preventDefault(); if (!ev.repeat) A.send(); }
+  else if (ev.target.dataset.w) ev.target.click();
+});
+window.__eps = EPS; window.__mark = mark;
+home();
+</script>
+</body>
+</html>
