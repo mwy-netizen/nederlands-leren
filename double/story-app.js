@@ -7,7 +7,7 @@
      { say, model, ok, then: [who,nl,en] }   answer yourself, typed or spoken
      { clue: [id, nl, en] }              goes into the dossier
      { trustIf: n, hi: beat, lo: beat }  the story remembers what you chose */
-  const EPS = { u1: { no: 1, title: 'The Wrong Name', end: 'Episode 2 · The Right Coffee', scenes: {
+  const EPS = { u1: { no: 1, title: 'The Wrong Name', end: 'Episode 2 · Tea, Please', clues: 4, over: ['Robin knows. What Robin does with it is up to Robin.', 'Robin suspects. You are still pretending.'], scenes: {
     read: { name: 'Arrivals', place: 'airport', when: 'Rotterdam · 17:40', goal: 'Read what happened to you.', beats: [
       'You are Metin. Thirty-five. A nurse from England. One suitcase, one new job, zero Dutch friends.',
       'Ten minutes ago a border officer looked at your passport, then at you, and said “Welkom thuis”. Welcome home. You have never been here in your life.',
@@ -83,11 +83,62 @@
       { trustIf: 1,
         hi: 'Robin sits down on the stairs. No anger, only relief and fear. “Ik weet dat je Alex niet bent,” Robin says. I know you are not Alex. “Ik wist het op het vliegveld.” I knew at the airport.',
         lo: 'Robin looks at the phone, then at you, and smiles without any of it reaching the eyes. “Goed,” Robin says. “Dan drinken we koffie.” Somehow that is much worse.' }] }
+  } }, u1b: { no: 2, title: 'Tea, Please', end: 'Episode 3 · The Boathouse', clues: 3,
+    over: ['Noor knows. The cat knows. Mrs Bakker certainly knows.', 'You have a key and no door. Yet.'], scenes: {
+    read: { name: 'The Invitation', place: 'street', when: 'Saturday · 14:55', goal: 'Read about the afternoon next door. Somebody there is not fooled.', beats: [
+      'A note through the door: thee, Saturday, three o’clock. Signed, Mevrouw Bakker. It is not a request.',
+      { trustIf: 1, ep: 'u1',
+        hi: 'Robin reads it over your shoulder. “Ga,” Robin says. “En wees Alex.” Go. And be Alex. You are in this together now, apparently.',
+        lo: 'Robin reads it over your shoulder. “Leuk,” Robin says. “Ik hoor alles.” Lovely. I hear everything. Robin does not say from whom.' },
+      'Kroket escorts you to the gate, to make sure you are handed over.'] },
+    g1: { name: 'Interrogation With Cake', place: 'kitchen', when: 'Mrs Bakker’s door · 15:00', goal: 'Learn to ask questions. In this house, whoever asks is not being asked.', beats: [
+      'Nurse’s trick, learned on difficult families: if you do not want questions, ask them.',
+      ['Mevrouw Bakker', 'Daar bent u.', 'There you are.'],
+      { say: 'Get in first. Ask how she is. Be polite: use u.', model: 'Hoe gaat het met u?', ok: /^(hallo |goedemiddag |dag )?(mevrouw( bakker)? )?(hoe gaat het( met u)?|hoe is het( met u)?|alles goed( met u)?)$/, then: ['Mevrouw Bakker', 'Goed. Dat vraagt u nooit.', 'Fine. You never ask that.'] },
+      'Two minutes in, and you are already too polite to be Alex.'] },
+    listen: { name: 'The Table', place: 'kitchen', when: 'The table · 15:20', goal: 'Listen to what was said over tea, especially the last three lines.', beats: [
+      { clue: ['noor', 'Alex heeft altijd chocola voor mij.', 'Noor, aged four: “Alex always has chocolate for me.” Her testimony is admissible.'] },
+      'Then there is what Mrs Bakker said, quietly, under the noise of children. You want to hear every word again.'] },
+    g2: { name: 'Whose?', place: 'hall', when: 'Havenstraat 12 · 17:10', goal: 'Learn mine, yours, theirs. There is a key in your pocket and it must belong to someone.', beats: [
+      'Home. You empty your pockets on the hall table: one biscuit, one slice of pie, one brass key.',
+      ['Robin', 'Is dat jouw sleutel?', 'Is that your key?'],
+      { pick: 'Robin has gone very still.', opts: [
+        ['Ja, dat is mijn sleutel.', 'Yes, that is my key.', 1, ['Robin', 'Jouw sleutel. Natuurlijk.', 'Your key. Of course.']],
+        ['Nee, dat is haar sleutel.', 'No, that is her key.', -1, ['Robin', 'Mevrouw Bakker heeft geen boot.', 'Mrs Bakker does not have a boat.']],
+        ['Van wie is die sleutel?', 'Whose is that key?', 0, ['Robin', 'Van ons. Van Alex en mij.', 'Ours. Alex’s and mine.']]] },
+      ['Robin, very quietly', 'Die is van de boot.', 'That one is for the boat.'],
+      { clue: ['boat', 'Een sleutel. Een boot?', 'Alex and Robin have a boat. Nobody had mentioned a boat.'] }] },
+    speak: { name: 'Small Talk', place: 'bathroom', when: 'The bathroom · 21:00', goal: 'Practise asking and answering until it sounds like gossip, not an exam.', beats: [
+      'Tomorrow the street will have questions. The mirror volunteers to be the street.',
+      { say: 'Offer the mirror something: coffee or tea?', model: 'Wil je koffie of thee?', ok: /^(wil (je|jij)|wilt u) (koffie of thee|thee of koffie)$/, then: ['Robin, through the door', 'Thee! En jij praat weer tegen de spiegel.', 'Tea! And you are talking to the mirror again.'] },
+      'At least somebody is getting a drink out of this.'] },
+    write: { name: 'A Note', place: 'desk', when: 'The kitchen table · 22:15', goal: 'Thank Mrs Bakker, and slip in one careful question.', beats: [
+      'Mrs Bakker knows something. A direct question would frighten it off.',
+      'A thank-you note, on the other hand, is above suspicion. Thank, compliment, and then, as if it had only just occurred to you: ask.'] },
+    transfer: { name: 'Off Duty', place: 'street', when: 'Sunday · 09:30', goal: 'Meet the man from the photograph without becoming the next one.', beats: [
+      'A man in a cardigan and an enormous dog block the pavement. It takes you a moment to recognise him without the folder.',
+      ['Meneer Visser', 'Bruno, zit! Goedemorgen.', 'Bruno, sit! Good morning.'],
+      'Bruno does not sit. Bruno sniffs your pocket, where the key is, and looks at his owner.',
+      'He asked about your name in uniform. Now he asks as a neighbour. Which answer goes in the folder?'] },
+    test: { name: 'The Photograph', place: 'night', when: 'Sunday · 23:30', goal: 'Get your questions and your whose straight. Tomorrow you find the door.', beats: [
+      'You photographed Mrs Bakker’s photograph. Nurses photograph everything.',
+      'Alex, Robin, Visser, the dog. A summer street. You zoom in on Alex’s hand.',
+      'On the wrist: a hospital bracelet. With today’s date.',
+      { clue: ['date', 'De foto is van … morgen?', 'The bracelet in an old photo carries today’s date. Either the photo lies, or somebody printed it very recently.'] }] },
+    finale: { name: 'The Door', place: 'night', when: 'Monday · 00:10', goal: 'End of Episode 2.', beats: [
+      'The phone, under the bed. One message, from METIN.',
+      ['Message', 'Heb je de sleutel?', 'Do you have the key?'],
+      { say: 'Answer: yes, you have it.', model: 'Ja, ik heb de sleutel.', ok: /^(ja )?(ik heb (de|een|jouw|je|die) sleutel|die heb ik)$/, then: ['Message', 'Goed. Kom alleen. Neem de kat niet mee.', 'Good. Come alone. Do not bring the cat.'] },
+      { pick: 'A floorboard. Robin is awake.', opts: [
+        ['Ga je mee?', 'Are you coming with me?', 1, ['Robin', 'Eindelijk een goede vraag.', 'At last, a good question.']],
+        ['Slaap lekker.', 'Sleep well.', -1, ['Robin', 'Slaap lekker… Alex.', 'Sleep well… Alex.']]] },
+      'Behind you on the stairs, very softly, a large orange cat begins to follow.'] }
   } } };
 
-  const KEYS_ = ['read', 'g1', 'listen', 'g2', 'speak', 'g3', 'write', 'transfer', 'test', 'finale'];
+  const KEYS_ = ['read', 'g1', 'listen', 'g2', 'build', 'speak', 'g3', 'write', 'transfer', 'test', 'finale'];
   const G = () => (S.story = S.story || { seen: {}, clues: {}, trust: {} });
-  const trust = () => Object.values(G().trust).reduce((a, b) => a + b, 0);
+  const trust = uid => Object.entries(G().trust).filter(([k]) => k.startsWith(uid + '.')).reduce((a, [, b]) => a + b, 0);
+  const clues = uid => Object.entries(G().clues).filter(([k]) => k.startsWith(uid + '.')).map(x => x[1]);
 
   const BG = {
     airport: '<path d="M0 420h800M60 420V180h680v240M60 180l340-90 340 90M180 420V230M300 420V230M420 420V230M540 420V230M660 420V230"/><path d="M470 130l90-14 26-34 16 2-10 36 58-6 8 14-176 18z"/>',
@@ -146,13 +197,13 @@
   const nextBtn_ = (label = 'Continue') => `<button class="go" data-s="next">${label}</button>`;
   function show() {
     const { sc, i } = P, el = document.getElementById('scene'), st_ = el.querySelector('.stage'), ft = el.querySelector('footer');
-    let b = sc.beats[i]; if (b && b.trustIf != null) b = trust() >= b.trustIf ? b.hi : b.lo;
+    let b = sc.beats[i]; if (b && b.trustIf != null) b = trust(b.ep || P.uid) >= b.trustIf ? b.hi : b.lo;
     Object.assign(P, { b, tries: 0, answered: false });
     ft.innerHTML = `<div class="dots">${sc.beats.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>`;
     const last = i === sc.beats.length - 1, label = !last ? 'Continue' : P.k === 'finale' ? 'End of episode' : 'Start the lesson';
     if (typeof b === 'string') st_.innerHTML = `<p class="narr">${esc(b)}</p>${last ? `<p class="who">Your aim</p><p class="en">${esc(sc.goal)}</p>` : ''}${nextBtn_(label)}`;
     else if (Array.isArray(b)) { st_.innerHTML = line(b) + nextBtn_(label); say(b[1]); }
-    else if (b.clue) { G().clues[b.clue[0]] = b.clue; save(); st_.innerHTML = `<p class="who">New clue · in your dossier</p><div class="clue"><p class="nl" lang="nl">${esc(b.clue[1])}</p><p class="en">${esc(b.clue[2])}</p></div>${nextBtn_(label)}`; }
+    else if (b.clue) { G().clues[P.uid + '.' + b.clue[0]] = b.clue; save(); st_.innerHTML = `<p class="who">New clue · in your dossier</p><div class="clue"><p class="nl" lang="nl">${esc(b.clue[1])}</p><p class="en">${esc(b.clue[2])}</p></div>${nextBtn_(label)}`; }
     else if (b.pick) st_.innerHTML = `<p class="narr">${esc(b.pick)}</p>${b.opts.map((o, j) => `<div class="opt"><button data-s="pick" data-j="${j}" lang="nl">${esc(o[0])}</button><button data-s="gloss" data-j="${j}" aria-label="Show English for ${esc(o[0])}">EN</button></div>`).join('')}`;
     else {
       const mic = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -183,24 +234,24 @@
     else { msg.innerHTML = `Say: <b lang="nl">${esc(b.model)}</b>`; inp.value = ''; say(b.model); P.tries = 2; }
   }
   function ending() {
-    const s = document.querySelector('#scene .stage'), c = Object.values(G().clues);
+    const s = document.querySelector('#scene .stage'), c = clues(P.uid);
     document.querySelector('#scene footer').innerHTML = '';
-    s.innerHTML = `<p class="who">To be continued</p><p class="nl">${esc(P.ep.end)}</p><p class="en">Clues found: ${c.length} of 4. ${trust() >= 1 ? 'Robin knows. What Robin does with it is up to Robin.' : 'Robin suspects. You are still pretending.'}</p><button class="go" data-s="close">Back to the course</button>`;
+    s.innerHTML = `<p class="who">To be continued</p><p class="nl">${esc(P.ep.end)}</p><p class="en">Clues found: ${c.length} of ${P.ep.clues}. ${P.ep.over[trust(P.uid) >= 1 ? 0 : 1]}</p><button class="go" data-s="close">Back to the course</button>`;
   }
   function dossier(uid) {
-    const ep = EPS[uid], c = Object.values(G().clues), seen = KEYS_.filter(k => G().seen[uid + '.' + k]);
+    const ep = EPS[uid], c = clues(uid), seen = KEYS_.filter(k => G().seen[uid + '.' + k]);
     P = { uid, k: 'file', ep, then: null };
     const el = frame(ep, 'Dossier', ep.title, 'desk');
     el.querySelector('header button').textContent = 'Close';
     el.querySelector('.stage').style.justifyContent = 'flex-start';
-    el.querySelector('.stage').innerHTML = `<p class="who">Clues ${c.length}/4</p>${c.length ? c.map(x => `<div class="clue"><b lang="nl">${esc(x[1])}</b><p class="en">${esc(x[2])}</p></div>`).join('') : '<p class="en">Nothing yet. Start the first step.</p>'}
+    el.querySelector('.stage').innerHTML = `<p class="who">Clues ${c.length}/${ep.clues}</p>${c.length ? c.map(x => `<div class="clue"><b lang="nl">${esc(x[1])}</b><p class="en">${esc(x[2])}</p></div>`).join('') : '<p class="en">Nothing yet. Start the first step.</p>'}
       ${seen.length ? `<p class="who">Replay a scene</p><div class="row">${seen.map(k => `<button class="sm" data-s="replay" data-k="${k}">${esc(ep.scenes[k].name)}</button>`).join('')}</div>` : ''}`;
   }
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-s]'); if (!b || b.tagName === 'FORM') return;
     const a = b.dataset.s;
-    if (a === 'dossier') return dossier('u1');
+    if (a === 'dossier') return dossier(b.dataset.u);
     if (!P) return;
     if (a === 'close') { if (P.sc && P.k !== 'file') { G().seen[P.uid + '.' + P.k] = 1; save(); } return close(); }
     if (a === 'replay') return play(P.uid, b.dataset.k);
@@ -229,17 +280,19 @@
   const ustep = A.ustep;
   A.ustep = b => { const uid = st.unit, k = b.dataset.k; ustep(b); if (EPS[uid] && EPS[uid].scenes[k] && !G().seen[uid + '.' + k] && st.uk === k) play(uid, k); };
 
-  // the case bar on the home page, and the finale once the test is done
+  // the case bar on the home page, and each finale once its test is done
   const home = V.home;
   V.home = () => {
     home();
-    const ep = EPS.u1, u = units[0], done = unitState(u.id).done;
-    const nx = uSteps(u).find(x => !stepDone(u, x.k)), k = nx ? nx.k : 'finale', sc = ep.scenes[k] || ep.scenes.finale;
-    const over = !!G().seen['u1.finale'];
-    main.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="casebar"><div><b>The Double · ${over ? 'Episode 1 complete' : esc(sc.name)}</b><p>${over ? 'The voice will call again.' : esc(sc.goal)}</p></div>
-      <div class="row">${done.test && !over ? '<button data-a="finale">▶ Nine O’Clock</button>' : ''}<button data-s="dossier">Dossier · ${Object.keys(G().clues).length}</button></div></div>`);
+    // the episode on screen: the first one not finished
+    const id = G().seen['u1.finale'] ? 'u1b' : 'u1';
+    const ep = EPS[id], u = units.find(x => x.id === id), done = unitState(u.id).done;
+    const nx = uSteps(u).find(x => !stepDone(u, x.k)), sc = ep.scenes[nx && nx.k] || (nx ? ep.scenes.read : ep.scenes.finale);
+    const over = !!G().seen[id + '.finale'];
+    main.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="casebar"><div><b>The Double ${ep.no} · ${over ? 'complete' : esc(sc.name)}</b><p>${over ? 'To be continued.' : esc(sc.goal)}</p></div>
+      <div class="row">${done.test && !over ? `<button data-a="finale" data-u="${id}">▶ ${esc(ep.scenes.finale.name)}</button>` : ''}${id === 'u1b' ? '<button data-s="dossier" data-u="u1">Episode 1</button>' : ''}<button data-s="dossier" data-u="${id}">Dossier · ${clues(id).length}</button></div></div>`);
   };
   V.course = V.home;
-  A.finale = () => play('u1', 'finale', () => V.home());
+  A.finale = b => play(b.dataset.u, 'finale', () => V.home());
   window.__story = { EPS, play, dossier };
 }

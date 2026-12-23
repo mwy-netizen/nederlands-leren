@@ -23,8 +23,11 @@ def const(name, edit):
 const('KEYS', lambda d: d.__setitem__('u1', {
     'read': ['eindelijk', 'de koffer', 'gezellig', 'de kast', 'zonder', 'het bericht', 'de politie', 'de melk'],
     'listen': ['het paspoort', 'de naam', 'spellen', 'nergens', 'vreemd', 'de foto', 'het gezicht']}))
-const('WOVEN', lambda d: d.pop('u1'))
-const('MORE_TEXT', lambda d: d.pop('u1'))
+const('KEYS', lambda d: d.__setitem__('u1b', {
+    'read': ['laten zien', 'licht', 'het fornuis', 'ruiken', 'onder', 'blij', 'tevreden', 'de chocola'],
+    'listen': ['alleen', 'de honger', 'koken', 'wandelen', 'het weekend', 'lekker', 'oud']}))
+const('WOVEN', lambda d: [d.pop('u1'), d.pop('u1b')])
+const('MORE_TEXT', lambda d: [d.pop('u1'), d.pop('u1b')])
 
 
 def line(start, new):
@@ -37,6 +40,7 @@ def line(start, new):
 
 line("    u1: [2, 'Uit Ierland, zei je?'", "    u1: [5, 'Uit Ierland, zei je?', 'Correct them: you are from England.', 'Nee, ik kom uit Engeland.'],"
      + s[s.index("    u1: [2, 'Uit Ierland, zei je?'"):].split('\n')[0].split("'Nee, ik kom uit Engeland.'],", 1)[1])
+line("    u1b: ['WhatsApp · Els'", "    u1b: ['A note through the door', 'Beste Alex, kom zaterdag om drie uur thee drinken. Neem niets mee. Mevrouw Bakker', 'What should you bring?', 'Nothing', 'Tea', 'A cake'],")
 rep("u1: ['buur', 'neighbour', 'boer', 'farmer']", "u1: ['naam', 'name', 'maan', 'moon']")
 line("    u1: ['Note on your door'", "    u1: ['A label on a suitcase', 'ALEX DE WIT\\nHavenstraat 12\\nRotterdam', 'Where does the owner of this suitcase live?', 'At Havenstraat 12', 'At the airport', 'In London'],")
 
@@ -55,6 +59,6 @@ rep("const KEY = 'nl-leren-v2';", "const KEY = 'nl-double-v1';")
 s = re.sub(r'<title>[^<]*</title>', '<title>The Double · app</title>', s, count=1)
 
 tail = 'checkUnitGrammar();\nroute();\nif (!S.settings.onboarded) openSettings(true);'
-rep(tail, (root / 'double/unit1-app.js').read_text() + (root / 'double/story-app.js').read_text() + tail)
+rep(tail, (root / 'double/unit1-app.js').read_text() + (root / 'double/unit2-app.js').read_text() + (root / 'double/story-app.js').read_text() + tail)
 (root / 'double-app.html').write_text(s)
 print('double-app.html', len(s))
