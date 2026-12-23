@@ -291,7 +291,7 @@ function render() {
   } else if (s.t === 'talk') talkScreen(s);
   else if (s.t === 'write') {
     frame(`${head('Write', s.title)}<p class="muted">${s.task}</p><textarea id="in" rows="4" aria-label="Your text" placeholder="Schrijf hier…">${esc(S.v || '')}</textarea>${S.fb ? `<div class="fb ${S.ok ? 'good' : ''}">${S.fb}</div>` : ''}`,
-      S.ok ? (S.auto ? '' : next()) : `<button class="cta" data-a="check">Check</button>${S.n > 1 ? '<button class="ghost" data-a="skip">Show an example and move on</button>' : ''}`);
+      S.ok ? (S.auto ? '' : next()) : `<button class="cta" data-a="check">Check</button>${S.n > 1 ? '<button class="ghost" data-a="skip">Show an example and move on</button>' : '<button class="ghost" data-a="next">Skip</button>'}`);
     if (!S.ok) ready(); else if (S.auto) auto();
   } else {
     const ok = !S.weak && !EPS[E].weak;
@@ -321,7 +321,7 @@ function talkScreen(s) {
   const help = s.free ? '' : C.hint ? `<p class="muted" style="text-align:center">${C.hint > 1 ? t.model : t.hint}</p>` : '';
   frame(`${C.log.slice(-2).map(([a, b]) => `<div class="b them">${a}</div><div class="b me">${esc(b)}</div>`).join('')}${C.note ? `<p class="muted" style="text-align:right">${C.note}</p>` : ''}<div class="b them">${t.them}</div>${C.fb ? `<div class="fb">${esc(C.fb.msg)}${C.fb.hint && !s.free ? ' ' + esc(C.fb.hint) : ''}</div>` : ''}`,
     `<div class="goal">${t.goal}</div>${help}<div class="row">${DIC ? '<button class="mic" data-a="mic" aria-label="Speak">🎤</button>' : ''}<input id="in" aria-label="Your answer" autocomplete="off" placeholder="${DIC ? 'Speak or type…' : 'Type your answer…'}" value="${esc(C.v || '')}"><button class="send" data-a="send">Send</button></div>
-    <div class="row" style="justify-content:space-between"><button class="ghost" data-a="play">▶ Hear it</button>${C.n > 1 ? '<button class="ghost" data-a="give">Show the answer</button>' : s.free ? '' : `<button class="ghost" data-a="hint">${C.hint > 1 ? 'Use this answer' : 'Hint'}</button>`}</div>`);
+    <div class="row" style="justify-content:space-between"><button class="ghost" data-a="play">▶ Hear it</button><button class="ghost" data-a="pass">Skip</button>${C.n > 1 ? '<button class="ghost" data-a="give">Show the answer</button>' : s.free ? '' : `<button class="ghost" data-a="hint">${C.hint > 1 ? 'Use this answer' : 'Hint'}</button>`}</div>`);
   const b = app.querySelector('.body'); b.scrollTop = b.scrollHeight;
   ready();
 }
@@ -336,7 +336,7 @@ function auto() { if (S.going) return; const mine = S; mine.going = true; setTim
 function step() { I++; S = { weak: S.weak }; render(); }
 const A = {
   home,
-  next: step,
+  next: () => { const s = EPS[E].steps[I]; if (s.t === 'write' && !S.ok) EPS[E].weak = true; step(); },
   play: () => { const s = EPS[E].steps[I]; speak(s.t === 'listen' ? s.lines[S.k][1] : s.turns[S.c.i].them); },
   line: () => { const s = EPS[E].steps[I]; if (S.k + 1 < s.lines.length) { S.k++; render(); speak(s.lines[S.k][1]); } else step(); },
   hint: () => { if (S.c.hint > 1) return A.give(); S.c.v = $('#in').value; S.c.hint++; render(); },
@@ -346,6 +346,7 @@ const A = {
     if (C.n < 2 && C.hint < 2) C.good++;
     C.log.push([t.them, v.trim()]); Object.assign(C, { i: C.i + 1, n: 0, hint: 0, fb: null, v: '', note: typo }); render();
   },
+  pass: () => { const C = S.c, t = EPS[E].steps[I].turns[C.i]; C.log.push([t.them, '…']); Object.assign(C, { i: C.i + 1, n: 0, hint: 0, fb: null, v: '', note: '' }); render(); },
   give: () => { const C = S.c, t = EPS[E].steps[I].turns[C.i]; C.log.push([t.them, t.model]); Object.assign(C, { i: C.i + 1, n: 0, hint: 0, fb: null, v: '', note: '' }); render(); },
   again: () => { EPS[E].weak = false; S.c = null; render(); },
   mic: () => {
@@ -375,7 +376,7 @@ app.addEventListener('click', ev => {
 app.addEventListener('input', () => { typed = true; });
 app.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter') return;
-  if (ev.target.matches('input#in')) A.send();
+  if (ev.target.matches('input#in')) { ev.preventDefault(); if (!ev.repeat) A.send(); }
   else if (ev.target.dataset.w) ev.target.click();
 });
 window.__eps = EPS; window.__mark = mark;
