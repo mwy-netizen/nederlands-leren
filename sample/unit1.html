@@ -253,7 +253,7 @@ const EPS = [
 /* ---------- screens ---------- */
 let E = 0, I = 0, S = {};
 function home() {
-  sink = null;
+  sink = null; S = {};
   const now = EPS.findIndex((e, i) => !done[i]);
   app.innerHTML = `<div class="hero">${street()}<div><p class="eyebrow">Unit 1</p><h1>Kastanjelaan</h1></div></div>
   <div class="body">${EPS.map((e, i) => `<button class="ep ${done[i] ? 'done' : i === now ? 'now' : ''}" data-ep="${i}"><span class="dot">${done[i] ? '✓' : i + 1}</span><span><b>${e.title}</b><span class="muted">${e.goal}</span></span></button>`).join('')}</div>
@@ -277,11 +277,13 @@ function render() {
       `<button class="cta" data-a="line">${k + 1 < s.lines.length ? 'Next line' : 'Continue'}</button>`);
   } else if (s.t === 'ask') {
     S.o = S.o || shuffle(s.opts);
-    frame(`${head('Check', s.q)}${S.o.map(o => `<button class="opt ${S.pick === o ? (o === s.opts[0] ? 'yes' : 'no') : ''}" data-o="${esc(o)}">${o}</button>`).join('')}${S.pick ? `<div class="fb ${S.pick === s.opts[0] ? 'good' : ''}">${S.pick === s.opts[0] ? s.why : 'Not that one. Try again.'}</div>` : ''}`, S.pick === s.opts[0] ? next() : '');
+    frame(`${head('Check', s.q)}${S.o.map(o => `<button class="opt ${S.pick === o ? (o === s.opts[0] ? 'yes' : 'no') : ''}" data-o="${esc(o)}">${o}</button>`).join('')}${S.pick ? `<div class="fb ${S.pick === s.opts[0] ? 'good' : ''}">${S.pick === s.opts[0] ? s.why : 'Not that one. Try again.'}</div>` : ''}`);
+    if (S.pick === s.opts[0]) auto();
   } else if (s.t === 'gap') {
     S.o = S.o || shuffle([s.right, ...s.others]);
     const ok = S.pick === s.right;
-    frame(`${head('Words', 'Fill the gap')}<div class="card"><p class="say">${s.before} <span class="gap">${ok ? s.right : '&nbsp;'}</span>${s.after}</p><p class="muted" style="margin-top:8px">${s.en}</p></div><div class="chips">${S.o.map(o => `<button class="opt ${S.pick === o ? (ok ? 'yes' : 'no') : ''}" data-o="${o}">${o}</button>`).join('')}</div>${S.pick && !ok ? `<div class="fb">“${S.pick}” means “${GLOSS[S.pick] || S.pick}”. Try another.</div>` : ''}`, ok ? next() : '');
+    frame(`${head('Words', 'Fill the gap')}<div class="card"><p class="say">${s.before} <span class="gap">${ok ? s.right : '&nbsp;'}</span>${s.after}</p><p class="muted" style="margin-top:8px">${s.en}</p></div><div class="chips">${S.o.map(o => `<button class="opt ${S.pick === o ? (ok ? 'yes' : 'no') : ''}" data-o="${o}">${o}</button>`).join('')}</div>${S.pick && !ok ? `<div class="fb">“${S.pick}” means “${GLOSS[S.pick] || S.pick}”. Try another.</div>` : ''}`);
+    if (ok) auto();
   } else if (s.t === 'tip') {
     frame(`${head('One thing to notice', s.title)}${s.rows.map(r => `<div class="card say">${r}</div>`).join('')}`, next('Try it'));
   } else if (s.t === 'doc') {
@@ -289,8 +291,8 @@ function render() {
   } else if (s.t === 'talk') talkScreen(s);
   else if (s.t === 'write') {
     frame(`${head('Write', s.title)}<p class="muted">${s.task}</p><textarea id="in" rows="4" aria-label="Your text" placeholder="Schrijf hier…">${esc(S.v || '')}</textarea>${S.fb ? `<div class="fb ${S.ok ? 'good' : ''}">${S.fb}</div>` : ''}`,
-      S.ok ? next() : `<button class="cta" data-a="check">Check</button>${S.n > 1 ? '<button class="ghost" data-a="skip">Show an example and move on</button>' : ''}`);
-    if (!S.ok) ready();
+      S.ok ? (S.auto ? '' : next()) : `<button class="cta" data-a="check">Check</button>${S.n > 1 ? '<button class="ghost" data-a="skip">Show an example and move on</button>' : ''}`);
+    if (!S.ok) ready(); else if (S.auto) auto();
   } else {
     const ok = !S.weak && !EPS[E].weak;
     if (ok) { done[E] = 1; try { localStorage.setItem('u1sample', JSON.stringify(done)); } catch (e) { } }
@@ -329,6 +331,8 @@ function ready() {
   const i = $('#in'); if (!i || !(typed || matchMedia('(pointer:fine)').matches)) return;
   i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length);
 }
+/* a right answer moves on by itself */
+function auto() { if (S.going) return; const mine = S; mine.going = true; setTimeout(() => { if (S === mine) step(); }, 750); }
 function step() { I++; S = { weak: S.weak }; render(); }
 const A = {
   home,
@@ -354,7 +358,7 @@ const A = {
   check: () => {
     const s = EPS[E].steps[I], v = $('#in').value, r = mark({ ok: /./ }, v), t = untypo(s.model, clean(v));
     const miss = s.need.filter(([re]) => !re.test(t)).map(x => x[1]);
-    S.v = v; S.n = (S.n || 0) + 1; S.ok = !r && !miss.length;
+    S.v = v; S.n = (S.n || 0) + 1; S.ok = !r && !miss.length; S.auto = S.ok && !typo;
     S.fb = r ? `${r.msg} ${r.hint}` : miss.length ? `Still missing: ${miss.join(' and ')}.` : `That does the job. ${typo}`;
     render();
   },
