@@ -637,6 +637,13 @@ mark.kwm{background:color-mix(in srgb,var(--or) 22%,transparent);color:inherit;b
 @media (min-width:1100px){.kwrows{grid-template-columns:1fr 1fr;align-items:stretch}}
 
 .cv .cvcue{margin:14px 0 8px}.cv .res{margin:0 0 10px}
+
+.useit,.turn,.doc{margin:12px 0}
+.useit .forms{display:flex;flex-wrap:wrap;gap:4px 16px}
+.unkgrid button small.frm{font-style:italic}
+.usefb,.turnfb,.sndfb{margin-top:8px}.good{color:var(--ok)}.usefb.bad,.turnfb.bad,.sndfb.bad{color:var(--bad,#c0392b)}
+.doc .doctext{font-size:16px;line-height:1.6;margin:6px 0 10px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.doc button.dok{background:color-mix(in srgb,var(--ok) 25%,transparent)}.doc button.dno{background:color-mix(in srgb,#d33 25%,transparent)}
 </style>
 </head>
 <body>
@@ -6616,6 +6623,99 @@ const JUDGE = (() => {
     cvmic: b => micStart(b, x => { const i = $('#cvin'); if (i) { i.value = x; st.cv.v = x; } }, () => { })
   });
   window.__turns = turnsOf;
+}
+
+/* ====================== Learning: forms with words, use them, varied review, recycling, sounds, real documents ====================== */
+{
+  /* 1. plurals and verb forms (verbs: with hij, and in the past) */
+  const FORMS = {};
+  `begrijpen=hij begrijpt · heeft begrepen|de fout=de fouten|praten=hij praat · heeft gepraat|nemen=hij neemt · heeft genomen|het bedrijf=de bedrijven|uitnodigen=hij nodigt uit · heeft uitgenodigd|het licht=de lichten|laten zien=hij laat zien · heeft laten zien|het fornuis=de fornuizen|ruiken=het ruikt · heeft geroken|de chocola=(no plural)|het bericht=de berichten|koken=hij kookt · heeft gekookt|wandelen=hij wandelt · heeft gewandeld|vertellen=hij vertelt · heeft verteld|de apotheek=de apotheken|de hoek=de hoeken|de brug=de bruggen|de eend=de eenden|geven=hij geeft · heeft gegeven|de supermarkt=de supermarkten|het e-mailadres=de e-mailadressen|de pas=de passen|de pasfoto=de pasfoto’s|terugkomen=hij komt terug · is teruggekomen|spellen=hij spelt · heeft gespeld|lachen=hij lacht · heeft gelachen|het mandje=de mandjes|de kassa=de kassa’s|wachten=hij wacht · heeft gewacht · wachten op|de rij=de rijen|weten=hij weet · heeft geweten|de tomaat=de tomaten|de sinaasappel=de sinaasappels|de bakker=de bakkers|pinnen=hij pint · heeft gepind|het doosje=de doosjes|verkopen=hij verkoopt · heeft verkocht|de vergadering=de vergaderingen|uitdoen=hij doet uit · heeft uitgedaan|opruimen=hij ruimt op · heeft opgeruimd|de nacht=de nachten|douchen=hij doucht · heeft gedoucht|de sleutel=de sleutels|de vakantie=de vakanties|het vliegtuig=de vliegtuigen|het bed=de bedden|uitstappen=hij stapt uit · is uitgestapt|de gracht=de grachten|wijzen=hij wijst · heeft gewezen|de vertraging=de vertragingen|het perron=de perrons|de automaat=de automaten|de uitgang=de uitgangen|de trap=de trappen|de lift=de liften|de bruiloft=de bruiloften|lijken op=hij lijkt op · heeft geleken op|het verhaal=de verhalen|de neef=de neven|de partner=de partners|het gezin=de gezinnen|de vriend=de vrienden|de man=de mannen|de kat=de katten|de deken=de dekens|de muur=de muren|het gordijn=de gordijnen|de handdoek=de handdoeken|de kaars=de kaarsen|de gang=de gangen|de ovenschotel=de ovenschotels|gebruiken=hij gebruikt · heeft gebruikt|de vork=de vorken|de lepel=de lepels|de oven=de ovens|de vloer=de vloeren|het menu=de menu’s|de ober=de obers|de bestelling=de bestellingen|de noot=de noten|betalen=hij betaalt · heeft betaald · betalen met|de heer=de heren|de wekker=de wekkers|de pauze=de pauzes|opschrijven=hij schrijft op · heeft opgeschreven|herhalen=hij herhaalt · heeft herhaald|meenemen=hij neemt mee · heeft meegenomen|de tandarts=de tandartsen|het centrum=de centra|oversteken=hij steekt over · is overgestoken|schrikken=hij schrikt · is geschrokken · schrikken van|trekken=hij trekt · heeft getrokken|de riem=de riemen|het hotel=de hotels|de halte=de haltes|het stoplicht=de stoplichten|de baas=de bazen|ophangen=hij hangt op · heeft opgehangen|waaien=het waait · heeft gewaaid|de handschoen=de handschoenen|de muts=de mutsen|de paraplu=de paraplu’s|de sjaal=de sjaals|kennen=hij kent · heeft gekend|het lid=de leden · lid worden van|genieten=hij geniet · heeft genoten · genieten van|dansen=hij danst · heeft gedanst|het meer=de meren|het theater=de theaters|de piano=de piano’s|de wandeling=de wandelingen · een wandeling maken|de fietstocht=de fietstochten|het feestje=de feestjes|de tuin=de tuinen|het lied=de liederen|de chef=de chefs|het salaris=de salarissen|het contract=de contracten|het diploma=de diploma’s|de baan=de banen|de leidinggevende=de leidinggevenden|de taak=de taken|het team=de teams|de bladzijde=de bladzijden|de oefening=de oefeningen|betekenen=het betekent · heeft betekend|lenen=hij leent · heeft geleend · lenen van|het woordenboek=de woordenboeken|het geheim=de geheimen|regelen=hij regelt · heeft geregeld|verhuizen=hij verhuist · is verhuisd|doorgeven=hij geeft door · heeft doorgegeven|het rijbewijs=de rijbewijzen|de werkdag=de werkdagen|de e-mail=de e-mails|de taal=de talen|de handtekening=de handtekeningen|de buurman=de buren|het feest=de feesten|het lichaam=de lichamen|de buik=de buiken|de temperatuur=de temperaturen|de pil=de pillen|zorgen voor=hij zorgt voor · heeft gezorgd voor|het briefje=de briefjes|smaken=het smaakt · heeft gesmaakt|rennen=hij rent · heeft gerend|vallen=hij valt · is gevallen|huilen=hij huilt · heeft gehuild|de pleister=de pleisters|de gast=de gasten|springen=hij springt · heeft gesprongen|aanbellen=hij belt aan · heeft aangebeld|krijgen=hij krijgt · heeft gekregen|de tekening=de tekeningen|de neus=de neuzen|het doel=de doelen|sluiten=hij sluit · heeft gesloten|zich verheugen=hij verheugt zich op|de lijst=de lijsten|verwachten=hij verwacht · heeft verwacht|huren=hij huurt · heeft gehuurd|de barbecue=de barbecues|de worst=de worsten|de beker=de bekers`.split('|').forEach(x => { const [k, v] = x.split('='); FORMS[k] = v; });
+  for (const w of WORDS) if (FORMS[w.nl]) w.forms = FORMS[w.nl];
+  for (const u of units) for (const w of u.words) if (FORMS[w.nl]) w.forms = FORMS[w.nl];
+  const showForms = () => main.querySelectorAll('.unkgrid button').forEach(b => { const n = b.firstChild && b.firstChild.textContent; if (FORMS[n] && !b.querySelector('.frm')) b.insertAdjacentHTML('beforeend', `<small class="frm" lang="nl">${esc(FORMS[n])}</small>`); });
+
+  /* 2. after the gaps: the forms, then one sentence of your own (recognise → use) */
+  const useIt = () => {
+    const end = main.querySelector('.kwend'); if (!end || end.dataset.use || !main.querySelector('.kwgap') || main.querySelector('.kwgap:not(.ok)')) return;
+    const u = units.find(x => x.id === st.unit); if (!u) return; end.dataset.use = '1';
+    const got = [...main.querySelectorAll('.kwgap.ok')].map(g => g.textContent), ws = u.words.filter(w => w.cz && got.includes(w.ex.slice(w.cz.s, w.cz.e)));
+    const list = ws.filter(w => w.forms).slice(0, 8); const w = ws.filter(w => w.nl.length > 3)[0] || ws[0]; if (!w) return;
+    const form = w.ex.slice(w.cz.s, w.cz.e);
+    end.insertAdjacentHTML('beforebegin', `<div class="card useit">${list.length ? `<div class="small forms" lang="nl">${list.map(x => `<span><b>${esc(x.nl)}</b> ${esc(x.forms)}</span>`).join('')}</div>` : ''}<p style="margin:8px 0 6px">Now use it. Write your own sentence with <b lang="nl">${esc(form)}</b>.</p><div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" class="usein" lang="nl" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button type="button" class="pri usego">Check</button></div><div class="usefb small" role="status"></div></div>`);
+    const card = main.querySelector('.useit'), inp = card.querySelector('.usein'), fb = card.querySelector('.usefb');
+    const go = () => {
+      const v = inp.value.trim(), t = JUDGE.clean(v), g = JUDGE.grammar(v), odd = JUDGE.unknown(v).filter(x => !/^[A-Z]/.test(x));
+      const msg = !t.split(' ').includes(JUDGE.clean(form)) && !t.includes(JUDGE.clean(form)) ? `Use the word “${form}”.` : t.split(' ').length < 4 ? 'Make it a whole sentence.' : g ? `${g.msg} ${g.hint}` : odd.length > 1 ? `I don’t know the word “${odd[0]}”.` : JUDGE.clean(w.ex) === t ? 'That is the sentence from the unit. Make your own.' : '';
+      fb.textContent = msg || 'Good. You used it yourself.'; fb.className = 'usefb small ' + (msg ? 'bad' : 'good');
+    };
+    card.querySelector('.usego').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+  };
+
+  /* 3. speak and write early: one short turn right after reading and after listening */
+  const turn = () => {
+    const box = main.querySelector('.pane-q'); if (!box || box.querySelector('.turn') || !inUnit() || !STORY.has(st.unit)) return;
+    if (!box.querySelector('#donebox')) return;
+    const listening = st.uk === 'listen', L = TQ[st.unit].filter(q => !q.review && q.kind === (listening ? 'speak' : 'write') && q.model), q = L[0]; if (!q) return;
+    box.insertAdjacentHTML('beforeend', `<div class="card turn"><b>Your turn: ${listening ? 'say it' : 'write it'}</b>${q.line ? `<p lang="nl" class="small">${playBtn(q.line, 'sm')} ${esc(q.line)}</p>` : ''}<p style="margin:6px 0">${esc(q.ask)}</p><div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" class="turnin" lang="nl" autocomplete="off" spellcheck="false" style="flex:1;min-width:0">${listening && D ? `<button type="button" class="mic turnmic" aria-label="Speak">${MIC}</button>` : ''}<button type="button" class="pri turngo">Check</button></div><div class="turnfb small" role="status"></div></div>`);
+    const card = box.querySelector('.turn'), inp = card.querySelector('.turnin'), fb = card.querySelector('.turnfb'); let tries = 0;
+    const go = () => { if (!inp.value.trim()) return; const r = JUDGE.check({ ask: q.ask, ok: q.ok, model: q.model, line: q.line }, inp.value); tries++;
+      fb.className = 'turnfb small ' + (r.state === 'ok' ? 'good' : 'bad'); fb.textContent = r.state === 'ok' ? (r.msg || 'Good.') : `${r.msg} ${r.hint || ''}${tries > 1 ? ' For example: ' + q.model : ''}`; };
+    card.querySelector('.turngo').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+    const m = card.querySelector('.turnmic'); if (m) m.onclick = () => micStart(m, x => inp.value = x, () => { });
+  };
+
+  /* 4. review: other sentences for the same word, and fewer new words when reviews pile up */
+  const corpus = []; for (const u of units.filter(u => u.level === 'A1')) { String(uText(u).text).split(/(?<=[.!?])\s+|\n+/).concat(uDlg(u).lines.map(x => x[1])).forEach(x => x.split(' ').length >= 3 && corpus.push(x.trim())); }
+  const vary = w => { if (!w.cz || w.cz2 || !w.ex) return w; const form = w.ex.slice(w.cz.s, w.cz.e), re = new RegExp('(^|[^A-Za-zÀ-ÿ])' + form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-zÀ-ÿ])');
+    const L = [w.ex, ...corpus.filter(x => x !== w.ex && re.test(x))]; if (L.length < 2) return w; const ex = L[dnum() % L.length]; if (ex === w.ex) return w; const m = re.exec(ex), s = m.index + m[1].length; return { ...w, ex, cz: { s, e: s + form.length }, exEn: '' }; };
+  { const di = dueItems; dueItems = function (ids) { const r = ids === undefined ? di() : di(ids);
+    r.due = r.due.map(x => ({ ...x, w: vary(x.w) })); const n = r.due.length; if (n > 30) r.nu = r.nu.filter(x => pickedSet().has(x.w.nl)); else if (n > 15) r.nu = r.nu.slice(0, 3); return r; }; }
+
+  /* 5. earlier units come back in every unit test */
+  { const ids = units.filter(u => TQ[u.id] && u.level === 'A1').map(u => u.id), own = Object.fromEntries(ids.map(id => [id, TQ[id].filter(q => q.kind !== 'note')]));
+    ids.forEach((id, i) => { if (!i) return; const pick = [own[ids[i - 1]][(i * 3) % own[ids[i - 1]].length], own[ids[Math.floor(i / 2)]][(i * 5) % own[ids[Math.floor(i / 2)]].length]].filter((q, j, a) => q && a.indexOf(q) === j);
+      const at = TQ[id].findIndex(q => q.kind === 'note'); TQ[id].splice(at < 0 ? TQ[id].length : at, 0, ...pick.map(q => ({ ...q, review: true }))); }); }
+  { const v = V.u1test; V.u1test = () => { v(); const X = st.t1, q = X && TQ[X.u][X.i], h = main.querySelector('.lesson > p.small.muted'); if (q && q.review && h && !/Earlier/.test(h.textContent)) h.textContent = 'Earlier units · ' + h.textContent; }; }
+
+  /* 6. sounds that change the meaning, with a word from the unit */
+  const PAIRS = { u1: ['buur', 'neighbour', 'boer', 'farmer'], u1b: ['koek', 'biscuit', 'kook', 'cook'], u1c: ['boom', 'tree', 'bom', 'bomb'], u2: ['kaas', 'cheese', 'kas', 'greenhouse'], u3: ['zon', 'sun', 'zoon', 'son'], u4: ['man', 'man', 'maan', 'moon'],
+    u10: ['oom', 'uncle', 'om', 'at (a time)'], u11: ['muur', 'wall', 'moer', 'nut (for a bolt)'], u12: ['vis', 'fish', 'vies', 'dirty'], u13: ['les', 'lesson', 'lees', 'read'], u14: ['ver', 'far', 'veer', 'feather'], u15: ['rok', 'skirt', 'rook', 'smoke'],
+    u16: ['lied', 'song', 'lid', 'member'], u17: ['taak', 'task', 'tak', 'branch'], u18: ['raam', 'window', 'ram', 'ram (sheep)'], u19: ['been', 'leg', 'ben', 'am'], u20: ['taart', 'cake', 'tart', 'challenge'], u21: ['beker', 'cup', 'bekken', 'pelvis'] };
+  const sounds = () => { const P = PAIRS[st.unit], h = main.querySelector('h1'); if (!P || view !== 'ladder' || !h || main.querySelector('.soundq') || !st.ld || st.ld.part === 'v') return;
+    const box = main.querySelector('.lesson') || main; box.insertAdjacentHTML('beforeend', `<div class="card soundq"><b>Which word do you hear?</b><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="blue sndplay">▶ Listen</button><button type="button" class="ghost sndw" data-i="0"><span lang="nl">${P[0]}</span> · ${P[1]}</button><button type="button" class="ghost sndw" data-i="2"><span lang="nl">${P[2]}</span> · ${P[3]}</button></div><div class="sndfb small" role="status"></div></div>`);
+    const card = main.querySelector('.soundq'); let k = Math.random() < .5 ? 0 : 2;
+    card.querySelector('.sndplay').onclick = () => sayLines([[0, P[k]]]);
+    card.querySelectorAll('.sndw').forEach(b => b.onclick = () => { const ok = +b.dataset.i === k; card.querySelector('.sndfb').textContent = ok ? `Yes, ${P[k]}. Listen for the next one.` : `It was ${P[k]}. Listen again.`; card.querySelector('.sndfb').className = 'sndfb small ' + (ok ? 'good' : 'bad'); if (ok) k = Math.random() < .5 ? 0 : 2; }); };
+
+  /* 7. a realistic document before each writing task: [kind, text, question, answer, other, other] */
+  const DOCS = {
+    u1: ['Note on your door', 'Hallo!\nUw pakje ligt bij de buren op nummer 10.\nPostNL', 'Where is your parcel?', 'At number 10', 'At the post office', 'On your doormat'],
+    u1b: ['WhatsApp · Els', 'Hoi Sam! Zaterdag koffie om 15.00 uur. Neem niets mee, alleen jezelf 🙂', 'What should you bring?', 'Nothing', 'Coffee', 'A cake'],
+    u1c: ['Appointment card', 'Gemeente Utrecht\nvrijdag 14.30 uur · loket 3\nMeenemen: paspoort', 'What must you bring?', 'Your passport', 'A photo', 'Money'],
+    u2: ['Receipt', 'MARKT DE HOEK\nappels 1 kg   2,50\nbananen 6      2,00\naardbeien 2    5,00\nTOTAAL         9,50\nBetaald: pin', 'How did you pay?', 'By card', 'In cash', 'Not yet'],
+    u3: ['Work schedule', 'Sam · week 12\nma 8.00–16.30\ndi 8.00–16.30\nwo 8.00–16.30\ndo 8.00–16.30\nvr vrij', 'Which day is free?', 'Friday', 'Wednesday', 'Monday'],
+    u4: ['Station announcement', 'Let op: de trein van 10.15 uur naar Amsterdam vertrekt vandaag van spoor 7, niet van spoor 5.', 'What changed?', 'The platform', 'The time', 'The destination'],
+    u10: ['Birthday card', 'Lieve Sam,\nKom je zondag? Oma wordt 90!\nWe beginnen om twee uur.\nGroetjes, Fatima', 'Who is having a birthday?', 'Grandma', 'Fatima', 'Sam'],
+    u11: ['Rental advertisement', 'TE HUUR: appartement, 2 kamers, balkon, geen tuin. € 950 per maand. Geen huisdieren.', 'What is not allowed?', 'Pets', 'A bicycle', 'Visitors'],
+    u12: ['Menu', 'Tomatensoep  € 5,00\nVis van de dag  € 16,00\nPasta met groenten  € 13,50\nAppeltaart  € 4,50', 'You do not eat meat or fish. Which main course?', 'The pasta', 'The fish of the day', 'The soup and fish'],
+    u13: ['Text message', 'Tandartspraktijk Plein: uw afspraak is donderdag 12 juni om 14.20 uur. Kunt u niet? Bel 24 uur van tevoren.', 'When must you call if you cannot come?', 'A day before', 'On the day', 'After the appointment'],
+    u14: ['Poster', 'VERMIST: kat Minoes\nzwart met witte voeten\nLaatst gezien bij de kerk\nBel 06 12 00 11 22', 'What is missing?', 'A cat', 'A dog', 'A child'],
+    u15: ['Weather report', 'Vandaag: regen en veel wind, 12 graden.\nMorgen: zon, 21 graden.', 'When do you need a raincoat?', 'Today', 'Tomorrow', 'Neither day'],
+    u16: ['Flyer', 'Buurthuis De Kastanje\nKoor: donderdag 19.30 uur\nEerste keer gratis, daarna € 10 per maand', 'What does the first time cost?', 'Nothing', '€10', '€19.30'],
+    u17: ['Work email', 'Beste collega’s,\nDe vergadering van dinsdag is nu op woensdag om 9.00 uur, in kamer 4.\nGroet, Marieke', 'When is the meeting now?', 'Wednesday at 9', 'Tuesday at 9', 'Wednesday at 4'],
+    u18: ['Letter from the gemeente', 'Uw aanvraag voor een straatfeest is goedgekeurd. Muziek mag tot 21.00 uur. De straat is dicht van 15.00 tot 23.00 uur.', 'Until when may you play music?', '21:00', '23:00', '15:00'],
+    u19: ['Medicine label', 'Paracetamol 500 mg\n1 tablet, maximaal 3 keer per dag\nNiet langer dan 5 dagen zonder dokter', 'How many tablets a day at most?', 'Three', 'Five', 'One'],
+    u20: ['Invitation', 'Noor wordt 5!\nZaterdag van 14.00 tot 17.00 uur\nBij ons thuis, nummer 9\nLaat even weten of je komt', 'What should you do?', 'Say whether you are coming', 'Bring a cake', 'Arrive at five'],
+    u21: ['Street group chat', 'Buren! Straatfeest zaterdag om vier uur. Tom kookt. Neem zelf een stoel en een beker mee.', 'What do you bring?', 'A chair and a cup', 'Food for everyone', 'A table'] };
+  const doc = () => { const d = DOCS[st.unit], h = main.querySelector('.lesson h1, h1'); if (!d || view !== 'write' || !inUnit() || st.uk !== 'write' || !h || main.querySelector('.doc')) return;
+    const [kind, text, ask, ...opts] = d, order = mixed(opts);
+    h.insertAdjacentHTML('afterend', `<div class="card doc"><div class="small muted">${esc(kind)}</div><p lang="nl" class="doctext">${esc(text).replace(/\n/g, '<br>')}</p><p style="margin:0 0 6px"><b>${esc(ask)}</b></p><div class="row" style="gap:8px">${order.map(o => `<button type="button" class="ghost sm" data-ok="${o === opts[0] ? 1 : 0}">${esc(o)}</button>`).join('')}</div></div>`);
+    main.querySelectorAll('.doc button').forEach(b => b.onclick = () => b.classList.add(b.dataset.ok === '1' ? 'dok' : 'dno')); };
+  const mixed = L => { const k = String(st.unit).length % L.length; return [...L.slice(k), ...L.slice(0, k)]; };
+
+  grammar.filter(l => l.id === 'v2').forEach(l => l.title = 'Word order: the verb is second in main clauses');
+  let busy = false;
+  new MutationObserver(() => { if (busy) return; busy = true; try { showForms(); useIt(); turn(); sounds(); doc(); } finally { busy = false; } }).observe(main, { childList: true, subtree: true });
 }
 
 checkUnitGrammar();
