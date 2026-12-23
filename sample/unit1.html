@@ -276,6 +276,7 @@ function render() {
   else if (s.t === 'write') {
     frame(`${head('Write', s.title)}<p class="muted">${s.task}</p><textarea id="in" rows="4" aria-label="Your text" placeholder="Schrijf hier…">${esc(S.v || '')}</textarea>${S.fb ? `<div class="fb ${S.ok ? 'good' : ''}">${S.fb}</div>` : ''}`,
       S.ok ? next() : `<button class="cta" data-a="check">Check</button>${S.n > 1 ? '<button class="ghost" data-a="skip">Show an example and move on</button>' : ''}`);
+    if (!S.ok) ready();
   } else {
     const ok = !S.weak && !EPS[E].weak;
     if (ok) { done[E] = 1; try { localStorage.setItem('u1sample', JSON.stringify(done)); } catch (e) { } }
@@ -296,6 +297,13 @@ function talkScreen(s) {
     `<div class="goal">${t.goal}</div>${help}<div class="row">${DIC ? '<button class="mic" data-a="mic" aria-label="Speak">🎤</button>' : ''}<input id="in" aria-label="Your answer" autocomplete="off" placeholder="${DIC ? 'Speak or type…' : 'Type your answer…'}" value="${esc(C.v || '')}"><button class="send" data-a="send">Send</button></div>
     <div class="row" style="justify-content:space-between"><button class="ghost" data-a="play">▶ Hear it</button>${C.n > 1 ? '<button class="ghost" data-a="give">Show the answer</button>' : s.free ? '' : '<button class="ghost" data-a="hint">Hint</button>'}</div>`);
   const b = app.querySelector('.body'); b.scrollTop = b.scrollHeight;
+  ready();
+}
+/* the answer box is ready to type in; on touch screens only after you have typed once, so the keyboard does not cover the mic */
+let typed = false;
+function ready() {
+  const i = $('#in'); if (!i || !(typed || matchMedia('(pointer:fine)').matches)) return;
+  i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length);
 }
 function step() { I++; S = { weak: S.weak }; render(); }
 const A = {
@@ -336,6 +344,7 @@ app.addEventListener('click', ev => {
   else if (b.dataset.o !== undefined) { S.pick = b.dataset.o; render(); }
   else if (A[b.dataset.a]) A[b.dataset.a]();
 });
+app.addEventListener('input', () => { typed = true; });
 app.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter') return;
   if (ev.target.matches('input#in')) A.send();
