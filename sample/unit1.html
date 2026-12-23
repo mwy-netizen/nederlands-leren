@@ -319,7 +319,7 @@ function talkScreen(s) {
   const help = s.free ? '' : C.hint ? `<p class="muted" style="text-align:center">${C.hint > 1 ? t.model : t.hint}</p>` : '';
   frame(`${C.log.slice(-2).map(([a, b]) => `<div class="b them">${a}</div><div class="b me">${esc(b)}</div>`).join('')}${C.note ? `<p class="muted" style="text-align:right">${C.note}</p>` : ''}<div class="b them">${t.them}</div>${C.fb ? `<div class="fb">${esc(C.fb.msg)}${C.fb.hint && !s.free ? ' ' + esc(C.fb.hint) : ''}</div>` : ''}`,
     `<div class="goal">${t.goal}</div>${help}<div class="row">${DIC ? '<button class="mic" data-a="mic" aria-label="Speak">🎤</button>' : ''}<input id="in" aria-label="Your answer" autocomplete="off" placeholder="${DIC ? 'Speak or type…' : 'Type your answer…'}" value="${esc(C.v || '')}"><button class="send" data-a="send">Send</button></div>
-    <div class="row" style="justify-content:space-between"><button class="ghost" data-a="play">▶ Hear it</button>${C.n > 1 ? '<button class="ghost" data-a="give">Show the answer</button>' : s.free ? '' : '<button class="ghost" data-a="hint">Hint</button>'}</div>`);
+    <div class="row" style="justify-content:space-between"><button class="ghost" data-a="play">▶ Hear it</button>${C.n > 1 ? '<button class="ghost" data-a="give">Show the answer</button>' : s.free ? '' : `<button class="ghost" data-a="hint">${C.hint > 1 ? 'Use this answer' : 'Hint'}</button>`}</div>`);
   const b = app.querySelector('.body'); b.scrollTop = b.scrollHeight;
   ready();
 }
@@ -335,7 +335,7 @@ const A = {
   next: step,
   play: () => { const s = EPS[E].steps[I]; speak(s.t === 'listen' ? s.lines[S.k][1] : s.turns[S.c.i].them); },
   line: () => { const s = EPS[E].steps[I]; if (S.k + 1 < s.lines.length) { S.k++; render(); speak(s.lines[S.k][1]); } else step(); },
-  hint: () => { S.c.v = $('#in').value; S.c.hint++; render(); },
+  hint: () => { if (S.c.hint > 1) return A.give(); S.c.v = $('#in').value; S.c.hint++; render(); },
   send: () => {
     const C = S.c, t = EPS[E].steps[I].turns[C.i], v = $('#in').value, r = mark(t, v);
     if (r) { C.fb = r; C.v = v; C.n++; return render(); }
