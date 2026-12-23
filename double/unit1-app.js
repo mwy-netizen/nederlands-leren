@@ -29,60 +29,60 @@
   Object.assign(t, { title: 'Een andere naam',
     text: 'Buiten de deur staat iemand met een bord: ALEX. Die persoon rent naar mij en zegt: “Eindelijk! Waar was je?” Dit is Robin. Ik ken Robin niet.\n“Ik ben Alex niet,” zeg ik. Robin lacht niet. “Niet grappig,” zegt Robin. “Kom, we gaan naar huis.” De politie kijkt naar ons, dus ik ga mee.\nHet huis is in de Havenstraat, nummer twaalf. Het is klein, maar gezellig. Er is een tafel, een bed en een grote kast. Ik heb hier niets: geen koffer en geen telefoon. Mijn koffer is nog op het vliegveld.\nOp de kast staat een foto. Ik zie Robin, en naast Robin sta ik. Maar ik ken dit huis niet. Ik woon in Londen!\nRobin maakt koffie. “Jij drinkt altijd koffie zonder melk,” zegt Robin. Dat klopt. Hoe weet Robin dat?\n’s Avonds ben ik alleen. Onder het bed ligt een telefoon. Er is één bericht: “Vertrouw Robin niet. Alex.”',
     gloss: { buiten: 'outside', deur: 'door', iemand: 'someone', bord: 'sign', persoon: 'person', rent: 'runs', eindelijk: 'at last', ken: 'know (a person)', lacht: 'laughs', grappig: 'funny', huis: 'house', politie: 'police', kijkt: 'is looking', dus: 'so', nummer: 'number', gezellig: 'cosy', tafel: 'table', kast: 'cupboard', niets: 'nothing', koffer: 'suitcase', telefoon: 'phone', vliegveld: 'airport', foto: 'photo', naast: 'next to', zonder: 'without', melk: 'milk', klopt: 'is right', weet: 'know (a fact)', alleen: 'alone', onder: 'under', bericht: 'message', vertrouw: 'trust' },
-    qs: [['What does the sign say?', 'Alex|Sam|Robin', 0], ['Why does Sam go with Robin?', 'The police are looking|Sam is tired|Robin has Sam’s passport', 0], ['What does Sam not have?', 'A suitcase and a phone|A bed|A table', 0], ['What does the message say?', 'Do not trust Robin|Go to the airport|Call Robin', 0]] });
+    qs: [['What does the sign say?', 'Alex|Metin|Robin', 0], ['Why does Metin go with Robin?', 'The police are looking|Metin is tired|Robin has Metin’s passport', 0], ['What does Metin not have?', 'A suitcase and a phone|A bed|A table', 0], ['What does the message say?', 'Do not trust Robin|Go to the airport|Call Robin', 0]] });
 
-  Object.assign(d, { title: 'At passport control', who: ['Agent', 'Sam'], lines: [
+  Object.assign(d, { title: 'At passport control', who: ['Agent', 'Metin'], lines: [
     [0, 'Goedemorgen. Uw paspoort, alstublieft.'], [1, 'Goedemorgen. Alstublieft.'],
-    [0, 'Wat is uw naam?'], [1, 'Ik ben Sam Brown.'],
-    [0, 'Kunt u dat spellen?'], [1, 'B, R, O, W, N.'],
+    [0, 'Wat is uw naam?'], [1, 'Ik ben Metin.'],
+    [0, 'Kunt u dat spellen?'], [1, 'M, E, T, I, N.'],
     [0, 'Waar komt u vandaan?'], [1, 'Ik kom uit Engeland.'],
     [0, 'En waar woont u nu?'], [1, 'Nog nergens. Ik ga hier werken als verpleegkundige.'],
     [0, 'Vreemd. Hier staat: u woont in de Havenstraat, nummer twaalf. Al twee jaar.'], [1, 'Sorry, wat zegt u?'],
     [0, 'Kijk. Dit is uw foto. Uw naam is Alex de Wit.'], [1, 'Dat is mijn gezicht, maar dat is niet mijn naam!'],
-    [0, 'Welkom thuis.'], [1, 'Maar ik ben Sam!']],
-    qs: [['Where does Sam come from?', 'England|Ireland|Rotterdam', 0], ['What is Sam going to do?', 'Work as a nurse|Study|Visit a friend', 0], ['Where does the officer say Sam lives?', 'Havenstraat 12|Havenstraat 20|London', 0], ['What is strange about the photo?', 'It shows Sam’s face with another name|It is very old|It shows a child', 0]] });
+    [0, 'Welkom thuis.'], [1, 'Maar ik ben Metin!']],
+    qs: [['Where does Metin come from?', 'England|Ireland|Rotterdam', 0], ['What is Metin going to do?', 'Work as a nurse|Study|Visit a friend', 0], ['Where does the officer say Metin lives?', 'Havenstraat 12|Havenstraat 20|London', 0], ['What is strange about the photo?', 'It shows Metin’s face with another name|It is very old|It shows a child', 0]] });
 
   window.NL_LEARN.u1 = { ev: { t: [0, 8, 14, 25], d: [7, 9, 10, 13] }, gist: ['Buying coffee in a café', 'Looking for a lost dog'],
-    no: { 1: ['Tot ziens!', 'Nee, ik drink geen koffie.'], 3: ['Ik woon in Londen.', 'Het is tien uur.'], 5: ['Ja, graag.', 'Ik kom uit Engeland.'], 7: ['Ik ben twee weken.', 'B, R, O, W, N.'], 9: ['Ik heet Sam.', 'Tot zaterdag!'], 11: ['Ja, dat klopt.', 'Graag gedaan.'], 13: ['Dank u wel. Tot ziens!', 'Ik heb een koffer.'], 15: ['Ja, ik ben Alex.', 'Lekker, dank u.'] },
-    new: ['My name is Sam.|Mijn naam is Sam.||Ik ben Sam.||Ik heet Sam.', 'Where do you come from?|Waar kom je vandaan?||Waar komt u vandaan?||Waar kom jij vandaan?', 'I have no suitcase.|Ik heb geen koffer.', 'That is not my house.|Dat is niet mijn huis.||Dit is niet mijn huis.'],
+    no: { 1: ['Tot ziens!', 'Nee, ik drink geen koffie.'], 3: ['Ik woon in Londen.', 'Het is tien uur.'], 5: ['Ja, graag.', 'Ik kom uit Engeland.'], 7: ['Ik ben twee weken.', 'M, E, T, I, N.'], 9: ['Ik heet Metin.', 'Tot zaterdag!'], 11: ['Ja, dat klopt.', 'Graag gedaan.'], 13: ['Dank u wel. Tot ziens!', 'Ik heb een koffer.'], 15: ['Ja, ik ben Alex.', 'Lekker, dank u.'] },
+    new: ['My name is Metin.|Mijn naam is Metin.||Ik ben Metin.||Ik heet Metin.', 'Where do you come from?|Waar kom je vandaan?||Waar komt u vandaan?||Waar kom jij vandaan?', 'I have no suitcase.|Ik heb geen koffer.', 'That is not my house.|Dat is niet mijn huis.||Dit is niet mijn huis.'],
     order: ['Ik woon nu in Londen.||Nu woon ik in Londen.', 'Waar is mijn koffer?'] };
 
   window.NL_CONV.u1 = ['Robin',
     'Alex! Eindelijk! Waar was je?', 'Say: sorry, what did you say?|Sorry, wat zeg je?',
     'Waar was je? Je kijkt zo vreemd.', 'Say you are not Alex|Ik ben Alex niet.',
-    'Niet grappig. Hoe heet je dan?', 'Give your name|Ik heet Sam.',
-    'Sam? Spel dat eens.', 'Spell your name|S, A, M.',
-    'Goed… Sam. En waar kom je dan vandaan?', 'Say your country|Ik kom uit Engeland.',
+    'Niet grappig. Hoe heet je dan?', 'Give your name|Ik heet Metin.',
+    'Metin? Spel dat eens.', 'Spell your name|M, E, T, I, N.',
+    'Goed… Metin. En waar kom je dan vandaan?', 'Say your country|Ik kom uit Engeland.',
     'Engeland? En wat doe je daar?', 'Say what you do|Ik ben verpleegkundige.',
     'Dat weet ik. Alex is ook verpleegkundige.', 'Say you have no phone|Ik heb geen telefoon.',
     'Kom mee naar huis. Daar praten we.', 'Ask where the house is|Waar is het huis?',
     'In de Havenstraat. Dat weet je toch?', 'Say you do not know that|Nee, dat weet ik niet.'];
 
-  Object.assign(writing[u.write], { title: 'Who are you?', prompt: 'Robin wants to know who you are. Write 4–5 sentences in Dutch: your name, your country, where you live, your work, and that you are not Alex.',
-    model: 'Hallo Robin. Ik heet Sam Brown en ik kom uit Engeland. Ik woon in Londen. Ik ben verpleegkundige. Ik ben Alex niet.' });
-  Object.assign(transfers.u1, { title: 'At the door', who: 'a neighbour of Alex', sit: 'A neighbour sees you at Alex’s door and thinks you are Alex.', goals: ['Say you are not Alex', 'Give your name', 'Say where you come from', 'Ask where Alex is'], open: 'Hé Alex! Waar was je?', twist: 'Sorry, hoe heet je?', m1: 'Ik ben Alex niet. Ik heet Sam en ik kom uit Engeland. Waar is Alex?', m2: 'Ik heet Sam. S, A, M.' });
+  Object.assign(writing[u.write], { title: 'Who are you?', prompt: 'Robin wants to know who you are. Write 4–5 sentences in Dutch: your name, your age, your country, where you live, your work, and that you are not Alex.',
+    model: 'Hallo Robin. Ik heet Metin en ik ben vijfendertig jaar. Ik kom uit Engeland. Ik woon in Londen. Ik ben verpleegkundige. Ik ben Alex niet.' });
+  Object.assign(transfers.u1, { title: 'At the door', who: 'a neighbour of Alex', sit: 'A neighbour sees you at Alex’s door and thinks you are Alex.', goals: ['Say you are not Alex', 'Give your name', 'Say where you come from', 'Ask where Alex is'], open: 'Hé Alex! Waar was je?', twist: 'Sorry, hoe heet je?', m1: 'Ik ben Alex niet. Ik heet Metin en ik kom uit Engeland. Waar is Alex?', m2: 'Ik heet Metin. M, E, T, I, N.' });
   Object.assign(roleplays.find(r => r.id === u.rp), { title: 'Talking to Robin', role: 'You are Robin, the partner of Alex de Wit. You believe the learner is Alex, who looks exactly like them. You are worried and suspicious. Speak very simple Dutch at A1 level.', start: 'Alex! Eindelijk! Waar was je?' });
 
   const T = window.NL_TALK.u1;
   window.NL_TALK.u1 = {
-    quick: [['Hoe heet je?', 'What is your name?', 'Ik heet Sam.'], ['Waar kom je vandaan?', 'Where are you from?', 'Ik kom uit Engeland.'], ['Wat voor werk doe je?', 'What do you do for work?', 'Ik ben verpleegkundige.']],
+    quick: [['Hoe heet je?', 'What is your name?', 'Ik heet Metin.'], ['Waar kom je vandaan?', 'Where are you from?', 'Ik kom uit Engeland.'], ['Wat voor werk doe je?', 'What do you do for work?', 'Ik ben verpleegkundige.']],
     twist: { say: 'Wacht. Dat is Alex’ paspoort. Waarom heb jij dat?', en: 'Wait. That is Alex’s passport. Why do you have it?', opts: [['Dat weet ik niet. De agent gaf het aan mij.', true, 'You say what happened.'], ['Sorry, ik begrijp het niet. Kun je dat herhalen?', true, 'You ask to hear it again.'], ['Ja, graag. Tot zaterdag!', false, 'That does not answer the question.']] },
     talk: { who: 'Robin, at the airport', start: 'a', nodes: {
-      a: ['Alex! Ben jij het?', 'Alex! Is that you?', 'Nee, ik heet Sam.', [[['ja'], 'Gelukkig! Ik ben zo blij.', 'Thank goodness! I am so happy.', 'b'], [['nee', 'sam', 'niet'], 'Sam? Niet grappig.', 'Sam? Not funny.', 'b']], 1],
+      a: ['Alex! Ben jij het?', 'Alex! Is that you?', 'Nee, ik heet Metin.', [[['ja'], 'Gelukkig! Ik ben zo blij.', 'Thank goodness! I am so happy.', 'b'], [['nee', 'metin', 'niet'], 'Metin? Niet grappig.', 'Metin? Not funny.', 'b']], 1],
       b: ['Waar kom je dan vandaan?', 'So where are you from?', 'Ik kom uit Engeland.', [[['nederland', 'rotterdam'], 'Zie je? Je bent Alex.', 'See? You are Alex.', 'c'], [['kom', 'uit', 'engeland'], 'Engeland? Alex was daar nooit.', 'England? Alex was never there.', 'c']], 1],
       c: ['Kom je mee naar huis?', 'Are you coming home with me?', 'Nee, sorry.', [[['nee', 'niet'], 'De politie kijkt. Kom nu.', 'The police are watching. Come now.', 'z'], [['ja', 'goed', 'graag'], 'Goed. De auto staat buiten.', 'Good. The car is outside.', 'z']], 1],
       z: ['Kom. We praten thuis.', 'Come. We will talk at home.'] } },
     chunks: [['Sorry, wat zegt u?', 'Sorry, what did you say?', 'asking again'], ['Hoe spel je dat?', 'How do you spell that?', 'asking for clarity'], ['Dat klopt niet.', 'That is not right.', 'saying something is wrong'], ['Ik begrijp het niet.', 'I do not understand.', 'explaining']]
   };
-  window.NL_TASKS.u1 = ['write', 'I can say who I am in a short message.', 'The police want a short statement. Write who you are.', ['Your name and where you are from', 'Where you live', 'That you are not Alex'], 'Mijn naam is Sam Brown en ik kom uit Engeland. Ik woon in Londen. Ik ben Alex niet.'];
+  window.NL_TASKS.u1 = ['write', 'I can say who I am in a short message.', 'The police want a short statement. Write who you are.', ['Your name and where you are from', 'Where you live', 'That you are not Alex'], 'Mijn naam is Metin en ik kom uit Engeland. Ik woon in Londen. Ik ben Alex niet.'];
 
-  const note = { zijn: '<p class="small" lang="nl"><b>In het verhaal:</b> Ik <b>ben</b> Sam. Ik <b>heb</b> geen telefoon. Dat <b>is</b> niet mijn naam.</p>', present: '<p class="small" lang="nl"><b>In het verhaal:</b> Ik <b>woon</b> in Londen. Robin <b>wacht</b> buiten. Robin en Alex <b>wonen</b> in de Havenstraat.</p>' };
+  const note = { zijn: '<p class="small" lang="nl"><b>In het verhaal:</b> Ik <b>ben</b> Metin. Ik <b>heb</b> geen telefoon. Dat <b>is</b> niet mijn naam.</p>', present: '<p class="small" lang="nl"><b>In het verhaal:</b> Ik <b>woon</b> in Londen. Robin <b>wacht</b> buiten. Robin en Alex <b>wonen</b> in de Havenstraat.</p>' };
   for (const id in note) { const l = grammar.find(x => x.id === id); if (l) l.body = l.body.replace(/^<p class="small" lang="nl"><b>In jouw straat:<\/b>[\s\S]*?<\/p>/, note[id]); }
 
   TQ.u1.splice(0, TQ.u1.length, ...(() => {
     const W_ = (ask, ok, model) => ({ kind: 'write', ask, ok, model }), S_ = (ask, ok, model, line) => ({ kind: 'speak', ask, ok, model, line });
     return [
-      W_('Introduce yourself: your name.', /^(hallo |hoi |dag )?(ik ben|ik heet|mijn naam is) \S+/, 'Ik ben Sam.'),
+      W_('Introduce yourself: your name.', /^(hallo |hoi |dag )?(ik ben|ik heet|mijn naam is) \S+/, 'Ik ben Metin.'),
       W_('Say which country you are from.', /^ik kom uit \S+/, 'Ik kom uit Engeland.'),
       W_('Say where you live.', /^ik woon (nu |hier )?(in|op|aan|bij) \S+/, 'Ik woon in Londen.'),
       W_('Say what you do: your work or study.', /^(ik ben \S+|ik werk (als|bij|in) \S+|ik studeer)/, 'Ik ben verpleegkundige.'),
@@ -90,12 +90,12 @@
       W_('Say that you are not Alex.', /^(ik ben alex niet|ik ben niet alex|ik heet niet alex)$/, 'Ik ben Alex niet.'),
       W_('Say that the house is small but cosy.', /^het huis is klein maar (wel |heel )?gezellig$/, 'Het huis is klein, maar gezellig.'),
       W_('Say that you have no suitcase.', /^ik heb (nog )?geen koffer( nog)?$/, 'Ik heb geen koffer.'),
-      S_('The officer asks who you are. Give your name.', /^(ik ben|ik heet|mijn naam is) \S+/, 'Ik ben Sam Brown.', 'Wat is uw naam?'),
-      S_('Spell your surname.', /^([a-z] ){1,}[a-z]( [a-zà-ÿ]{2,})?$/, 'B, R, O, W, N.', 'Kunt u dat spellen?'),
+      S_('The officer asks who you are. Give your name.', /^(ik ben|ik heet|mijn naam is) \S+/, 'Ik ben Metin.', 'Wat is uw naam?'),
+      S_('Spell your name.', /^([a-z] ){1,}[a-z]( [a-zà-ÿ]{2,})?$/, 'M, E, T, I, N.', 'Kunt u dat spellen?'),
       S_('You did not catch that. Ask politely.', /^(sorry |pardon )?(wat zegt u|kunt u dat herhalen)$/, 'Sorry, wat zegt u?', 'U woont in de Havenstraat.'),
       S_('The officer is wrong. Correct them.', /^dat is niet mijn naam$/, 'Dat is niet mijn naam.', 'Uw naam is Alex de Wit.'),
       S_('Say that you do not know this house.', /^ik ken (dit|het) huis niet$/, 'Ik ken dit huis niet.', 'Dit is ons huis.'),
-      { kind: 'note', ask: 'Write a short note to Robin: thank them for the coffee, say who you are, and ask a question.', ok: null, model: 'Hallo Robin! Dank je wel voor de koffie. Ik ben Sam, niet Alex. Waar is Alex?' }
+      { kind: 'note', ask: 'Write a short note to Robin: thank them for the coffee, say who you are, and ask a question.', ok: null, model: 'Hallo Robin! Dank je wel voor de koffie. Ik ben Metin, niet Alex. Waar is Alex?' }
     ];
   })());
   CAN.u1 = 'You can say who you are and what is wrong.';

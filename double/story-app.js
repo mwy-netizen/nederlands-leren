@@ -1,0 +1,245 @@
+/* ====================== The Double: playable story scenes ====================== */
+{
+  /* A beat is one screen.
+     'text'                              narration (English)
+     [who, nl, en]                       a line someone says in Dutch
+     { pick, opts: [[nl, en, trust, [who, nl, en]]] }   choose a reply; every option is valid Dutch, each has a consequence
+     { say, model, ok, then: [who,nl,en] }   answer yourself, typed or spoken
+     { clue: [id, nl, en] }              goes into the dossier
+     { trustIf: n, hi: beat, lo: beat }  the story remembers what you chose */
+  const EPS = { u1: { no: 1, title: 'The Wrong Name', end: 'Episode 2 · The Right Coffee', scenes: {
+    read: { name: 'Arrivals', place: 'airport', when: 'Rotterdam · 17:40', goal: 'Read what happened to you.', beats: [
+      'You are Metin. Thirty-five. A nurse from England. One suitcase, one new job, zero Dutch friends.',
+      'Ten minutes ago a border officer looked at your passport, then at you, and said “Welkom thuis”. Welcome home. You have never been here in your life.',
+      'Your suitcase did not arrive. Behind the doors, someone is holding a sign.',
+      ['Robin', 'Alex! Eindelijk!', 'Alex! At last!'],
+      'The name on the sign is not yours. The look on Robin’s face is for you.',
+      { pick: 'Robin is already hugging you. Say something.', opts: [
+        ['Ik ben Alex niet.', 'I am not Alex.', -1, ['Robin', 'Ha, ha. Heel grappig.', 'Ha, ha. Very funny.']],
+        ['Sorry, wat zeg je?', 'Sorry, what did you say?', 0, ['Robin', 'Ik zeg: eindelijk!', 'I said: at last!']],
+        ['Hallo… Robin.', 'Hello… Robin.', 1, ['Robin', 'Zo netjes? Wat is er met jou?', 'So polite? What has happened to you?']]] },
+      'Two police officers are watching the hug with professional interest. Right. Walk and talk.'] },
+    g1: { name: 'The Passenger Seat', place: 'car', when: 'The car · 18:05', goal: 'Get the two verbs you need to say who you are: zijn and hebben.', beats: [
+      'Robin drives like someone who has been waiting a long time. Very fast, and in silence. Then:',
+      ['Robin', 'Ben je moe?', 'Are you tired?'],
+      { say: 'Say that you are tired.', model: 'Ja, ik ben moe.', ok: /^(ja )?(ik ben (heel |erg |een beetje |zo )?moe)$/, then: ['Robin', 'Dat zie ik.', 'I can see that.'] },
+      ['Robin', 'En waar is je telefoon?', 'And where is your phone?'],
+      { say: 'Say that you have no phone.', model: 'Ik heb geen telefoon.', ok: /^(ik heb (hier )?geen telefoon|geen idee)$/, then: ['Robin', 'Jij? Geen telefoon? Jij slaapt met je telefoon.', 'You? No phone? You sleep with your phone.'] },
+      'Note to self: whoever Alex is, Alex and you would not get on.'] },
+    listen: { name: 'Replay', place: 'night', when: 'Havenstraat 12 · 23:50', goal: 'Listen to the interview again, word for word. One sentence in it is impossible.', beats: [
+      'Havenstraat 12. Robin gives you a towel, a toothbrush still in its packet, and a long look.',
+      'You cannot sleep. A stranger’s ceiling is very interesting at midnight.',
+      'So you do what nurses do after a bad shift: you replay it. The desk, the stamp, the officer’s voice. What did he say, exactly?'] },
+    g2: { name: 'No Milk', place: 'kitchen', when: 'The kitchen · 07:30', goal: 'Learn the present tense, so you can say what you do and where you live.', beats: [
+      { clue: ['two', 'U woont hier al twee jaar.', 'The officer: “You have lived here for two years.” Two years ago you were on night shifts in London.'] },
+      ['Robin', 'Koffie. Zonder melk, natuurlijk.', 'Coffee. Without milk, of course.'],
+      'It is exactly how you drink it. That is the worst part.',
+      { pick: 'Robin watches you over the cup.', opts: [
+        ['Lekker, dank je.', 'Lovely, thank you.', 1, ['Robin', 'Jij zegt nooit dank je.', 'You never say thank you.']],
+        ['Mag ik melk?', 'May I have some milk?', -1, ['Robin', 'Melk? Jij?', 'Milk? You?']],
+        ['Hoe weet je dat?', 'How do you know that?', 0, ['Robin', 'Ik woon met je.', 'I live with you.']]] },
+      { clue: ['coffee', 'Koffie zonder melk.', 'Alex drinks coffee exactly the way you do.'] }] },
+    speak: { name: 'Mirror', place: 'bathroom', when: 'The bathroom · 08:10', goal: 'Practise out loud until your own name sounds true.', beats: [
+      'You lock the door. The face in the mirror has been promoted to evidence.',
+      { say: 'Tell the mirror your name.', model: 'Ik heet Metin.', ok: /^(ik ben|ik heet|mijn naam is) metin$/, then: ['Robin, through the door', 'Wat zeg je?', 'What did you say?'] },
+      { say: 'Quick. Say that it is nothing.', model: 'Niets!', ok: /^(o |oh |nee |sorry )?(niets|niks|het is niets|het is niks|ik zeg niets)$/, then: ['Robin, through the door', 'Oké… Je praat tegen de spiegel.', 'Okay… You are talking to the mirror.'] },
+      'Rehearse properly. Quietly.'] },
+    g3: { name: 'The Coat', place: 'hall', when: 'The hall · 09:15', goal: 'Sharpen your grammar. You are about to be asked questions.', beats: [
+      'Robin goes out for bread. You have perhaps ten minutes and a coat that is not yours.',
+      'In the left pocket: a hospital pass. Your face. Your profession. Not your name.',
+      { clue: ['pass', 'A. de Wit · verpleegkundige', 'Alex is a nurse too. One coincidence too many.'] },
+      'From under the sofa, a large orange cat looks at you, then at the coat, then at you again. It hisses.',
+      ['Robin, coming in', 'Kroket! Dat is Alex!', 'Kroket! That is Alex!'],
+      'Kroket is not convinced. Kroket is the first sensible person you have met in this country.'] },
+    write: { name: 'Statement', place: 'desk', when: 'The front door · 11:00', goal: 'Put your story on paper for the police. Make it short and true.', beats: [
+      'The doorbell. A small officer with a large folder and the face of someone who has missed lunch.',
+      ['Agent Visser', 'Goedemorgen. U bent Alex de Wit?', 'Good morning. You are Alex de Wit?'],
+      { say: 'Correct the officer: that name is wrong.', model: 'Nee, dat is niet mijn naam.', ok: /^(nee )?(dat is niet mijn naam|ik ben alex niet|ik ben niet alex)( ik ben metin| ik heet metin)?$/, then: ['Agent Visser', 'Aha. Schrijf dat maar op.', 'Aha. Write that down, then.'] },
+      ['Agent Visser', 'En hoe oud bent u?', 'And how old are you?'],
+      { say: 'Say your age. You are thirty-five.', model: 'Ik ben vijfendertig.', ok: /^ik ben (vijfendertig|35)( jaar( oud)?)?$/, then: ['Agent Visser', 'Vijfendertig. Alex ook. Toevallig.', 'Thirty-five. So is Alex. What a coincidence.'] },
+      'Visser hands you a pen. Robin, behind them, very slowly shakes their head.'] },
+    transfer: { name: 'Next Door', place: 'street', when: 'Havenstraat · 16:00', goal: 'Get past the neighbour. Then ask where Alex is.', beats: [
+      'Statement delivered. Visser will “look into it”, which in any language means lunch.',
+      'You step outside for air. The curtain next door moves, then the door, then an entire woman with a watering can.',
+      ['Mevrouw Bakker', 'Hé, Alex! Je kat zit in mijn tuin.', 'Hey, Alex! Your cat is in my garden.'],
+      'Not your cat. Not your name. Possibly your only witness: neighbours see everything.'] },
+    test: { name: 'Lights Out', place: 'night', when: 'Havenstraat 12 · 22:00', goal: 'Prove you can hold your own. The phone under the bed is waiting.', beats: [
+      'Robin is asleep, or doing a very good impression.',
+      'Under the bed, the phone’s message still glows: “Vertrouw Robin niet.” Do not trust Robin.',
+      'It was sent from a number saved as… METIN.',
+      { clue: ['metin', 'Van: METIN', 'The warning came from a contact saved under your name.'] },
+      'Before you answer anyone tomorrow, make sure your Dutch can carry it.'] },
+    finale: { name: 'Nine O’Clock', place: 'night', when: 'The next day · 09:00', goal: 'End of Episode 1.', beats: [
+      'Nine o’clock exactly. The hidden phone rings.',
+      ['The voice', 'Goedemorgen, Metin.', 'Good morning, Metin.'],
+      'You know that voice. You have heard it on every voicemail you ever hated. It is yours.',
+      ['The voice', 'Ben je alleen?', 'Are you alone?'],
+      { say: 'Ask who this is.', model: 'Wie ben je?', ok: /^(wie ben (je|jij)|wie bent u|wie is dit|met wie (praat|spreek) ik|ben (je|jij) alex)$/, then: ['The voice', 'Dat weet je al. Drinkt Robin koffie met jou?', 'You know that already. Is Robin having coffee with you?'] },
+      'Footsteps on the stairs.',
+      ['Robin', 'Met wie praat je?', 'Who are you talking to?'],
+      { pick: 'The phone is warm in your hand.', opts: [
+        ['Met niemand.', 'With nobody.', -1, ['Robin', 'Niemand heeft een mooie stem.', 'Nobody has a lovely voice.']],
+        ['Met Alex.', 'With Alex.', 1, ['Robin', '…Zeg dat nog eens.', '…Say that again.']]] },
+      { trustIf: 1,
+        hi: 'Robin sits down on the stairs. No anger, only relief and fear. “Ik weet dat je Alex niet bent,” Robin says. I know you are not Alex. “Ik wist het op het vliegveld.” I knew at the airport.',
+        lo: 'Robin looks at the phone, then at you, and smiles without any of it reaching the eyes. “Goed,” Robin says. “Dan drinken we koffie.” Somehow that is much worse.' }] }
+  } } };
+
+  const KEYS_ = ['read', 'g1', 'listen', 'g2', 'speak', 'g3', 'write', 'transfer', 'test', 'finale'];
+  const G = () => (S.story = S.story || { seen: {}, clues: {}, trust: {} });
+  const trust = () => Object.values(G().trust).reduce((a, b) => a + b, 0);
+
+  const BG = {
+    airport: '<path d="M0 420h800M60 420V180h680v240M60 180l340-90 340 90M180 420V230M300 420V230M420 420V230M540 420V230M660 420V230"/><path d="M470 130l90-14 26-34 16 2-10 36 58-6 8 14-176 18z"/>',
+    car: '<path d="M0 330h800M400 330L180 500M400 330L620 500M400 370v30M400 430v45"/><path d="M80 330v-90h60v-40h50v130M580 330v-120l40-40 40 40v120"/><circle cx="400" cy="200" r="44"/>',
+    night: '<circle cx="640" cy="90" r="40"/><path d="M0 420h800M80 420V240l60-60 60 60v180M260 420V190h110v230M430 420V250l50-70 50 70v170M590 420V220h120v200"/><path d="M120 270h30v40h-30zM290 230h25v35h-25zM620 260h25v35h-25z"/>',
+    kitchen: '<path d="M0 400h800M250 400v-90h120v90M370 325c40 0 40 50 0 50M280 290q-14-20 0-40t0-40M330 290q-14-20 0-40t0-40M520 90h180v160H520zM610 90v160M520 170h180"/>',
+    bathroom: '<ellipse cx="400" cy="200" rx="130" ry="165"/><path d="M230 420h340M400 420v-30M350 190q20-14 40 0M430 190q20-14 40 0M370 290q30 14 60 0"/>',
+    hall: '<path d="M150 470V60h220v410M340 265h6M480 110h200M580 110v28M580 138l-70 45v190h140V183zM580 183v190"/>',
+    desk: '<path d="M0 400h800M230 400l50-250h240l50 250M320 200h160M310 240h180M300 280h200M560 130l-70 140"/>',
+    street: '<path d="M0 420h800M90 420V170h40v-30h30v-30h60v30h30v30h40v250M330 420V200l80-90 80 90v220M530 420V160h150v260M385 420v-80h50v80M140 220h40v50h-40zM570 210h70v60h-70z"/>'
+  };
+
+  document.head.insertAdjacentHTML('beforeend', `<style>
+  #scene{position:fixed;inset:0;z-index:1000;background:#0d1220;color:#f2efe8;display:flex;flex-direction:column;overflow:auto;animation:scin .5s}
+  @keyframes scin{from{opacity:0}}@keyframes beat{from{opacity:0;transform:translateY(8px)}}
+  @media(prefers-reduced-motion:reduce){#scene,#scene .stage>*{animation:none!important}}
+  #scene .art{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#7f97c9;stroke-width:2;opacity:.17;pointer-events:none}
+  #scene header,#scene footer,#scene .stage{position:relative;width:min(680px,100%);margin:0 auto;padding:16px 22px}
+  #scene header{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px}
+  #scene header b{display:block;font:800 18px Archivo,sans-serif}#scene header span{opacity:.65}
+  #scene .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+  #scene .stage>*{animation:beat .35s}
+  #scene .narr{font:400 clamp(20px,3vw,25px)/1.55 Georgia,serif;margin:0}
+  #scene .who{font:700 13px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f0b27a;margin:0}
+  #scene .nl{font:800 clamp(28px,5vw,40px)/1.2 Archivo,sans-serif;margin:0}
+  #scene .en{opacity:.75;margin:0}
+  #scene button{background:rgba(255,255,255,.08);color:inherit;border:1.5px solid rgba(255,255,255,.22);text-align:left}
+  #scene button.go{background:#f2efe8;color:#0d1220;border:0;text-align:center}
+  #scene button.link{background:none;border:0;padding:4px 0;min-height:32px;opacity:.7;text-decoration:underline;font-weight:400;align-self:flex-start}
+  #scene button{white-space:nowrap}#scene .opt{display:flex;gap:8px}#scene .opt button[data-s=pick]{white-space:normal}#scene .opt button[data-s=pick]{flex:1;font-size:19px}
+  #scene input{background:rgba(255,255,255,.07);color:inherit;border-color:rgba(255,255,255,.3)}
+  #scene .msg{color:#f3c98b;margin:0;min-height:1.4em}
+  #scene footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  #scene .dots{display:flex;gap:5px;flex-wrap:wrap}#scene .dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.2)}#scene .dots i.on{background:#f0b27a}
+  #scene .clue{border:1.5px dashed #f0b27a;border-radius:12px;padding:16px 18px}
+  .casebar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;background:#0d1220;color:#f2efe8;border-radius:var(--r);padding:16px 20px;margin:14px 0}
+  .casebar b{font:800 19px Archivo,sans-serif}.casebar p{margin:2px 0 0;opacity:.8;font-size:15px}
+  .casebar button{background:rgba(255,255,255,.1);color:inherit;border:1.5px solid rgba(255,255,255,.25)}
+  </style>`);
+
+  let P = null; // the scene being played
+  const close = () => { if (!P) return; const then = P.then; document.getElementById('scene')?.remove(); document.body.style.overflow = ''; document.querySelector('.app').inert = false; stopVoice(); P = null; then && then(); };
+  const frame = (ep, title, when, place) => {
+    let el = document.getElementById('scene');
+    if (!el) { el = document.createElement('div'); el.id = 'scene'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Story scene'); document.body.appendChild(el); document.body.style.overflow = 'hidden'; document.querySelector('.app').inert = true; }
+    el.innerHTML = `<svg class="art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${BG[place] || ''}</svg>
+      <header><div><b>${esc(title)}</b><span>Episode ${ep.no} · ${esc(when)}</span></div><button class="sm" data-s="close">Skip</button></header><div class="stage" aria-live="polite"></div><footer></footer>`;
+    return el;
+  };
+  function play(uid, k, then) {
+    const ep = EPS[uid], sc = ep && ep.scenes[k]; if (!sc) return then && then();
+    P = { uid, k, ep, sc, i: 0, then };
+    frame(ep, sc.name, sc.when, sc.place); show();
+  }
+  const line = ([who, nl, en]) => `<p class="who">${esc(who)}</p><p class="nl" lang="nl">${esc(nl)}</p><div class="row"><button class="sm" data-s="hear" data-t="${esc(nl)}">▶ Hear it</button><button class="link" data-s="en">Show English</button></div><p class="en" hidden>${esc(en)}</p>`;
+  const nextBtn_ = (label = 'Continue') => `<button class="go" data-s="next">${label}</button>`;
+  function show() {
+    const { sc, i } = P, el = document.getElementById('scene'), st_ = el.querySelector('.stage'), ft = el.querySelector('footer');
+    let b = sc.beats[i]; if (b && b.trustIf != null) b = trust() >= b.trustIf ? b.hi : b.lo;
+    Object.assign(P, { b, tries: 0, answered: false });
+    ft.innerHTML = `<div class="dots">${sc.beats.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>`;
+    const last = i === sc.beats.length - 1, label = !last ? 'Continue' : P.k === 'finale' ? 'End of episode' : 'Start the lesson';
+    if (typeof b === 'string') st_.innerHTML = `<p class="narr">${esc(b)}</p>${last ? `<p class="who">Your aim</p><p class="en">${esc(sc.goal)}</p>` : ''}${nextBtn_(label)}`;
+    else if (Array.isArray(b)) { st_.innerHTML = line(b) + nextBtn_(label); say(b[1]); }
+    else if (b.clue) { G().clues[b.clue[0]] = b.clue; save(); st_.innerHTML = `<p class="who">New clue · in your dossier</p><div class="clue"><p class="nl" lang="nl">${esc(b.clue[1])}</p><p class="en">${esc(b.clue[2])}</p></div>${nextBtn_(label)}`; }
+    else if (b.pick) st_.innerHTML = `<p class="narr">${esc(b.pick)}</p>${b.opts.map((o, j) => `<div class="opt"><button data-s="pick" data-j="${j}" lang="nl">${esc(o[0])}</button><button data-s="gloss" data-j="${j}" aria-label="Show English for ${esc(o[0])}">EN</button></div>`).join('')}`;
+    else {
+      const mic = window.SpeechRecognition || window.webkitSpeechRecognition;
+      st_.innerHTML = `<p class="narr">${esc(b.say)}</p><form class="row" style="flex-wrap:nowrap" data-s="form"><input type="text" lang="nl" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer in Dutch" placeholder="In Dutch…">${mic ? '<button type="button" data-s="mic" aria-label="Speak your answer">🎤</button>' : ''}<button class="go">Say it</button></form><p class="msg"></p><button class="link" data-s="help">I’m stuck</button>`;
+    }
+    const f = st_.querySelector('input') || st_.querySelector('.go') || st_.querySelector('button'); f && f.focus({ preventScroll: true });
+  }
+  function answered(reply, lead) {
+    const st_ = document.querySelector('#scene .stage');
+    P.answered = true;
+    st_.innerHTML = `${lead ? `<p class="en" lang="nl">${esc(lead)}</p>` : ''}${line(reply)}${nextBtn_(P.i === P.sc.beats.length - 1 ? (P.k === 'finale' ? 'End of episode' : 'Start the lesson') : 'Continue')}`;
+    say(reply[1]); st_.querySelector('.go').focus({ preventScroll: true });
+  }
+  function judge(v) {
+    const b = P.b, msg = document.querySelector('#scene .msg');
+    const r = JUDGE.check({ ask: b.say, ok: b.ok, model: b.model, turn: true }, v);
+    if (r.state === 'ok' || b.ok.test(norm(v))) return answered(b.then, 'You: ' + v);
+    if (!v.trim()) return;
+    P.tries++;
+    if (P.tries >= 3) return stuck(true);
+    msg.textContent = [r.msg || 'Not quite.', r.hint || `Start with “${b.model.split(' ')[0]}”.`].filter(Boolean).join(' ');
+  }
+  function stuck(force) {
+    const b = P.b, msg = document.querySelector('#scene .msg'), inp = document.querySelector('#scene input');
+    P.tries++;
+    const w = b.model.split(' ');
+    if (!force && P.tries < 2) msg.textContent = `It starts: “${w.slice(0, Math.ceil(w.length / 2)).join(' ')} …”`;
+    else { msg.innerHTML = `Say: <b lang="nl">${esc(b.model)}</b>`; inp.value = ''; say(b.model); P.tries = 2; }
+  }
+  function ending() {
+    const s = document.querySelector('#scene .stage'), c = Object.values(G().clues);
+    document.querySelector('#scene footer').innerHTML = '';
+    s.innerHTML = `<p class="who">To be continued</p><p class="nl">${esc(P.ep.end)}</p><p class="en">Clues found: ${c.length} of 4. ${trust() >= 1 ? 'Robin knows. What Robin does with it is up to Robin.' : 'Robin suspects. You are still pretending.'}</p><button class="go" data-s="close">Back to the course</button>`;
+  }
+  function dossier(uid) {
+    const ep = EPS[uid], c = Object.values(G().clues), seen = KEYS_.filter(k => G().seen[uid + '.' + k]);
+    P = { uid, k: 'file', ep, then: null };
+    const el = frame(ep, 'Dossier', ep.title, 'desk');
+    el.querySelector('header button').textContent = 'Close';
+    el.querySelector('.stage').style.justifyContent = 'flex-start';
+    el.querySelector('.stage').innerHTML = `<p class="who">Clues ${c.length}/4</p>${c.length ? c.map(x => `<div class="clue"><b lang="nl">${esc(x[1])}</b><p class="en">${esc(x[2])}</p></div>`).join('') : '<p class="en">Nothing yet. Start the first step.</p>'}
+      ${seen.length ? `<p class="who">Replay a scene</p><div class="row">${seen.map(k => `<button class="sm" data-s="replay" data-k="${k}">${esc(ep.scenes[k].name)}</button>`).join('')}</div>` : ''}`;
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-s]'); if (!b || b.tagName === 'FORM') return;
+    const a = b.dataset.s;
+    if (a === 'dossier') return dossier('u1');
+    if (!P) return;
+    if (a === 'close') { if (P.sc && P.k !== 'file') { G().seen[P.uid + '.' + P.k] = 1; save(); } return close(); }
+    if (a === 'replay') return play(P.uid, b.dataset.k);
+    if (a === 'hear') return say(b.dataset.t);
+    if (a === 'en') { b.closest('.stage').querySelector('p.en[hidden]')?.removeAttribute('hidden'); return b.remove(); }
+    if (a === 'gloss') { b.textContent = P.b.opts[b.dataset.j][1]; return; }
+    if (a === 'pick') { const o = P.b.opts[b.dataset.j]; G().trust[P.uid + '.' + P.k] = o[2]; save(); return answered(o[3], 'You: ' + o[0]); }
+    if (a === 'help') return stuck();
+    if (a === 'mic') {
+      const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R(), inp = document.querySelector('#scene input'), msg = document.querySelector('#scene .msg');
+      r.lang = 'nl-NL'; r.onresult = ev => { inp.value = ev.results[0][0].transcript; judge(inp.value); }; r.onerror = () => { msg.textContent = 'The microphone did not work. Type your answer instead.'; };
+      stopVoice(); msg.textContent = 'Listening…'; try { r.start(); } catch (_) { r.onerror(); }
+      return;
+    }
+    if (a === 'next') {
+      if (++P.i < P.sc.beats.length) return show();
+      G().seen[P.uid + '.' + P.k] = 1; save();
+      return P.k === 'finale' ? ending() : close();
+    }
+  });
+  document.addEventListener('submit', e => { if (!e.target.closest('#scene')) return; e.preventDefault(); judge(e.target.querySelector('input').value); });
+  // capture phase: while a scene is open, keys belong to the scene and not to the lesson underneath
+  window.addEventListener('keydown', e => { if (!P) return; e.stopPropagation(); if (e.key === 'Escape') document.querySelector('#scene header button').click(); }, true);
+
+  // a step's scene plays the first time you open the step
+  const ustep = A.ustep;
+  A.ustep = b => { const uid = st.unit, k = b.dataset.k; ustep(b); if (EPS[uid] && EPS[uid].scenes[k] && !G().seen[uid + '.' + k] && st.uk === k) play(uid, k); };
+
+  // the case bar on the home page, and the finale once the test is done
+  const home = V.home;
+  V.home = () => {
+    home();
+    const ep = EPS.u1, u = units[0], done = unitState(u.id).done;
+    const nx = uSteps(u).find(x => !stepDone(u, x.k)), k = nx ? nx.k : 'finale', sc = ep.scenes[k] || ep.scenes.finale;
+    const over = !!G().seen['u1.finale'];
+    main.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="casebar"><div><b>The Double · ${over ? 'Episode 1 complete' : esc(sc.name)}</b><p>${over ? 'The voice will call again.' : esc(sc.goal)}</p></div>
+      <div class="row">${done.test && !over ? '<button data-a="finale">▶ Nine O’Clock</button>' : ''}<button data-s="dossier">Dossier · ${Object.keys(G().clues).length}</button></div></div>`);
+  };
+  V.course = V.home;
+  A.finale = () => play('u1', 'finale', () => V.home());
+  window.__story = { EPS, play, dossier };
+}
