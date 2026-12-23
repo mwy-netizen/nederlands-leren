@@ -635,6 +635,8 @@ mark.kwm{background:color-mix(in srgb,var(--or) 22%,transparent);color:inherit;b
 .kwbank{margin:8px 0;gap:6px}.kwchip{font-size:15px;padding:5px 12px}
 .kwrows{gap:6px}.kwrow{padding:6px 12px;font-size:15px;line-height:1.85}
 @media (min-width:1100px){.kwrows{grid-template-columns:1fr 1fr;align-items:stretch}}
+
+.cv .cvcue{margin:14px 0 8px}.cv .res{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -6276,7 +6278,7 @@ Object.assign(GVID, { objpron1: 'F6SHgB7Ya-U', formeel: 'lFMkB6uBMuY' });
       ...shuffle(gram).map(({ id, e }) => e[0] === 'm' ? { part: 'gram', type: 'mc', ask: clean(e[1]), right: e[2].split('|')[e[3]], opts: e[2].split('|'), key: id + ':' + grammar.find(x => x.id === id).ex.indexOf(e) }
         : { part: 'gram', type: 'type', ask: e[0] === 'o' ? 'Make a sentence: ' + shuffle(e[1].split('|')).join(' / ') : clean(e[1]), ok: v => e[2].split(e[0] === 'o' ? '||' : '|').some(a => norm(a) === norm(v)), model: e[2].split(e[0] === 'o' ? '||' : '|')[0], key: id + ':' + grammar.find(x => x.id === id).ex.indexOf(e) }),
       { part: 'write', type: 'write', ask: E.write[0], model: E.write[1] },
-      ...E.speak.map(([line, ask, re, model]) => ({ part: 'speak', type: 'type', line, ask, ok: v => new RegExp(re).test(t1n(v)), model, mic: true }))
+      ...E.speak.map(([line, ask, re, model]) => ({ part: 'speak', type: 'type', line, ask, ok: v => JUDGE.check({ ask, ok: new RegExp(re), model, line }, v).state === 'ok', model, mic: true }))
     ];
     return { n, items, i: 0, ans: [], v: '', plays: 0, done: false };
   }
@@ -6407,7 +6409,7 @@ const MORE_TEXT = {"u1": {"w": ["spreken|to speak|spreek", "klein|small", "lezen
       for (const w of forms) { if (!line.includes(w.ex)) continue; const form = w.ex.slice(w.cz.s, w.cz.e); const n = nodes.find(n => n.parentNode && n.textContent.includes(form)); if (!n || n.parentNode.tagName === 'MARK') continue;
         const at = n.textContent.indexOf(form), hit = n.splitText(at); nodes.push(hit.splitText(form.length)); const mark = document.createElement('mark'); mark.className = 'kwm'; hit.parentNode.insertBefore(mark, hit); mark.appendChild(hit); } }); };
   const addButton = () => {
-    const rd = main.querySelector('#reader'), convo = main.querySelector('.convo');
+    const rd = main.querySelector('#reader'), convo = main.querySelector('.cv') ? null : main.querySelector('.convo');
     const host = rd ? main.querySelector('.readtop') : convo; if (!host || main.querySelector('.unkbtn')) return;
     const u = unitOfView(); if (!u || !MORE_TEXT[u.id]) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost sm unkbtn'; b.textContent = 'Words I don’t know'; b.onclick = () => choose(u, rd ? 'read' : 'listen');
@@ -6443,6 +6445,179 @@ const MORE_TEXT = {"u1": {"w": ["spreken|to speak|spreek", "klein|small", "lezen
 /* the story of the course is the only serial */
 SER.eps.length = 0;
 if (st.x && st.x.tab === 'serial') st.x.tab = 'stories';
+/* ====================== Answer checking: form and meaning, one named error at a time ====================== */
+const JUDGE = (() => {
+  const clean = v => String(v).toLowerCase().replace(/[’‘]/g, "'").replace(/\bm'n\b/g, 'mijn').replace(/\bz'n\b/g, 'zijn').replace(/'s\b/g, ' s').replace(/[.,!?;:"“”()…-]/g, ' ').replace(/\s+/g, ' ').trim();
+  const set = s => new Set(s.split('|'));
+  const COUNTRY = set('nederland|engeland|schotland|ierland|wales|belgië|duitsland|frankrijk|spanje|portugal|italië|griekenland|polen|turkije|marokko|egypte|syrië|iran|irak|india|pakistan|china|japan|korea|vietnam|indonesië|australië|canada|amerika|de verenigde staten|mexico|brazilië|argentinië|colombia|peru|chili|suriname|curaçao|aruba|zuid-afrika|zuid afrika|nigeria|ghana|kenia|eritrea|ethiopië|somalië|afghanistan|oekraïne|rusland|roemenië|bulgarije|hongarije|oostenrijk|zwitserland|zweden|noorwegen|denemarken|finland|libanon|jordanië|israël|palestina|nepal|thailand|de filipijnen|filipijnen');
+  const PLACE = set('utrecht|amsterdam|rotterdam|den haag|leiden|delft|eindhoven|groningen|haarlem|amersfoort|arnhem|nijmegen|tilburg|breda|maastricht|zwolle|almere|apeldoorn|enschede|zeist|hilversum|london|londen|manchester|liverpool|antwerpen|brussel|gent|de stad|een dorp|het dorp|het centrum|de kastanjelaan');
+  const JOB = set('verpleegkundige|verpleger|verpleegster|dokter|arts|huisarts|tandarts|kok|lerares|leraar|docent|student|studente|programmeur|verkoper|verkoopster|chauffeur|schoonmaker|kapper|bakker|slager|ingenieur|advocaat|secretaresse|manager|ontwerper|architect|politieagent|agent|boekhouder|monteur|timmerman|schilder|kunstenaar|journalist|vertaler|onderzoeker|consultant|ondernemer|apotheker|fysiotherapeut|psycholoog|ober|serveerster|werkloos|gepensioneerd|huisvrouw|huisman|vrijwilliger|zelfstandige');
+  const WORK = set('ziekenhuis|restaurant|winkel|kantoor|school|universiteit|fabriek|bedrijf|bank|hotel|café|supermarkt|bibliotheek|gemeente|stad|bouw|zorg|horeca');
+  const NUM = /^(\d+|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf|dertien|veertien|vijftien|zestien|zeventien|achttien|negentien|twintig|dertig|veertig|vijftig|[a-zë]+(tig|en[a-z]+tig))$/;
+  let VOCAB = null, NOUNS = null;
+  const build = () => {
+    VOCAB = new Set(); NOUNS = new Set();
+    const add = str => clean(String(str).replace(/<[^>]+>/g, ' ')).split(' ').forEach(w => w && VOCAB.add(w));
+    for (const w of WORDS) { add(w.nl); add(w.ex || ''); const m = /^(de|het) (\S+)$/.exec(w.nl.toLowerCase()); if (m) NOUNS.add(m[2]); }
+    for (const t of texts) add(t.text || ''); for (const d of dialogues) (d.lines || []).forEach(x => add(x[1]));
+    for (const u in window.NL_CONV) window.NL_CONV[u].forEach(add);
+    for (const k of Object.keys(window.NL_GLOSS || {})) add(k);
+    [...COUNTRY, ...PLACE, ...JOB, ...WORK].forEach(add);
+    add('ik jij je u hij zij ze wij we jullie ben bent is zijn was heb hebt heeft hebben word wordt ga gaat gaan kom komt komen woon woont wonen werk werkt werken doe doet doen wil wilt willen kan kunt kunnen kun mag mogen moet moeten zal zult zullen neem neemt nemen zie ziet zien');
+  };
+  // one clear grammar mistake, or null
+  const grammar = v => {
+    const t = clean(v);
+    let m = /\bik (woont|komt|werkt|gaat|doet|wilt|heeft|hebt|bent|is|neemt|ziet|leert|spreekt|drinkt|eet|maakt|kookt|fietst|wandelt|zwemt|speelt|leest|blijft|koopt|voelt|zoekt|wordt)\b/.exec(t);
+    if (m && m[1] !== 'eet') { const fix = { heeft: 'heb', hebt: 'heb', bent: 'ben', is: 'ben', wordt: 'word', wilt: 'wil', gaat: 'ga', doet: 'doe' }[m[1]] || m[1].replace(/t$/, ''); return { msg: `With “ik” the verb is “${fix}”, not “${m[1]}”.`, hint: 'ik takes the stem, without -t.' }; }
+    m = /\b(hij|zij|ze) (woon|kom|werk|ga|doe|heb|neem|leer|spreek|drink|kook|fiets|wandel|zwem|speel|lees|blijf|koop|voel|zoek|ben|heet)\b/.exec(t);
+    if (m && !(m[1] !== 'hij' && /en$/.test(m[2])) && !(m[1] === 'ze' && m[2] === 'heet' && false)) return { msg: `After “${m[1]}” the verb needs its -t form.`, hint: 'hij and zij (one person): stem + t.' };
+    m = /^(vandaag|morgen|gisteren|nu|daarna|dan|eerst|soms|meestal|vanavond|op maandag|op dinsdag|op woensdag|op donderdag|op vrijdag|op zaterdag|op zondag|in het weekend|om [a-z]+ uur|na het werk) (ik|jij|je|hij|zij|ze|we|wij|u|jullie) /.exec(t);
+    if (m) return { msg: 'The verb comes second in a main clause.', hint: `Start “${m[1]} …” and then the verb, then “${m[2]}”.` };
+    if (/\bniet (een|geld|tijd|kinderen|auto|broer|zus)\b/.test(t)) return { msg: 'Use “geen” before a noun without “de” or “het”.', hint: 'niet een → geen' };
+    if (/\bkom(t)? van (engeland|nederland|marokko|duitsland|frankrijk|spanje|polen|turkije)\b/.test(t)) return { msg: 'For where you are from, use “komen uit”.', hint: 'Ik kom uit …' };
+    m = /\b(de) (huis|kind|meisje|boek|brood|water|raam|station|park|museum|ziekenhuis|formulier|paspoort|weekend|jaar|uur)\b/.exec(t);
+    if (m) return { msg: `It is “het ${m[2]}”, not “de ${m[2]}”.`, hint: `het ${m[2]}` };
+    return null;
+  };
+  // words that are not Dutch words we know (names are allowed after "ik ben" and the like)
+  const unknown = v => { if (!VOCAB) build(); return clean(v).split(' ').filter(w => w.length > 1 && !VOCAB.has(w) && !NUM.test(w)); };
+  const isName = w => { if (!VOCAB) build(); return !!w && !NOUNS.has(w) && !COUNTRY.has(w) && !NUM.test(w) && !/^(de|het|een|niet|wel|hier|daar|ook|koffie|thee|banaan|appel|tafel|stoel|lekker|goed|moe|ziek|klaar|blij)$/.test(w); };
+  // what a question asks for
+  const SLOTS = [
+    { id: 'name', test: /^(?!spell).*your name/i, hint: 'Ik ben … / Ik heet …', ok: t => { const m = /^(?:ik ben|ik heet|mijn naam is) (\S+)(?: (\S+))?$/.exec(t.replace(/^(?:(?:hallo|hoi|dag|goedemorgen|goedemiddag|goedenavond|welkom|ja|leuk|els|tom|sam) )+/, '')); return !!m && isName(m[1]) && (!m[2] || isName(m[2])); }, about: 'your name' },
+    { id: 'country', test: /which country|where you (come|are) from/i, hint: 'Ik kom uit …', ok: t => { const m = /^(?:ik kom (?:oorspronkelijk )?uit|ik ben uit) (.+)$/.exec(t); return !!m && COUNTRY.has(m[1]); }, about: 'a country' },
+    { id: 'live', test: /say where you live/i, hint: 'Ik woon in … / op …', ok: t => { const m = /^ik woon (?:nu |hier )?(in|op|aan|bij) (.+?)(?: en u| en jij)?$/.exec(t); if (!m) return false; const x = m[2]; return PLACE.has(x) || COUNTRY.has(x) || /(straat|laan|weg|plein|gracht|dijk|kade)( \d+| nummer \S+)?$/.test(x) || /^(nummer |de [a-zë]+(straat|laan))/.test(x) || /^(mijn|zijn|haar) (ouders|vrienden|vriend|vriendin)$/.test(x); }, about: 'a place to live: a town, street or house number' },
+    { id: 'job', test: /what you do:|say what you do\.?$|your job|your work or study/i, hint: 'Ik ben … / Ik werk …', ok: t => { if (/^ik (studeer|werk niet)/.test(t)) return true; let m = /^ik ben (?:een )?(.+)$/.exec(t); if (m) return JOB.has(m[1].split(' ').pop()); m = /^ik werk (?:als (?:een )?(\S+)|(?:in|bij|op|voor) (?:de |het |een )?(\S+))/.exec(t); return !!m && (m[1] ? JOB.has(m[1]) : WORK.has(m[2])); }, about: 'your job or study' }
+  ];
+  const FILL = /\b(wel|graag|ook|even|hoor|alstublieft|alsjeblieft|hoor|nu|al|eigenlijk)\b/g;
+  const bare = t => t.replace(/^(ja|nee|pardon|sorry|hoi|hallo|dag|goedemorgen|goedemiddag) /, '').replace(FILL, ' ').replace(/\bjij\b/g, 'je').replace(/\s+/g, ' ').trim();
+  const STOP = set('ik|je|jij|u|de|het|een|en|is|ben|bent|ja|nee|dat|dit|in|op|aan|van|met|te|er|wel|ook|nog|dan|wat|hoe|mijn|jouw|uw|alstublieft|alsjeblieft|graag|dank');
+  const content = t => clean(t).split(' ').filter(w => w && !STOP.has(w));
+  const close = (a, b) => { if (a === b) return true; if (Math.abs(a.length - b.length) > 1 || a.length < 8) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i); return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1); };
+  const hintFor = model => model ? `Start with “${model.split(' ').slice(0, 2).join(' ').replace(/[.,!?]$/, '')} …”` : '';
+  /* q: {ask, ok (regex or function object), model, extra (more accepted patterns)} → {state: 'ok'|'no'|'unsure', msg, hint} */
+  const check = (q, raw) => {
+    const t = clean(raw), model = q.model || '';
+    if (!t) return { state: 'no', msg: 'Write or say your answer first.', hint: '' };
+    const g = grammar(raw); if (g) return { state: 'no', ...g };
+    const slot = SLOTS.find(s => s.test.test(q.ask || ''));
+    if (slot) {
+      if (slot.ok(t) || (q.turn && slot.id === 'name' && t.split(' ').length === 1 && /^[A-Z]/.test(String(raw).trim()) && isName(t))) return { state: 'ok' };
+      if (q.extra && q.extra.test(t)) return { state: 'ok' };
+      const framed = /^(ik ben|ik heet|ik kom uit|ik woon|ik werk|mijn naam is)\b/.test(t);
+      return { state: 'no', msg: framed ? `That is a sentence, but it does not give ${slot.about}.` : `Answer with ${slot.about}.`, hint: slot.hint };
+    }
+    if (model && clean(model) === t) return { state: 'ok' };
+    const strange = unknown(raw).filter(w => !content(model).includes(w));
+    if (strange.length > 1 || (strange.length === 1 && t.split(' ').length < 3 && !(model && close(t, clean(model))))) return { state: 'no', msg: `I don’t know the word “${strange[0]}” here.`, hint: hintFor(model) };
+    const hit = q.ok && (q.ok.test(t) || q.ok.test(bare(t))) || (q.extra && q.extra.test(t));
+    const nouns = t.split(' ').filter(w => NOUNS.has(w) && !content(model + ' ' + (q.line || '')).includes(w));
+    const verb = /\b(ben|bent|is|zijn|heb|hebt|heeft|hebben|ga|gaat|gaan|kom|komt|komen|woon|woont|werk|werkt|wil|wilt|kan|kunt|kun|mag|moet|moeten|zal|zullen|neem|neemt|doe|doet|vind|vindt|hou|houd|[a-z]{3,}t)\b/.test(t);
+    if (hit && !(nouns.length && !verb) && nouns.length < 3) return { state: 'ok' };
+    if (model) {
+      if (bare(t) === bare(clean(model))) return { state: 'ok' };
+      if (close(bare(t), bare(clean(model)))) return { state: 'ok', msg: `Check the spelling: ${model}` };
+      const want = content(model), have = want.filter(w => t.split(' ').includes(w)).length, share = want.length ? have / want.length : 0;
+      if (q.turn) { // a conversation accepts another wording that carries the same main words
+        const asks = /^ask/i.test(q.ask || ''), question = /\?\s*$/.test(String(raw)) || /^(wie|wat|waar|wanneer|hoe|waarom|welke|kun|kan|kunt|mag|wil|wilt|ben|bent|is|heb|hebt|heeft|ga|gaat|zal|zullen|woon|woont|werk|werkt|kom|komt)\b/.test(t);
+        if (asks && !question) return { state: 'no', msg: 'Ask it as a question.', hint: hintFor(model) };
+        if (share >= .5 && have >= 1 && !nouns.length) return { state: 'ok' };
+      }
+      if (share >= .75 && have >= 2) return { state: 'unsure', msg: 'I can’t tell whether this means the same.', hint: hintFor(model) };
+    }
+    return { state: 'no', msg: hit ? 'That does not quite fit the question.' : 'That does not answer the question yet.', hint: hintFor(model) };
+  };
+  return { check, grammar, unknown, clean };
+})();
+
+/* unit tests: name the problem, give a hint, allow one retry, then explain */
+{
+  const EXTRA = { 'Ask what they do for work.': /^(wat is (je|jouw|uw) (werk|beroep)|waar werk (je|jij)|waar werkt u|wat doe je|wat doet u)$/, 'Say what you do: your work or study.': /^ik werk (op|in|bij) (de |het )?(universiteit|kantoor|school|winkel)/ };
+  const qOf = X => { const q = TQ[X.u][X.i]; return { ask: q.ask, ok: q.ok, model: q.model, line: q.line, extra: EXTRA[q.ask], kind: q.kind }; };
+  const record = (X, q, v) => { S.errs = S.errs || []; const key = `t:${X.u}:${X.i}`, rec = { key, k: 'g', q: (q.line ? `“${q.line}” ` : '') + q.ask, a: q.model, y: v, src: 'Unit test', d: dkey(), n: 0 }, old = S.errs.find(x => x.key === key); old ? Object.assign(old, rec) : S.errs.unshift(rec); save(); };
+  A.t1check = () => {
+    const X = st.t1, v = ($('#t1in') || {}).value || ''; if (!v.trim()) return toast('Write or say your answer first.'); X.v = v;
+    const q = qOf(X);
+    if (q.kind === 'note') { X.res[X.i] = t1ok(TQ[X.u][X.i], v); X.fb = null; return V.u1test(); }
+    const r = JUDGE.check(q, v); X.tries = X.tries || {}; const n = X.tries[X.i] = (X.tries[X.i] || 0) + 1;
+    X.fb = { ...r, i: X.i };
+    if (r.state === 'ok') X.res[X.i] = true;
+    else if (r.state === 'no' && n >= 2) { X.res[X.i] = false; if (q.model) record(X, q, v); }
+    V.u1test();
+  };
+  A.t1skip = () => { const X = st.t1, q = qOf(X); X.res[X.i] = false; if (q.model && q.kind !== 'note') record(X, q, X.v); V.u1test(); };
+  const view0 = V.u1test;
+  V.u1test = () => {
+    view0(); const X = st.t1; if (!X || !TQ[X.u][X.i]) return;
+    const fb = X.fb && X.fb.i === X.i ? X.fb : null, res = main.querySelector('.res'), check = main.querySelector('[data-a=t1check]');
+    if (res) { const mine = main.querySelector('[data-a=t1mine]'); if (mine && !(fb && fb.state === 'unsure')) mine.remove();
+      if (fb && fb.msg) res.insertAdjacentHTML('beforeend', `<div class="small" style="margin-top:6px">${esc(fb.msg)} ${esc(fb.hint || '')}</div>`); return; }
+    if (!fb || !check) return;
+    check.parentElement.insertAdjacentHTML('beforebegin', `<div class="res ${fb.state === 'unsure' ? 'mid' : 'bad'}" style="margin-top:12px"><b>${esc(fb.msg)}</b>${fb.hint ? `<div class="small">${esc(fb.hint)}</div>` : ''}</div>`);
+    check.textContent = 'Try again';
+    check.parentElement.insertAdjacentHTML('beforeend', fb.state === 'unsure' ? ' <button class="ghost" data-a="t1mine">It means the same</button>' : ' <button class="ghost" data-a="t1skip">Show the answer</button>');
+  };
+}
+
+/* ====================== Conversations: one line at a time, the partner reacts, one misunderstanding each ====================== */
+{
+  // per unit: after which of your turns the partner gets it wrong: [turn, wrong line, what to do, a good answer]
+  const MIS = {
+    u1: [2, 'Uit Ierland, zei je?', 'Correct them: you are from England.', 'Nee, ik kom uit Engeland.'], u1b: [2, 'Op nummer twintig?', 'Correct him: number twelve.', 'Nee, op nummer twaalf.'],
+    u1c: [3, 'Om vijf uur, zei je?', 'Correct him: three o’clock.', 'Nee, om drie uur.'], u2: [3, 'Een hele kilo, zei u?', 'Correct him: half a kilo.', 'Nee, een halve kilo.'],
+    u3: [1, 'In het restaurant, zei u?', 'Correct him: the hospital.', 'Nee, in het ziekenhuis.'], u4: [3, 'Morgen om vijf uur, goed?', 'Correct him: you meant today.', 'Nee, vandaag om vijf uur.'],
+    u10: [2, 'Ah, jouw zus heeft zwart haar?', 'Correct her: blond hair.', 'Nee, zij heeft blond haar.'], u11: [2, 'Dus je hebt een grote tuin?', 'Correct him: no garden, a balcony.', 'Nee, ik heb een balkon.'],
+    u12: [2, 'Twee keer de soep?', 'Correct him: soup and fish.', 'Nee, de soep en de vis.'], u13: [3, 'Om half zes dus?', 'Correct them: half past four.', 'Nee, om half vijf.'],
+    u14: [3, 'Bij de kerk linksaf?', 'Correct them: turn right.', 'Nee, bij de kerk rechtsaf.'], u15: [3, 'Maat XL dus?', 'Correct them: size L.', 'Nee, maat L.'],
+    u16: [3, 'Op dinsdag, zei je?', 'Correct them: Monday.', 'Nee, op maandag.'], u17: [3, 'Vijf dagen? Dat is veel!', 'Correct them: four days.', 'Nee, vier dagen.'],
+    u18: [2, 'Op zaterdag twintig juli?', 'Correct them: the twelfth.', 'Nee, op twaalf juli.'], u19: [3, 'Elke drie uur, zei ik.', 'Check: three times a day?', 'Drie keer per dag, toch?'],
+    u20: [2, 'Zij is vier geworden?', 'Correct her: Noor is five.', 'Nee, zij is vijf geworden.'], u21: [4, 'Zondag om vier uur?', 'Correct them: Saturday.', 'Nee, zaterdag om vier uur.']
+  };
+  // one repair phrase every now and then
+  const REPAIR = { u1: ['Sorry, wat zeg je?', 'Sorry, what did you say?'], u1c: ['Kunt u dat herhalen?', 'Can you repeat that?'], u3: ['Kunt u iets langzamer praten?', 'Can you speak a bit more slowly?'],
+    u10: ['Wat bedoel je precies?', 'What exactly do you mean?'], u12: ['Sorry, ik begrijp het niet helemaal.', 'Sorry, I don’t quite understand.'], u14: ['Kunt u dat nog een keer zeggen?', 'Can you say that once more?'],
+    u16: ['Hoe zeg je dat in het Nederlands?', 'How do you say that in Dutch?'], u18: ['Bedoelt u volgende week?', 'Do you mean next week?'], u20: ['Ik weet niet hoe je dat zegt.', 'I don’t know how to say that.'] };
+  const turnsOf = id => { const [who, ...C] = window.NL_CONV[id], T = []; for (let i = 0; i + 1 < C.length; i += 2) { const [cue, model] = C[i + 1].split('|'); T.push({ them: C[i], cue, model }); }
+    const m = MIS[id]; if (m && m[0] <= T.length) T.splice(m[0], 0, { them: m[1], cue: m[2], model: m[3], mis: true }); return { who, T }; };
+  const OKAY = ['Ah, oké.', 'Leuk!', 'Goed!', 'Ja, duidelijk.', 'Mooi.'];
+  const prior = V.transfer;
+  V.transfer = () => {
+    const id = st.unit; if (!STORY.has(id) || !window.NL_CONV[id]) return prior();
+    const { who, T } = turnsOf(id), C = st.cv && st.cv.u === id ? st.cv : (st.cv = { u: id, i: 0, log: [], tries: 0, hint: 0, good: 0, fb: null, v: '' });
+    const done = C.i >= T.length, pass = C.good >= Math.ceil(T.length * .8);
+    if (done && pass) { markUnit(u => u.id === id, 'transfer'); save(); }
+    const bubble = (mine, text) => `<div class="cline ${mine ? 'r' : 'l'}"><span class="who">${mine ? 'Sam' : esc(who)}</span><div class="bub" lang="nl">${mine ? '' : playBtn(text, 'sm')} ${esc(text)}</div></div>`;
+    const t = T[C.i], rep = REPAIR[id];
+    main.innerHTML = `<div class="lesson cv"><h1>Real life: speak</h1>
+      ${rep && !C.i ? `<p class="small muted">If you get stuck: <b lang="nl">${esc(rep[0])}</b> (${esc(rep[1])})</p>` : ''}
+      <div class="reader convo">${C.log.slice(-3).map(x => bubble(false, x.them) + bubble(true, x.me)).join('')}${done ? '' : bubble(false, t.them)}</div>
+      ${done ? `<div class="res ${pass ? 'ok' : 'bad'}" style="margin-top:12px"><b>${pass ? 'You managed the conversation.' : 'Not yet.'}</b><div class="small">${C.good} of ${T.length} answers understood.</div></div><div class="row" style="gap:8px;margin-top:10px"><button class="ghost" data-a="cvagain">Again</button>${pass ? nextBtn() : ''}</div>`
+        : `<p class="cvcue"><b>${esc(t.cue)}</b> <span class="small muted">${C.i + 1} / ${T.length}</span></p>
+        ${C.fb ? `<div class="res ${C.fb.state === 'unsure' ? 'mid' : 'bad'}"><b lang="nl">${esc(C.fb.say)}</b><div class="small">${esc(C.fb.msg || '')} ${esc(C.fb.hint || '')}</div></div>` : ''}
+        ${C.hint === 1 ? `<p class="small" lang="nl">Start with: <b>${esc(t.model.split(' ').slice(0, 2).join(' ').replace(/[.,!?]$/, ''))} …</b></p>` : C.hint ? `<p class="small" lang="nl">For example: <b>${esc(t.model)}</b> ${playBtn(t.model, 'sm')}</p>` : ''}
+        <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" id="cvin" lang="nl" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0" value="${esc(C.v)}" aria-label="Your answer">${D ? `<button class="mic" data-a="cvmic" aria-label="Speak">${MIC}</button>` : ''}<button class="pri" data-a="cvsend">Send</button></div>
+        <div class="row" style="gap:8px;margin-top:8px">${C.hint > 1 ? '' : `<button class="ghost sm" data-a="cvhint">${C.hint ? 'Show the answer' : 'Hint'}</button>`}${C.tries >= 2 ? '<button class="ghost sm" data-a="cvskip">Move on</button>' : ''}</div>`}</div>`;
+    const inp = $('#cvin'); if (inp) { inp.oninput = () => C.v = inp.value; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); A.cvsend(); } }; if (C.i) inp.focus(); }
+  };
+  const advance = (C, t, mine, good) => { C.log.push({ them: t.them, me: mine }); C.i++; C.tries = 0; C.hint = 0; C.fb = null; C.v = ''; if (good) C.good++; V.transfer(); const x = OKAY[C.i % OKAY.length]; if (good && C.i < turnsOf(C.u).T.length) toast(x); };
+  Object.assign(A, {
+    cvsend: () => {
+      const C = st.cv, t = turnsOf(C.u).T[C.i], v = (($('#cvin') || {}).value || '').trim(); if (!v) return toast('Write or say your answer first.'); C.v = v;
+      const r = JUDGE.check({ ask: t.cue, model: t.model, turn: true, line: t.them }, v);
+      // "say it again" is always a fair thing to say: the partner repeats
+      if (/^(sorry )?(wat zeg(t)? (je|u)|kun(t)? (je|u) dat (herhalen|nog een keer zeggen)|wat bedoel(t)? (je|u))/.test(JUDGE.clean(v))) { C.fb = { state: 'unsure', say: t.them, msg: 'They say it again. Now answer.' }; C.v = ''; return V.transfer(); }
+      if (r.state === 'ok') return advance(C, t, v, true);
+      C.tries++; C.fb = { ...r, say: r.state === 'unsure' ? 'Bedoelt u dat?' : C.tries > 1 ? 'Ik begrijp het nog niet.' : 'Sorry, wat bedoel je?' }; V.transfer();
+    },
+    cvhint: () => { st.cv.hint++; V.transfer(); },
+    cvskip: () => { const C = st.cv, t = turnsOf(C.u).T[C.i]; advance(C, t, t.model, false); },
+    cvagain: () => { st.cv = null; V.transfer(); },
+    cvmic: b => micStart(b, x => { const i = $('#cvin'); if (i) { i.value = x; st.cv.v = x; } }, () => { })
+  });
+  window.__turns = turnsOf;
+}
+
 checkUnitGrammar();
 route();
 if (!S.settings.onboarded) openSettings(true);
