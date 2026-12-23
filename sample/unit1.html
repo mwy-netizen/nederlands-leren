@@ -197,7 +197,7 @@ const EPS = [
       turn('O ja! En wat doe je voor werk?', 'You’re a nurse.', 'Ik ben verpleegkundige.', JOB),
       turn('Mooi. Ik werk bij een bedrijf.', 'Ask if she speaks English.', 'Spreek je Engels?', /^spreek (?:je|jij) (?:ook )?engels$/),
       turn('Een beetje! Spreek jij al Nederlands?', 'A little.', 'Ja, een beetje.', /^(?:ja )?(?:ik spreek )?(?:al )?(?:een |een klein |een heel klein )beetje(?: nederlands)?$/)]),
-    write('A message to Els', 'Write two sentences: where you’re from, and your work.', [[/\bik (kom uit|ben uit) engeland\b/, 'where you’re from'], [/\bik (ben (een )?verpleegkundige|werk (als|in))\b/, 'your work']], 'Hoi Els! Ik kom uit Engeland. Ik ben verpleegkundige.'),
+    write('The street group chat', 'Els adds you to the neighbours’ group chat. They don’t know you yet: say your name, where you’re from and your work.', [[/\b(ik ben|ik heet|mijn naam is) sam\b/, 'your name'], [/\bik (kom uit|ben uit) engeland\b/, 'where you’re from'], [/\bik (ben (een )?verpleegkundige|werk (als|in))\b/, 'your work']], 'Hallo allemaal! Ik ben Sam. Ik kom uit Engeland. Ik ben verpleegkundige.'),
     end('“Goed zo!”', 'Els peeks past you into the hall. It looks very empty…')] },
 
   { title: 'An empty house', goal: 'Say what you have and don’t have.', words: 'Els sees your hall. There is not much in it.', steps: [
@@ -212,7 +212,7 @@ const EPS = [
       turn('En stoelen?', 'You have no chairs.', 'Nee, ik heb geen stoelen.', /^(?:nee )?ik heb (?:nog )?geen stoelen$/),
       turn('Wil je mijn oude lamp?', 'Yes, gladly. Thank her.', 'Ja, graag. Dank je wel.', /^(?:ja )?(?:graag|leuk)(?: (?:dank je|dank je wel|dankjewel|bedankt))?$|^ja (?:dank je|dank je wel)$/),
       turn('Hij is wel lelijk, hoor.', 'Say that’s no problem.', 'Dat is niet erg.', /^(?:dat|lelijk) is niet erg$|^geen probleem$/)]),
-    write('Your list', 'Write one thing you have and one thing you don’t have.', [[/\bik heb (al |wel )?een [a-z]+/, '“Ik heb een …”'], [/\bgeen [a-z]+/, '“… geen …”']], 'Ik heb een tafel. Ik heb geen stoelen.'),
+    write('Tom’s shed', 'Els’s husband Tom has a shed full of old furniture. Write him one thing you have and one thing you don’t have.', [[/\bik heb (al |wel )?een [a-z]+/, '“Ik heb een …”'], [/\bgeen [a-z]+/, '“… geen …”']], 'Hoi Tom! Ik heb een tafel. Ik heb geen stoelen.'),
     end('The next morning', 'Something is lying on your doormat.')] },
 
   { title: 'The card', goal: 'Ask about the card and accept an invitation.', words: 'No name. Green ink.', steps: [
@@ -284,12 +284,22 @@ function render() {
       `${E + 1 < EPS.length ? `<button class="cta" data-ep="${E + 1}">Next episode</button>` : ''}<button class="ghost" data-a="home">Back to the street</button>`);
   }
 }
+/* how each conversation ends */
+const BYE = {
+  'Your turn at the door': 'Leuk je te ontmoeten, Sam! Tot gauw.',
+  'Tell Els about you': 'Wat leuk, Sam. Je Nederlands is al goed!',
+  'What do you need?': 'Mooi! Ik breng de lamp morgen.',
+  'Ask Els': 'Hmm, dat is een goede vraag…',
+  'All of it, without help': 'Gezellig! Tot zaterdag, Sam.'
+};
 function talkScreen(s) {
   const C = S.c = S.c || { i: 0, log: [], n: 0, good: 0, hint: 0 };
   const t = s.turns[C.i];
   if (!t) {
     const ok = C.good >= s.turns.length * .8; if (!ok) EPS[E].weak = true;
-    frame(`${head('Talk', s.title)}<div class="fb ${ok ? 'good' : ''}">You managed ${C.good} of ${s.turns.length} yourself.</div>`, (ok ? '' : '<button class="cta" data-a="again">Try the conversation again</button>') + (ok ? next() : '<button class="ghost" data-a="next">Continue anyway</button>'));
+    const last = C.log.slice(-2).map(([x, y]) => `<div class="b them">${x}</div><div class="b me">${esc(y)}</div>`).join('');
+    frame(`${last}<div class="b them">${BYE[s.title]}</div><div class="fb ${ok ? 'good' : ''}" style="margin-top:8px">${ok ? '<b>Good job!</b> That was a great conversation.' : '<b>Good try!</b> Have another go and see how much you can say on your own.'}</div>`, ok ? next() : '<button class="cta" data-a="again">Try the conversation again</button><button class="ghost" data-a="next">Continue</button>');
+    const end = app.querySelector('.body'); end.scrollTop = end.scrollHeight;
     return;
   }
   const help = s.free ? '' : C.hint ? `<p class="muted" style="text-align:center">${C.hint > 1 ? t.model : t.hint}</p>` : '';
