@@ -140,8 +140,22 @@ function nearMiss(q, t) {
   }
   return null;
 }
+/* an obvious typo (two letters swapped, or one letter off in a long word) passes, with the spelling shown */
+let typo = '';
+function untypo(model, t) {
+  const want = clean(model || '').split(' '), fixed = [];
+  const out = t.split(' ').map(w => {
+    if (w.length < 3 || want.includes(w) || GLOSS[w]) return w;
+    const x = want.find(x => x.length === w.length && [...w].some((c, i) => i && w.slice(0, i - 1) + w[i] + w[i - 1] + w.slice(i + 1) === x))
+      || want.find(x => w.length >= 6 && distance(w, x) === 1 && !/^[tn]?$/.test(x.length > w.length ? x.replace(w, '') : w.replace(x, '')));
+    if (x) fixed.push(x);
+    return x || w;
+  }).join(' ');
+  typo = fixed.length ? `Small typo: it’s “${fixed.join('”, “')}”.` : '';
+  return out;
+}
 function mark(q, raw) {
-  const t = clean(raw);
+  const t = untypo(q.model, clean(raw));
   if (!t) return { msg: 'Write or say your answer first.', hint: '' };
   let m = /\bik (woont|komt|werkt|heet+t|hebt|heeft|bent|is|spreekt|leert|woons)\b/.exec(t);
   if (m) return { msg: `With “ik” you can’t say “${m[1]}”.`, hint: 'ik ben · ik heb · ik kom · ik woon · ik werk' };
@@ -303,7 +317,7 @@ function talkScreen(s) {
     return;
   }
   const help = s.free ? '' : C.hint ? `<p class="muted" style="text-align:center">${C.hint > 1 ? t.model : t.hint}</p>` : '';
-  frame(`${C.log.slice(-2).map(([a, b]) => `<div class="b them">${a}</div><div class="b me">${esc(b)}</div>`).join('')}<div class="b them">${t.them}</div>${C.fb ? `<div class="fb">${esc(C.fb.msg)}${C.fb.hint && !s.free ? ' ' + esc(C.fb.hint) : ''}</div>` : ''}`,
+  frame(`${C.log.slice(-2).map(([a, b]) => `<div class="b them">${a}</div><div class="b me">${esc(b)}</div>`).join('')}${C.note ? `<p class="muted" style="text-align:right">${C.note}</p>` : ''}<div class="b them">${t.them}</div>${C.fb ? `<div class="fb">${esc(C.fb.msg)}${C.fb.hint && !s.free ? ' ' + esc(C.fb.hint) : ''}</div>` : ''}`,
     `<div class="goal">${t.goal}</div>${help}<div class="row">${DIC ? '<button class="mic" data-a="mic" aria-label="Speak">🎤</button>' : ''}<input id="in" aria-label="Your answer" autocomplete="off" placeholder="${DIC ? 'Speak or type…' : 'Type your answer…'}" value="${esc(C.v || '')}"><button class="send" data-a="send">Send</button></div>
     <div class="row" style="justify-content:space-between"><button class="ghost" data-a="play">▶ Hear it</button>${C.n > 1 ? '<button class="ghost" data-a="give">Show the answer</button>' : s.free ? '' : '<button class="ghost" data-a="hint">Hint</button>'}</div>`);
   const b = app.querySelector('.body'); b.scrollTop = b.scrollHeight;
@@ -326,9 +340,9 @@ const A = {
     const C = S.c, t = EPS[E].steps[I].turns[C.i], v = $('#in').value, r = mark(t, v);
     if (r) { C.fb = r; C.v = v; C.n++; return render(); }
     if (C.n < 2 && C.hint < 2) C.good++;
-    C.log.push([t.them, v.trim()]); Object.assign(C, { i: C.i + 1, n: 0, hint: 0, fb: null, v: '' }); render();
+    C.log.push([t.them, v.trim()]); Object.assign(C, { i: C.i + 1, n: 0, hint: 0, fb: null, v: '', note: typo }); render();
   },
-  give: () => { const C = S.c, t = EPS[E].steps[I].turns[C.i]; C.log.push([t.them, t.model]); Object.assign(C, { i: C.i + 1, n: 0, hint: 0, fb: null, v: '' }); render(); },
+  give: () => { const C = S.c, t = EPS[E].steps[I].turns[C.i]; C.log.push([t.them, t.model]); Object.assign(C, { i: C.i + 1, n: 0, hint: 0, fb: null, v: '', note: '' }); render(); },
   again: () => { EPS[E].weak = false; S.c = null; render(); },
   mic: () => {
     if (!DIC) return;
@@ -338,10 +352,10 @@ const A = {
     DIC.start({ language: 'nl' }).catch(() => { });
   },
   check: () => {
-    const s = EPS[E].steps[I], v = $('#in').value, t = clean(v), r = mark({ ok: /./ }, v);
+    const s = EPS[E].steps[I], v = $('#in').value, r = mark({ ok: /./ }, v), t = untypo(s.model, clean(v));
     const miss = s.need.filter(([re]) => !re.test(t)).map(x => x[1]);
     S.v = v; S.n = (S.n || 0) + 1; S.ok = !r && !miss.length;
-    S.fb = r ? `${r.msg} ${r.hint}` : miss.length ? `Still missing: ${miss.join(' and ')}.` : 'That does the job.';
+    S.fb = r ? `${r.msg} ${r.hint}` : miss.length ? `Still missing: ${miss.join(' and ')}.` : `That does the job. ${typo}`;
     render();
   },
   skip: () => { const s = EPS[E].steps[I]; EPS[E].weak = true; S.ok = true; S.v = s.model; S.fb = `Example: ${s.model}`; render(); }
