@@ -89,6 +89,41 @@ function speak(text) {
 
 /* ---------- marking ---------- */
 const clean = v => String(v).toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?;:"“”()…-]/g, ' ').replace(/\s+/g, ' ').trim();
+/* Many ways to say it: an answer passes when it is made of accepted phrases plus polite filler, with at least one accepted phrase. */
+const ME = '(?:ik heet|ik ben|mijn naam is) sam|sam';
+const FILLER = /^(?:nee|ja|sorry|pardon|oh|o|hé|hoor|nou|maar|dus|eigenlijk|wel|nu|hallo|hoi|dag|goedemorgen|els|tom|leuk je te ontmoeten|dank je wel|dank je|dankjewel|bedankt|en jij)$/;
+const FROMS = '(?:ik kom|ik ben)(?: oorspronkelijk)? uit engeland|uit engeland|engeland|ik ben engels|waar kom (?:jij|je) vandaan';
+const WAYS = {
+  'Hoi, ik ben Sam.': ME + '|je spreekt met sam|leuk (?:om )?(?:je|jou) te (?:ontmoeten|leren kennen)|hoe heet (?:jij|je)',
+  'Sorry, wat zeg je?': 'wat zeg je|wat zei je|wat|(?:kun|kan|wil|kunt) (?:je|jij|u) dat (?:nog (?:een keer|eens) )?(?:herhalen|zeggen)(?: alsjeblieft)?|(?:kun|kan|wil) (?:je|jij) (?:wat |iets )?(?:langzamer|harder) praten|nog een keer(?: alsjeblieft)?|ik (?:begrijp|versta) (?:je |jou |het |dat )?niet(?: goed)?',
+  'Nee, ik heet Sam.': ME + '|(?:dat|het) is niet mijn naam|(?:dat is )?niet mijn naam|mijn naam is niet tim|zo heet ik niet|ik heet niet tim|ik ben niet tim|niet tim|geen tim',
+  'S, A, M.': '(?:je spelt (?:het|dat) |dat is )?s a m|es a em',
+  'Ik kom uit Engeland.': FROMS,
+  'Nee, ik kom uit Engeland.': FROMS + '|(?:ik kom )?niet uit ierland|niet ierland|ik ben niet iers',
+  'Ik ben verpleegkundige.': 'ik ben (?:een )?verpleegkundige|ik werk als (?:een )?verpleegkundige(?: (?:in|bij) (?:een|het) ziekenhuis)?|ik werk (?:in|bij) (?:een|het) ziekenhuis|verpleegkundige|(?:en )?wat doe (?:jij|je)',
+  'Spreek je Engels?': '(?:spreek|praat) (?:je|jij) (?:ook )?(?:een beetje )?engels|(?:kun|kan) (?:je|jij) (?:ook )?engels (?:spreken|praten)',
+  'Ja, een beetje.': '(?:ik (?:spreek|praat) )?(?:al |nog maar |maar )?(?:een |een klein |een heel klein )?beetje(?: nederlands)?|niet (?:zo )?veel|nog niet zo goed|ik leer (?:nu |nog )?nederlands|ik leer elke dag (?:tien )?woorden',
+  'Ja, ik heb een bed.': 'ik heb (?:al |wel )?een bed|een bed heb ik (?:wel|al)|dat heb ik (?:wel|al)|ja dat heb ik',
+  'Nee, ik heb geen stoelen.': 'ik heb (?:nog )?geen stoelen|geen stoelen|(?:stoelen|die) heb ik (?:nog )?niet|nog niet',
+  'Ja, graag. Dank je wel.': '(?:heel )?graag|ja graag|ja dank je(?: wel)?|leuk|lekker|super|fijn|is goed|dat is (?:goed|lief|aardig|fijn|leuk)|wat (?:lief|aardig|leuk)|dat wil ik (?:wel|graag)|ik wil (?:hem|die lamp|de lamp|je lamp|je oude lamp) (?:wel |graag )?hebben',
+  'Dat is niet erg.': '(?:dat|lelijk) is (?:helemaal )?niet erg|niet erg|(?:dat is )?geen probleem|(?:dat |het )?maakt niets? uit|(?:dat|het) geeft niet|ik vind (?:het|hem) niet erg|ik vind (?:het|hem) mooi',
+  'Mag ik je iets vragen?': '(?:mag|kan) ik (?:je |jou )?(?:iets|wat|een vraag) (?:vragen|stellen)|ik heb een vraag',
+  'Is dit kaartje van jou?': 'is (?:dit|dat|het)(?: kaartje)? van (?:jou|je)|is (?:dit|dat) jouw kaartje|heb (?:jij|je) (?:dit|dat|het|een)(?: kaartje)? (?:geschreven|gestuurd)|komt (?:dit|dat|het)(?: kaartje)? van (?:jou|je)',
+  'Van wie is het?': 'van wie (?:is|komt) (?:het|dit|dat)(?: kaartje)?(?: dan)?|van wie dan|wie heeft (?:het|dit|dat)(?: kaartje)? (?:geschreven|gestuurd)(?: dan)?|weet (?:je|jij) van wie (?:het|dit|dat) is|weet (?:je|jij) wie (?:het|dit|dat) heeft geschreven',
+  'Ik heet Sam.': ME,
+  'Ja, graag! Tot zaterdag.': 'ja (?:graag|leuk|gezellig|lekker|goed|zeker)|graag|leuk|gezellig|natuurlijk|zeker|(?:ja )?ik kom(?: graag)?|dat is (?:goed|leuk|gezellig)|tot zaterdag'
+};
+function said(q, t) {
+  if (!WAYS[q.model]) return false;
+  const core = new RegExp(`^(?:${WAYS[q.model]})$`), w = t.split(' '), seen = {};
+  const go = (i, hit) => {
+    if (i === w.length) return hit;
+    if (seen[i + ':' + hit] !== undefined) return seen[i + ':' + hit];
+    for (let j = w.length; j > i; j--) { const part = w.slice(i, j).join(' '), c = core.test(part); if ((c || FILLER.test(part)) && go(j, hit || c)) return seen[i + ':' + hit] = true; }
+    return seen[i + ':' + hit] = false;
+  };
+  return go(0, false);
+}
 function mark(q, raw) {
   const t = clean(raw);
   if (!t) return { msg: 'Write or say your answer first.', hint: '' };
@@ -96,8 +131,8 @@ function mark(q, raw) {
   if (m) return { msg: `With “ik” you can’t say “${m[1]}”.`, hint: 'ik ben · ik heb · ik kom · ik woon · ik werk' };
   if (/\bniet (een|lamp|stoelen)\b/.test(t)) return { msg: 'Use “geen” to say you don’t have a thing.', hint: 'geen lamp · geen stoelen' };
   if (/\bkom van\b/.test(t)) return { msg: 'For your country, use “komen uit”.', hint: 'Ik kom uit …' };
-  if (q.ok.test(t)) return null;
-  return { msg: 'That doesn’t answer this yet.', hint: q.hint };
+  if (q.ok.test(t) || said(q, t)) return null;
+  return { msg: 'I didn’t follow that. Try saying it another way.', hint: q.hint };
 }
 
 /* ---------- content ---------- */
@@ -288,7 +323,7 @@ app.addEventListener('keydown', ev => {
   if (ev.target.matches('input#in')) A.send();
   else if (ev.target.dataset.w) ev.target.click();
 });
-window.__eps = EPS;
+window.__eps = EPS; window.__mark = mark;
 home();
 </script>
 </body>
