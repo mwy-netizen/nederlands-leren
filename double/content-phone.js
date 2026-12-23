@@ -1,8 +1,8 @@
 /* ---------- content ---------- */
-const UNITS = ['Passport', 'Havenstraat'];
+const UNITS = ['Passport', 'House', 'Walk'];
 
 /* every Dutch word on screen can be tapped */
-const GLOSS = Object.fromEntries(`goedemorgen:good morning|goedenavond:good evening|goedenacht:good night|wat:what|is:is|uw:your (formal)|naam:name|ik:I|ben:am|kunt:can (formal)|u:you (formal)|dat:that|spellen:spell|waar:where|komt:come(s)|vandaan:from|kom:come|uit:from, out of|engeland:England|londen:London|en:and|oud:old|jaar:year(s)|vijfendertig:thirty-five|woont:live(s)|woon:live|nu:now|nog:still, yet|hier:here|werk:work, job|verpleegkundige:nurse|vreemd:strange|staat:says, stands|sorry:sorry|zegt:say(s)|zeg:say|in:in|de:the|havenstraat:Harbour Street|nummer:number|twaalf:twelve|al:already, for|twee:two|nee:no|niet:not|het:the, it|kijk:look|dit:this|foto:photo|mijn:my|gezicht:face|maar:but|welkom:welcome|thuis:home|eindelijk:at last|je:you, your|koffer:suitcase|heb:have|hebt:have|geen:no, not a|grappig:funny|telefoon:phone|wie:who|jij:you|jou:you|ken:know (a person)|we:we|gaan:go|ga:go(ing)|naar:to|huis:house|politie:police|kijkt:is looking|kom!:come!|snel:quick(ly)|klein:small|gezellig:cosy, lovely|ons:our|drinkt:drink(s)|koffie:coffee|zonder:without|melk:milk|toch:right?|ja:yes|hoe:how|weet:know (a fact)|bent:are|kat:cat|heet:am called|dan:then|met:with|vertrouw:trust|morgen:tomorrow|negen:nine|half:half|acht:eight|tien:ten|uur:o'clock, hour|om:at|kaas:cheese|boterham:slice of bread|hou:love, hold|houdt:love(s)|van:of, from|lekker:tasty|vind:find, think|vindt:finds, thinks|wil:want|graag:gladly, please|dank:thank|thee:tea|hagelslag:chocolate sprinkles|eet:eat(s)|drink:drink|altijd:always|nooit:never|nieuw:new|buurvrouw:neighbour (woman)|mevrouw:Mrs, madam|zus:sister|broer:brother|familie:family|moeder:mother|vader:father|woonde:lived|was:was|gisteren:yesterday|hier!:here!|had:had|jouw:your|die:that one, who|ook:also, too|mag:may|brood:bread|broodje:bread roll|broodjes:bread rolls|alstublieft:please / here you are|hoeveel:how much|kost:costs|euro:euro|vijf:five|drie:three|alles:everything, all|gewone:usual|bon:receipt|brug:bridge|zonder!:without!|robin:Robin|alex:Alex|metin:you|laat:late|te:too|heen:(to) where|bakker:baker(y)|goed:good|bang:afraid|kijken:look|lief:sweet, dear|moe:tired|slaap:sleep|slapen:to sleep|bed:bed|dood:dead|beter:better|een:a, one|geef:give|sleutel:key|jas:coat|kaartje:ticket|zak:pocket|water:water|boot:boat|aan:on, at|terug:back|alleen:only, alone|koud:cold|wacht:wait|kwart:quarter|over:past, over|voor:before, for|zie:see|mmf:mmf (a grunt)|hmm:hmm|eh:er, um|daar:there|echt:really|vraag:question, ask|hè:eh?|dag:hello, bye|welke:which|iets:something|iemand:someone|natuurlijk:of course|anders:else|verder:further, else|mooi:nice|zo:so|wanneer:when|eten:eat|buiten:outside|denkt:thinks|wit:white (a surname)`.split('|').map(x => x.split(':')));
+const GLOSS = Object.fromEntries(`goedemorgen:good morning|goedenavond:good evening|goedenacht:good night|wat:what|is:is|uw:your (formal)|naam:name|ik:I|ben:am|kunt:can (formal)|u:you (formal)|dat:that|spellen:spell|waar:where|komt:come(s)|vandaan:from|kom:come|uit:from, out of|engeland:England|londen:London|en:and|oud:old|jaar:year(s)|vijfendertig:thirty-five|woont:live(s)|woon:live|nu:now|nog:still, yet|hier:here|werk:work, job|verpleegkundige:nurse|vreemd:strange|staat:says, stands|sorry:sorry|zegt:say(s)|zeg:say|in:in|de:the|havenstraat:Harbour Street|nummer:number|twaalf:twelve|al:already, for|twee:two|nee:no|niet:not|het:the, it|kijk:look|dit:this|foto:photo|mijn:my|gezicht:face|maar:but|welkom:welcome|thuis:home|eindelijk:at last|je:you, your|koffer:suitcase|heb:have|hebt:have|geen:no, not a|grappig:funny|telefoon:phone|wie:who|jij:you|jou:you|ken:know (a person)|we:we|gaan:go|ga:go(ing)|naar:to|huis:house|politie:police|kijkt:is looking|kom!:come!|snel:quick(ly)|klein:small|gezellig:cosy, lovely|ons:our|drinkt:drink(s)|koffie:coffee|zonder:without|melk:milk|toch:right?|ja:yes|hoe:how|weet:know (a fact)|bent:are|kat:cat|heet:am called|dan:then|met:with|vertrouw:trust|morgen:tomorrow|negen:nine|half:half|acht:eight|tien:ten|uur:o'clock, hour|om:at|kaas:cheese|boterham:slice of bread|hou:love, hold|houdt:love(s)|van:of, from|lekker:tasty|vind:find, think|vindt:finds, thinks|wil:want|graag:gladly, please|dank:thank|thee:tea|hagelslag:chocolate sprinkles|eet:eat(s)|drink:drink|altijd:always|nooit:never|nieuw:new|buurvrouw:neighbour (woman)|mevrouw:Mrs, madam|zus:sister|broer:brother|familie:family|moeder:mother|vader:father|woonde:lived|was:was|gisteren:yesterday|hier!:here!|had:had|jouw:your|die:that one, who|ook:also, too|mag:may|brood:bread|broodje:bread roll|broodjes:bread rolls|alstublieft:please / here you are|hoeveel:how much|kost:costs|euro:euro|vijf:five|drie:three|alles:everything, all|gewone:usual|bon:receipt|brug:bridge|zonder!:without!|robin:Robin|alex:Alex|metin:you|laat:late|te:too|heen:(to) where|bakker:baker(y)|goed:good|bang:afraid|kijken:look|lief:sweet, dear|moe:tired|slaap:sleep|slapen:to sleep|bed:bed|dood:dead|beter:better|een:a, one|geef:give|sleutel:key|jas:coat|kaartje:ticket|zak:pocket|water:water|boot:boat|aan:on, at|terug:back|alleen:only, alone|koud:cold|wacht:wait|kwart:quarter|over:past, over|voor:before, for|zie:see|mmf:mmf (a grunt)|hmm:hmm|eh:er, um|daar:there|echt:really|vraag:question, ask|hè:eh?|dag:hello, bye|welke:which|iets:something|iemand:someone|natuurlijk:of course|anders:else|verder:further, else|mooi:nice|zo:so|wanneer:when|eten:eat|buiten:outside|denkt:thinks|links:left|rechts:right|rechtdoor:straight on|bij:at, near, with|weer:again|botenhuis:boathouse|naast:next to|kerk:church|vrijdag:Friday|vragen:ask, questions|tegenover:opposite|café:café|ver:far|minuten:minutes|lopen:walk|lopend:on foot|fiets:bike|hm:hm|luister:listen|op:on|maandag:Monday|dinsdag:Tuesday|ziekenhuis:hospital|meer:more, any more|woensdag:Wednesday|zwem:swim|donderdag:Thursday|robins:Robin’s|verdwijn:disappear|help:help|mij:me|doe:do|begin:start|verdwijnt:disappears|blijft:stays|weg:away|licht:light|deur:door|onder:under|tafel:table|doos:box|stoel:chair|openen:open|zit:sit, am in|boek:book|ligt:lies|foto's:photos|vorige:last, previous|maand:month|wit:white (a surname)`.split('|').map(x => x.split(':')));
 
 const listen = (title, lines, ifs) => ({ t: 'listen', title, lines, ...ifs });
 const ask = (q, opts, why) => ({ t: 'ask', q, opts, why });
@@ -23,6 +23,17 @@ const FROM = '(?:ik kom|ik ben)(?: oorspronkelijk)? uit engeland|uit engeland|en
 const AGE = 'ik ben (?:35|vijfendertig|vijf en dertig)(?: jaar(?: oud)?)?|(?:35|vijfendertig)(?: jaar)?';
 const JOB = 'ik ben (?:een )?(?:verpleegkundige|verpleger|verpleegster)|ik werk als (?:een )?verpleegkundige|ik werk in (?:een|het) ziekenhuis|verpleegkundige';
 const NOTALEX = 'ik ben alex niet|ik ben niet alex|ik heet niet alex|dat ben ik niet';
+
+/* pictures you search */
+const P = (bg, g) => `<svg viewBox="0 0 390 230" aria-hidden="true"><rect width="390" height="230" fill="${bg}"/>${g}</svg>`;
+const R = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f}"/>`;
+const T = (x, y, t) => `<text x="${x}" y="${y}" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">${t}</text>`;
+function townPic() {
+  return P('#e9dfcb', R(0, 96, 390, 38, '#8c8577') + R(30, 20, 80, 70, '#3f6390') + T(70, 82, 'school') + R(130, 20, 80, 70, '#b4533c') + '<path d="M150 20l20-18 20 18z" fill="#b4533c"/>' + T(170, 82, 'kerk') + R(226, 30, 80, 60, '#3a2a22') + R(130, 140, 80, 70, '#6a5a8c') + T(170, 200, 'bakker') + R(226, 140, 80, 70, '#2f6f6a') + T(266, 200, 'café') + R(30, 140, 80, 70, '#c8902f') + R(320, 10, 60, 80, '#9ab7d8'));
+}
+function roomPic() {
+  return P('#2b2233', R(0, 190, 390, 40, '#4a3628') + R(40, 126, 110, 12, '#8c5a3c') + R(50, 138, 9, 54, '#8c5a3c') + R(132, 138, 9, 54, '#8c5a3c') + R(192, 138, 46, 10, '#b95c40') + R(228, 90, 10, 58, '#b95c40') + R(196, 148, 7, 44, '#b95c40') + R(228, 148, 7, 44, '#b95c40') + '<path d="M280 110h100l-18 46h-64z" fill="#2f6f6a"/>' + R(338, 26, 36, 50, '#34406a'));
+}
 
 const EPS = [
   /* ================= UNIT 1 · PASSPORT ================= */
@@ -118,7 +129,7 @@ const EPS = [
     talk('The breakfast exam', 'Goed. Heel goed… Eet je brood.', 'Jij bent vreemd vandaag. Eet je brood.', [
       turn('Wil je koffie?', 'Yes, please.', 'Ja, graag.', 'ja graag|graag|ja dank je(?: wel)?|lekker|ja lekker'),
       turn('Met melk?', 'Alex’s way, and yours: no milk.', 'Nee, zonder melk.', 'zonder melk|geen melk|nee dank je|ik drink koffie zonder melk|ik hou niet van melk'),
-      turn('Wil je thee ook?', 'No, thank you.', 'Nee, dank je.', 'dank je(?: wel)?|ik wil geen thee|liever niet'),
+      turn('Wil je ook thee?', 'No, thank you.', 'Nee, dank je.', 'dank je(?: wel)?|ik wil geen thee|liever niet'),
       turn('Vind je hagelslag lekker?', 'Say you find it tasty.', 'Ja, ik vind hagelslag lekker.', '(?:ik vind )?(?:hagelslag |het |dat )?(?:heel )?lekker|ik hou van hagelslag|ik vind hagelslag (?:heel )?lekker')], { cover: true }),
     write('Your real list', 'For the hidden phone: one thing you like and one you don’t.', [[/\bik hou van [a-z]+|\bik vind [a-z]+ (heel )?lekker/, '“Ik hou van …”'], [/\bik hou niet van [a-z]+|\bik vind [a-z]+ niet lekker/, '“Ik hou niet van …”']], 'Ik hou van kaas. Ik hou niet van thee.'),
     end('kitchen', 'Minister votes', 'The cat jumps on the table, takes the cheese and, on the way out, lets you scratch its ear.<br><br>One member of this household has made up its mind.')] },
@@ -182,5 +193,83 @@ const EPS = [
     write('Leave an answer', 'Write on the back: the time now, and one question.', [[/\bhet is (half |kwart (over|voor) )?[a-z0-9]+( uur)?/, '“Het is …” + the time'], [/\b(wie|waar|wat|waarom|hoe) \S+|\b(ben|is|kom|heb) (je|jij|dit|dat)\b/, 'a question']], 'Het is half negen. Waar ben je?'),
     scene('bridge', '20:34', 'The coat', 'It is the coat Robin gave you, or its twin. Robin knew where you were going, because you said. And still let you go.', { if: 'truth' }),
     scene('bridge', '20:34', 'Footprints', 'Behind you, someone smelling faintly of smoke ducks behind a lamp post. The baker’s was never going to work.', { unless: 'truth' }),
-    end('bridge', 'Across the water', 'A figure steps into a small boat, turns, and raises a paper cup to you. Black coffee, you would bet your life.<br><br>Your phone buzzes. It’s Robin: <b>“Metin? Kom je thuis?”</b><br><br>Not “Alex”.')] }
+    end('bridge', 'Across the water', 'A figure steps into a small boat, turns, and raises a paper cup to you. Black coffee, you would bet your life.<br><br>Your phone buzzes. It’s Robin: <b>“Metin? Kom je thuis?”</b><br><br>Not “Alex”.')] },
+
+  /* ================= UNIT 3 · THE WALK ================= */
+  { unit: 2, title: 'Nine o’clock', goal: 'Follow directions: left, right, straight on.', steps: [
+    scene('kitchen', 'Saturday · 08:59', 'Morgen, negen uur', 'So far: a passport with your face, a partner who is not yours, a warning, and a key from a coat on a bridge.<br><br>At nine exactly, the hidden phone rings.'),
+    scene('house', '08:59', 'Before you go', 'Robin is at the door in yesterday’s clothes. “Neem een jas,” Robin says again, and does not ask.', { if: 'truth' }),
+    listen('Your own voice', [['Alex', 'Goedemorgen, Metin. Heb je de sleutel?'], ['Metin', 'Ja. Wie ben jij?'], ['Alex', 'Dat weet je. Ga naar buiten.'], ['Metin', 'Waar ga ik heen?'], ['Alex', 'Ga links. Dan rechtdoor. Bij de brug ga je rechts.']]),
+    ask('What do you do at the bridge?', ['Turn right', 'Turn left', 'Wait'], '“Bij de brug ga je rechts.”'),
+    gap('Waar ga ik', '?', 'heen', ['uit', 'om'], 'Where do I go?'),
+    gap('Ga', '. (Don’t turn.)', 'rechtdoor', ['links', 'rechts'], 'Go straight on.'),
+    tip('Telling the way', ['<b>links</b> ◀ · <b>rechtdoor</b> ▲ · <b>rechts</b> ▶', '<b>Ga</b> links. · Bij de brug <b>ga je</b> rechts.']),
+    { t: 'walk', title: 'Alex talks, you walk', done: 'A café, a church, a bridge you have definitely crossed before. Alex has hung up. You see no boathouse.', moves: [['Ga links.', 'l'], ['Ga rechtdoor.', 's'], ['Ga rechts.', 'r'], ['Ga nu links.', 'l'], ['Ga weer links.', 'l'], ['Dan rechtdoor.', 's']] },
+    talk('Stay on the line', 'Goed. Niet omkijken.', 'Je praat te veel. Loop door.', [
+      turn('Ben je buiten?', 'Yes, you are outside.', 'Ja, ik ben buiten.', 'ik ben buiten'),
+      turn('Wat zie je?', 'You see the bridge.', 'Ik zie de brug.', '(?:ik zie )?(?:de|een) brug'),
+      turn('Zie je de politie?', 'No police.', 'Nee, ik zie geen politie.', 'ik zie geen politie|geen politie|ik zie de politie niet'),
+      turn('Waar ga je nu heen?', 'You’re going right.', 'Ik ga naar rechts.', '(?:ik ga )?(?:nu )?(?:naar )?rechts')]),
+    write('Directions for later', 'Note the way, so you can find it again: two instructions.', [[/\bga (nu |dan |eerst )?(naar )?(links|rechts|rechtdoor)\b/, '“Ga …”'], [/\b(dan|daarna) (ga (je )?)?(naar )?(links|rechts|rechtdoor)\b/, '“Dan …”']], 'Ga links. Dan rechtdoor.'),
+    clue('The key tag', 'Botenhuis. Naast de kerk. Vrijdag.', 'Boathouse. Next to the church. Friday.'),
+    end('street', 'Don’t look back', 'Alex hangs up. “Niet omkijken,” were the last words.<br><br>You look back. Sixty metres behind you, a yellow raincoat suddenly becomes very interested in a drainpipe.')] },
+
+  { unit: 2, title: 'Ask a police officer', goal: 'Ask the way to a place.', steps: [
+    scene('street', '09:30', 'Of all people', 'You are lost. The only person in the street is the tall officer from the airport, eating a herring in a manner that suggests it has wronged the family.'),
+    listen('The officer', [['Metin', 'Mag ik u iets vragen?'], ['Agent', 'Natuurlijk, Alex.'], ['Metin', 'Waar is het botenhuis?'], ['Agent', 'Het is naast de kerk, tegenover het café.'], ['Metin', 'Is het ver?'], ['Agent', 'Nee, vijf minuten lopen.']]),
+    ask('How far is it?', ['Five minutes on foot', 'Ten minutes by bus', 'Very far'], '“Vijf minuten lopen.”'),
+    gap('Het is', 'de kerk.', 'naast', ['zonder', 'om'], 'It’s next to the church.'),
+    gap('Is het', '?', 'ver', ['laat', 'oud'], 'Is it far?'),
+    tip('Where is it?', ['<b>naast</b> next to · <b>tegenover</b> opposite · <b>achter</b> behind', '<b>Mag ik u iets vragen?</b> Waar is …?']),
+    { t: 'find', title: 'Which building?', say: 'Het botenhuis is naast de kerk, tegenover het café.', pic: townPic(), spots: [[18, 20, 'de school'], [68, 20, 'naast de kerk, tegenover het café'], [18, 70, 'tegenover de school'], [68, 70, 'het café']], right: 1, why: 'Next to the church, facing the café.' },
+    talk('Act natural', 'Dag Alex. Doe Robin de groeten.', 'Jij doet raar, Alex. Ik kom straks even langs.', [
+      turn('Alles goed, Alex?', 'You’re fine. Ask back politely.', 'Ja, dank u. En met u?', '(?:(?:alles |het gaat )?goed )?(?:dank u(?: wel)?)?(?: )?en met u|(?:alles )?goed dank u(?: wel)?'),
+      turn('Waar ga je heen?', 'Say you’re going to the church.', 'Ik ga naar de kerk.', '(?:ik ga )?naar de kerk'),
+      turn('Lopend? Waar is je fiets?', 'You have no bike.', 'Ik heb geen fiets.', 'ik heb geen fiets|geen fiets'),
+      turn('Hm. Nog een vraag?', 'Ask if the church is far.', 'Is de kerk ver?', 'is (?:de kerk|het|dat) ver(?: van hier| lopen)?')], { cover: true }),
+    write('Practise the question', 'On your hand, before the next stranger: ask politely, then ask where something is.', [[/\bmag ik (u|je) (iets|wat) vragen\b/, '“Mag ik u iets vragen?”'], [/\bwaar is (de|het) [a-z]+/, '“Waar is …?”']], 'Mag ik u iets vragen? Waar is de kerk?'),
+    end('street', '“Je was hier net.”', '“Funny,” says the officer, in Dutch, and you follow every word, which is worse. “Grappig. Je was hier net. Met een boot.”<br><br>You were here just now. With a boat.') ] },
+
+  { unit: 2, title: 'Alex’s week', goal: 'Say what you do on which day.', steps: [
+    scene('bakery', '10:00', 'The café opposite', 'You order coffee. It arrives black, unasked. The waiter winks.<br><br>Your phone lights up.'),
+    listen('Your new diary', [['Alex', 'Luister. Op maandag en dinsdag werk jij in het ziekenhuis.'], ['Metin', 'Ik? Ik werk in Londen.'], ['Alex', 'Niet meer. Op woensdag zwem je. Op donderdag eet je bij Robins moeder.'], ['Metin', 'En op vrijdag?'], ['Alex', 'Op vrijdag verdwijn ik.']]),
+    ask('Listen to the last line. Who disappears on Friday?', ['Alex', 'You', 'Robin’s mother'], '“Op vrijdag verdwijn ik.” ik = the speaker: Alex.'),
+    gap('', 'maandag werk ik.', 'Op', ['Om', 'In'], 'On Monday I work.'),
+    gap('Op woensdag', 'ik.', 'zwem', ['zwemt', 'zwemmen'], 'On Wednesday I swim.'),
+    tip('The week', ['maandag · dinsdag · woensdag · donderdag · vrijdag · zaterdag · zondag', 'Op maandag <b>werk ik</b>. The verb stays second, so <b>ik</b> moves behind it.']),
+    ask('It is donderdag. Where should you be?', ['At Robin’s mother’s', 'At the swimming pool', 'At the hospital'], '“Op donderdag eet je bij Robins moeder.”'),
+    choose('help', 'Alex waits. You can hear water.', 'Help je mij?', [
+      opt('Ja, ik help je.', 'Yes, I’ll help you.', 'A long breath, exactly like yours. “Dank je.” For a second Alex sounds nothing like a mystery and very much like somebody tired.'),
+      opt('Nee, ik help je niet.', 'No, I won’t help you.', '“Jammer,” says Alex. Pity. “Je helpt al.” You are already helping. You look down: you are wearing Alex’s socks.')]),
+    talk('Learn the week', 'Perfect. Te perfect.', 'Oefen. Robin hoort alles.', [
+      turn('Wat doe je op maandag?', 'On Monday you work.', 'Op maandag werk ik.', 'op maandag werk ik(?: in het ziekenhuis)?|ik werk(?: in het ziekenhuis)?(?: op maandag)?'),
+      turn('Wanneer zwem je?', 'On Wednesday.', 'Op woensdag.', '(?:ik zwem )?(?:op )?woensdag|op woensdag zwem ik'),
+      turn('Waar eet je op donderdag?', 'At Robin’s mother’s.', 'Ik eet bij Robins moeder.', '(?:op donderdag eet ik |ik eet )?bij (?:de moeder van robin|robins moeder)'),
+      turn('Hoe laat begin je op dinsdag? Acht uur.', 'Repeat it: at eight you start.', 'Om acht uur begin ik.', '(?:ik begin )?om (?:acht|8) uur|om (?:acht|8) uur begin ik')], { cover: true }),
+    write('Your real week', 'So you don’t forget who you are: two sentences, two days. Start each with “Op …dag”.', [[/\bop [a-z]+dag [a-z]+ ik\b/, '“Op …dag [verb] ik …”'], [/\bop [a-z]+dag [a-z]+ ik\b.*\bop [a-z]+dag [a-z]+ ik\b/, 'a second day, the same way']], 'Op maandag werk ik. Op zondag slaap ik.'),
+    clue('Alex’s diary', 'Vrijdag: Alex verdwijnt. Metin blijft.', 'Friday: Alex disappears. Metin stays.'),
+    end('bakery', 'The bill', 'The waiter brings the receipt. Under the total, in your own handwriting, which you have never used in this café: <i>Metin blijft.</i><br><br>Metin stays.')] },
+
+  { unit: 2, title: 'The boathouse', goal: 'Say where things are.', steps: [
+    scene('house', 'Friday · 18:00', 'Shoes', 'Six days of being Alex. You have worked two shifts, swum badly, and been kissed on both cheeks by a mother.<br><br>Now you are tying Alex’s shoes. Robin watches.'),
+    choose('told', 'Robin sees the key in your hand.', 'Ga je weg?', [
+      opt('Ja. Kom je mee?', 'Yes. Are you coming?', 'Robin stares at you as though nobody in this house has asked that in a year. “Ik kom straks,” Robin says. I’ll come later.'),
+      opt('Ja. Ik ga alleen.', 'Yes. I’m going alone.', '“Natuurlijk,” says Robin, and turns back to the window. Robin’s yellow raincoat is already off its hook and in Robin’s hand.')]),
+    listen('In the dark', [['Alex', 'Het licht is naast de deur.'], ['Metin', 'Waar ben je?'], ['Alex', 'Niet hier. Kijk onder de tafel.'], ['Metin', 'En de doos op de stoel?'], ['Alex', 'Niet openen. Jij zit in de doos.']]),
+    ask('Where is the light?', ['Next to the door', 'Under the table', 'On the chair'], '“Het licht is naast de deur.”'),
+    gap('Kijk', 'de tafel.', 'onder', ['om', 'zonder'], 'Look under the table.'),
+    tip('Where things are', ['<b>in</b> · <b>op</b> on · <b>onder</b> under · <b>naast</b> next to · <b>achter</b> behind', 'De doos staat <b>op de stoel</b>.']),
+    { t: 'find', title: 'Search the boathouse', say: 'Het boek ligt onder de tafel.', pic: roomPic(), spots: [[24, 52, 'op de tafel'], [24, 84, 'onder de tafel'], [55, 52, 'op de stoel'], [84, 48, 'in de boot']], right: 1, why: 'A notebook. Every page: your London address.' },
+    { t: 'find', title: 'You open the box anyway', say: 'De doos staat op de stoel.', pic: roomPic(), spots: [[24, 52, 'op de tafel'], [55, 84, 'onder de stoel'], [55, 52, 'op de stoel'], [84, 48, 'in de boot']], right: 2, why: 'Photographs. You at the bus stop. You at work. You asleep on the night bus.' },
+    clue('The photographs', 'Foto’s van Metin in Londen. Vorige maand.', 'Photos of Metin in London. Last month. This was never a coincidence.'),
+    scene('boathouse', '18:40', 'The door', 'The floor creaks. Yellow raincoat, wet hair, red nose: the face from Arrivals, not opening this time.'),
+    talk('No more acting', 'Metin… ga zitten. Ik moet je iets vertellen.', 'Langzaam, Metin. Ik luister.', [
+      turn('Wat doe je hier?', 'You’re looking for Alex.', 'Ik zoek Alex.', 'ik zoek alex'),
+      turn('Wat is in de doos?', 'Photos of you (van mij).', 'Foto’s van mij.', "(?:in de doos (?:zijn|zitten) |er (?:zijn|zitten) )?foto'?s van mij(?: in de doos)?"),
+      turn('Waar was de doos?', 'It was on the chair.', 'Op de stoel.', '(?:de doos (?:was|stond) )?op de stoel'),
+      turn('En wie ben jij? Echt?', 'Tell the truth.', 'Ik ben Metin.', NAME)], { free: true, cover: true }),
+    write('For whoever finds this', 'Describe the room: two things and where they are.', [[/\b(is|ligt|staat|zit|zijn) (in|op|onder|naast|achter) (de|het) [a-z]+/, '“… ligt onder de …”'], [/\b(is|ligt|staat|zit|zijn) (in|op|onder|naast|achter) (de|het) [a-z]+.*\b(is|ligt|staat|zit|zijn) (in|op|onder|naast|achter) (de|het) [a-z]+/, 'a second thing and its place']], 'Het boek ligt onder de tafel. De doos staat op de stoel.'),
+    scene('boathouse', '18:52', 'Because you asked', '“Je vroeg: kom je mee,” Robin says quietly. You asked me to come. “Dat vraagt Alex nooit.”', { if: 'told' }),
+    scene('boathouse', '18:52', 'Followed', '“Je gaat alleen,” says Robin. “Net als Alex.” Just like Alex. It is not meant kindly, and it lands.', { unless: 'told' }),
+    end('boathouse', 'Chosen', 'Robin turns one photograph over. On the back, in handwriting you now know: <i>Perfect. Deze.</i> This one.<br><br>“Ik heb jou niet gekozen,” says Robin. “Alex wel.”<br><br>I didn’t choose you. Alex did.')] }
 ];

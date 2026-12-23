@@ -22,7 +22,7 @@ h1{font-size:30px;letter-spacing:-.6px}h2{font-size:25px;letter-spacing:-.5px;li
 .cta{width:100%;background:var(--orange);color:#fff;font-weight:700;border-radius:16px;padding:15px;box-shadow:0 8px 18px rgba(194,65,12,.28)}
 .ghost{color:var(--muted);font-weight:700;padding:8px}
 .card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 24px rgba(20,33,61,.08)}
-.hero{position:relative;flex:none}.hero svg{display:block;width:100%;height:240px}
+.hero{position:relative;flex:none}.hero svg{display:block;width:100%;height:190px}
 .hero div{text-shadow:0 2px 10px #0c1020;position:absolute;left:22px;top:18px;color:#fff}.hero .eyebrow{color:#fff;opacity:.85}
 .ep{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border-radius:18px;padding:13px 14px;box-shadow:0 6px 18px rgba(20,33,61,.07)}
 .ep b{display:block}.dot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#eee6d8;font-size:14px}
@@ -49,6 +49,10 @@ input,textarea{width:100%;background:#fff;border:1.5px solid var(--line);border-
 .cover{align-self:flex-end;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em}.cover b{color:var(--orange);letter-spacing:.15em}
 .tabs{display:flex;gap:8px}.tabs button{flex:1;padding:9px;border-radius:12px;font-weight:700;background:#eee6d8;color:var(--muted)}.tabs button.on{background:var(--ink);color:#fff}
 .opt small{display:block;font-weight:400;color:var(--muted)}
+.map{display:block;width:100%;height:230px;flex:none;background:#fff;border-radius:18px}
+.pad{display:flex;gap:8px}.pad .opt{text-align:center;font-size:22px}
+.scene{position:relative;flex:none}.scene svg{display:block;width:100%;border-radius:18px}
+.spot{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#fff;font-weight:800;border:3px solid var(--blue);box-shadow:0 4px 10px rgba(0,0,0,.3)}.spot.yes{background:#2e7d4f;color:#fff;border-color:#fff}.spot.no{background:var(--orange);color:#fff;border-color:#fff}
 .doc{background:#fffdf7;border:1px solid var(--line);border-radius:8px;padding:24px 20px;transform:rotate(-1deg);box-shadow:0 14px 30px rgba(20,33,61,.12);font-size:20px;line-height:1.7;color:#1f6b45}
 </style>
 </head>
@@ -66,7 +70,7 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 /* ---------- pictures ---------- */
 const face = (skin, hair, shirt, long, s = 52) => `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="${shirt}" opacity=".22"/><path d="M7 48c2-12 10-16 17-16s15 4 17 16z" fill="${shirt}"/>${long ? `<path d="M11 24c0-22 26-22 26 0l2 16H9z" fill="${hair}"/>` : ''}<ellipse cx="24" cy="21" rx="10.5" ry="12" fill="${skin}"/><path d="M13 19c0-15 22-15 22 0-5-1-9-4-10-7-3 4-8 6-12 7z" fill="${hair}"/><circle cx="20" cy="22" r="1.5"/><circle cx="28" cy="22" r="1.5"/><path d="M20 27q4 3 8 0" stroke="#8a3f30" stroke-width="1.4" fill="none"/></svg>`;
 const FACE = { Officer: face('#c98f6b', '#2b1c16', '#14213d', false), Robin: face('#f1c6a6', '#c98a3a', '#6a5a8c', true), Metin: face('#e8b592', '#3b2a22', '#2f56a6', false),
-  'Mevrouw Visser': face('#efc9ae', '#b9b6b3', '#b4533c', true), Joost: face('#b97f58', '#1d1512', '#c8902f', false) };
+  'Mevrouw Visser': face('#efc9ae', '#b9b6b3', '#b4533c', true), Agent: face('#c98f6b', '#2b1c16', '#14213d', false), Alex: face('#e8b592', '#3b2a22', '#14121c', false), Joost: face('#b97f58', '#1d1512', '#c8902f', false) };
 /* a small backdrop for each place */
 const ART = (() => {
   const box = (bg, g) => `<svg class="art" viewBox="0 0 390 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="390" height="110" fill="${bg}"/>${g}</svg>`;
@@ -74,6 +78,7 @@ const ART = (() => {
   const rain = [...Array(36)].map((_, i) => `<path d="M${(i * 47) % 390} ${(i * 29) % 90}l-5 14" stroke="#cfe0ff" stroke-opacity=".35"/>`).join('');
   const cat = (x, y) => `<g fill="#14121c" transform="translate(${x} ${y})"><ellipse cx="0" cy="16" rx="13" ry="12"/><circle r="9"/><path d="M-9-2l1-12 8 7M9-2l-1-12-8 7"/><path d="M11 24q18 2 12-18" stroke="#14121c" stroke-width="4" fill="none"/><circle cx="-3" cy="-1" r="1.6" fill="#ffd24a"/><circle cx="3" cy="-1" r="1.6" fill="#ffd24a"/></g>`;
   return {
+    boathouse: box('#101a2c', '<path d="M60 110V46l135-36 135 36v64z" fill="#3a2a22"/>' + r(160, 56, 70, 54, '#0c0f1d') + r(192, 56, 3, 54, '#ffd98a') + r(0, 98, 60, 12, '#22365e') + r(330, 98, 60, 12, '#22365e') + c(345, 24, 10, '#fbeecb')),
     airport: box('#1f2b4d', [0, 1, 2, 3, 4].map(i => r(12 + i * 78, 14, 66, 58, '#31446f')).join('') + '<path d="M70 46l70-6 22-18 9 1-10 18 34-2 8-9 6 1-4 17-135 5z" fill="#e9eefc"/>' + r(0, 82, 390, 28, '#c9bfae') + r(250, 58, 70, 30, '#8c5a3c') + c(285, 44, 12, '#c98f6b')),
     car: box('#172040', r(0, 70, 390, 40, '#232a3f') + '<path d="M100 78q12-34 60-34h50q34 4 52 30l30 8v14H98z" fill="#b4533c"/><path d="M150 52h30v22h-48zM188 52h22q20 4 32 22h-54z" fill="#ffd98a"/>' + c(140, 96, 13, '#0c0f1d') + c(258, 96, 13, '#0c0f1d') + rain),
     house: box('#2a2440', r(120, 30, 150, 80, '#6a5a8c') + '<path d="M110 32l85-28 85 28z" fill="#3d3157"/>' + r(138, 46, 32, 30, '#ffd98a') + r(220, 46, 32, 30, '#ffd98a') + r(182, 66, 26, 44, '#2a1d2a') + cat(154, 56)),
@@ -225,6 +230,15 @@ function render() {
   } else if (s.t === 'clue') {
     if (!clues.some(c => c.title === s.title)) { clues.push({ title: s.title, nl: s.nl, en: s.en }); save('double-phone-clues', clues); }
     frame(`${head('New in your case file', s.title)}<div class="doc">${words(s.nl)}</div><p class="gl" aria-live="polite"></p><p class="muted">${s.en}</p>`, next('Keep it'));
+  } else if (s.t === 'walk') {
+    S.k = S.k || 0;
+    const m = s.moves[S.k], hidden = m && S.k >= 2 && !S.show;
+    frame(`${head(m ? `Listen and walk · ${S.k + 1} of ${s.moves.length}` : 'You’ve arrived', s.title)}${walkMap(s.moves, S.k)}${m ? `<div class="b them">${hidden ? '🔊 …' : words(m[0])}</div><p class="gl" aria-live="polite"></p>` : `<div class="fb good">${s.done}</div>`}${S.miss ? '<div class="fb">Not that way. Listen again.</div>' : ''}`,
+      m ? `<div class="pad">${[['l', '◀', 'Turn left'], ['s', '▲', 'Straight on'], ['r', '▶', 'Turn right']].map(([d, i, n]) => `<button class="opt" data-d="${d}" aria-label="${n}">${i}</button>`).join('')}</div><div class="row" style="justify-content:space-between"><button class="ghost" data-a="play">▶ Hear it</button>${hidden ? '<button class="ghost" data-a="show">Show the words</button>' : ''}</div>` : next());
+    if (m && S.said !== S.k) { S.said = S.k; speak(m[0]); }
+  } else if (s.t === 'find') {
+    const ok = S.pick === s.right;
+    frame(`${head('Find it', s.title)}<div class="card say">${words(s.say)}</div><p class="gl" aria-live="polite"></p><div class="scene">${s.pic}${s.spots.map(([x, y, n], k) => `<button class="spot ${S.pick === k ? (ok ? 'yes' : 'no') : ''}" style="left:${x}%;top:${y}%" data-s="${k}" aria-label="${n}">${String.fromCharCode(65 + k)}</button>`).join('')}</div>${S.pick === undefined ? '' : `<div class="fb ${ok ? 'good' : ''}">${ok ? s.why : `That spot is “${s.spots[S.pick][2]}”. Read it again.`}</div>`}`, ok ? next() : '');
   } else if (s.t === 'talk') talkScreen(s);
   else if (s.t === 'write') {
     frame(`${head('Write', s.title)}<p class="muted">${s.task}</p><textarea id="in" rows="4" aria-label="Your text" placeholder="Schrijf hier…">${esc(S.v || '')}</textarea>${S.fb ? `<div class="fb ${S.ok ? 'good' : ''}">${S.fb}</div>` : ''}`,
@@ -236,6 +250,16 @@ function render() {
     frame(`${ART[s.art]}${head(`End of episode ${E + 1} of ${EPS.length}`, s.title)}<div class="prose">${s.text}</div>${ok ? '' : '<div class="fb">Some answers needed showing, so this episode isn’t ticked yet. Play it again when you like.</div>'}`,
       `${E + 1 < EPS.length ? `<button class="cta" data-ep="${E + 1}">Next episode</button>` : ''}<button class="ghost" data-a="home">All episodes</button>`);
   }
+}
+/* the streets, and the part of the route you have walked */
+function walkMap(moves, k) {
+  let x = 0, y = 0, h = 0; const P = [[0, 0]], H = [0];
+  for (const [, d] of moves) { h = (h + (d === 'r' ? 1 : d === 'l' ? 3 : 0)) % 4; x += [0, 1, 0, -1][h]; y += [-1, 0, 1, 0][h]; P.push([x, y]); H.push(h); }
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs) - 1, y0 = Math.min(...ys) - 1, w = Math.max(...xs) - x0 + 1, t = Math.max(...ys) - y0 + 1;
+  let g = '';
+  for (let i = x0; i < x0 + w; i++) for (let j = y0; j < y0 + t; j++) g += `<rect x="${i + .14}" y="${j + .14}" width=".72" height=".72" rx=".08" fill="#e4d9c4"/>`;
+  const [cx, cy] = P[k], end = P[P.length - 1];
+  return `<svg class="map" viewBox="${x0} ${y0} ${w} ${t}" aria-hidden="true">${g}<polyline points="${P.slice(0, k + 1).join(' ')}" fill="none" stroke="#c2410c" stroke-width=".1" stroke-linejoin="round"/><text x="${end[0]}" y="${end[1] + .14}" font-size=".42" text-anchor="middle">⚑</text><path transform="translate(${cx} ${cy}) rotate(${H[k] * 90})" d="M0-.25L.19 .18 0 .08-.19 .18z" fill="#14213d"/></svg>`;
 }
 function talkScreen(s) {
   const C = S.c = S.c || { i: 0, log: [], n: 0, good: 0, hint: 0, slips: 0 };
@@ -267,9 +291,9 @@ function auto() { if (S.going) return; const mine = S; mine.going = true; setTim
 const skipped = s => (s.if && flags[s.if] !== true) || (s.unless && flags[s.unless] !== false);
 function step() { do I++; while (skipped(EPS[E].steps[I])); S = { weak: S.weak }; render(); }
 const A = {
-  home, file: () => file(), prev: () => file(S.clue - 1), newer: () => file(S.clue + 1), hear: () => speak(clues[S.clue].nl.replace(/<[^>]+>/g, ' ')),
+  home, show: () => { S.show = true; render(); }, file: () => file(), prev: () => file(S.clue - 1), newer: () => file(S.clue + 1), hear: () => speak(clues[S.clue].nl.replace(/<[^>]+>/g, ' ')),
   next: () => { const s = EPS[E].steps[I]; if (s.t === 'write' && !S.ok) EPS[E].weak = true; step(); },
-  play: () => { const s = EPS[E].steps[I]; speak(s.t === 'listen' ? s.lines[S.k][1] : s.turns[S.c.i].them); },
+  play: () => { const s = EPS[E].steps[I]; if (s.t === 'walk') return speak(s.moves[S.k][0]); speak(s.t === 'listen' ? s.lines[S.k][1] : s.turns[S.c.i].them); },
   line: () => { const s = EPS[E].steps[I]; if (S.k + 1 < s.lines.length) { S.k++; render(); speak(s.lines[S.k][1]); } else step(); },
   hint: () => { if (S.c.hint > 1) return A.give(); S.c.v = $('#in').value; S.c.hint++; render(); },
   send: () => {
@@ -304,6 +328,8 @@ app.addEventListener('click', ev => {
   if (b.dataset.ep !== undefined) { EPS[+b.dataset.ep].weak = false; open(+b.dataset.ep); }
   else if (b.dataset.u !== undefined) { U = +b.dataset.u; home(); }
   else if (b.dataset.c !== undefined) { S.pick = +b.dataset.c; const s = EPS[E].steps[I]; flags[s.flag] = S.pick === 0; save('double-phone-flags', flags); render(); }
+  else if (b.dataset.d !== undefined) { const s = EPS[E].steps[I]; if (b.dataset.d === s.moves[S.k][1]) { S.k++; S.miss = S.show = false; } else S.miss = true; render(); }
+  else if (b.dataset.s !== undefined) { S.pick = +b.dataset.s; render(); }
   else if (b.dataset.o !== undefined) { S.pick = b.dataset.o; render(); }
   else if (A[b.dataset.a]) A[b.dataset.a]();
 });
