@@ -100,7 +100,7 @@ const WAYS = {
   'S, A, M.': '(?:je spelt (?:het|dat) |dat is )?s a m|es a em',
   'Ik kom uit Engeland.': FROMS,
   'Nee, ik kom uit Engeland.': FROMS + '|(?:ik kom )?niet uit ierland|niet ierland|ik ben niet iers',
-  'Ik ben verpleegkundige.': 'ik ben (?:een )?verpleegkundige|ik werk als (?:een )?verpleegkundige(?: (?:in|bij) (?:een|het) ziekenhuis)?|ik werk (?:in|bij) (?:een|het) ziekenhuis|verpleegkundige|(?:en )?wat doe (?:jij|je)',
+  'Ik ben verpleegkundige.': 'ik ben (?:een )?(?:verpleegkundige|verpleger|verpleegster)|ik werk in de (?:verpleging|verpleegkunde|zorg)|ik werk (?:in|bij) (?:een|het) ziekenhuis als (?:een )?verpleegkundige|ik werk als (?:een )?verpleegkundige(?: (?:in|bij) (?:een|het) ziekenhuis)?|ik werk (?:in|bij) (?:een|het) ziekenhuis|verpleegkundige|(?:en )?wat doe (?:jij|je)',
   'Spreek je Engels?': '(?:spreek|praat) (?:je|jij) (?:ook )?(?:een beetje )?engels|(?:kun|kan) (?:je|jij) (?:ook )?engels (?:spreken|praten)',
   'Ja, een beetje.': '(?:ik (?:spreek|praat) )?(?:al |nog maar |maar )?(?:een |een klein |een heel klein )?beetje(?: nederlands)?|niet (?:zo )?veel|nog niet zo goed|ik leer (?:nu |nog )?nederlands|ik leer elke dag (?:tien )?woorden',
   'Ja, ik heb een bed.': 'ik heb (?:al |wel )?een bed|een bed heb ik (?:wel|al)|dat heb ik (?:wel|al)|ja dat heb ik',
@@ -124,6 +124,22 @@ function said(q, t) {
   };
   return go(0, false);
 }
+/* one word slightly off: say which one */
+function distance(a, b) {
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; }
+  return row[b.length];
+}
+function nearMiss(q, t) {
+  if (!q.model) return null;
+  const want = clean(q.model).split(' ');
+  for (const w of t.split(' ')) {
+    if (w.length < 4 || want.includes(w)) continue;
+    const m = want.find(x => x.length >= 4 && distance(w, x) <= (x.length >= 8 ? 2 : 1));
+    if (m) return { msg: `Almost. Check “${w}”: here you need “${m}”.`, hint: '' };
+  }
+  return null;
+}
 function mark(q, raw) {
   const t = clean(raw);
   if (!t) return { msg: 'Write or say your answer first.', hint: '' };
@@ -132,6 +148,8 @@ function mark(q, raw) {
   if (/\bniet (een|lamp|stoelen)\b/.test(t)) return { msg: 'Use “geen” to say you don’t have a thing.', hint: 'geen lamp · geen stoelen' };
   if (/\bkom van\b/.test(t)) return { msg: 'For your country, use “komen uit”.', hint: 'Ik kom uit …' };
   if (q.ok.test(t) || said(q, t)) return null;
+  if (/\b(als|ben)( een)? verpleegkunde\b/.test(t)) return { msg: 'Almost. “Verpleegkunde” is nursing, the subject. A nurse is a “verpleegkundige”.', hint: '' };
+  const near = nearMiss(q, t); if (near) return near;
   return { msg: 'I didn’t follow that. Try saying it another way.', hint: q.hint };
 }
 
