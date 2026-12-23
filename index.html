@@ -644,6 +644,12 @@ mark.kwm{background:color-mix(in srgb,var(--or) 22%,transparent);color:inherit;b
 .usefb,.turnfb,.sndfb{margin-top:8px}.good{color:var(--ok)}.usefb.bad,.turnfb.bad,.sndfb.bad{color:var(--bad,#c0392b)}
 .doc .doctext{font-size:16px;line-height:1.6;margin:6px 0 10px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}
 .doc button.dok{background:color-mix(in srgb,var(--ok) 25%,transparent)}.doc button.dno{background:color-mix(in srgb,#d33 25%,transparent)}
+
+/* button contrast (at least 4.5 : 1) */
+:root{--orbg:light-dark(#c2410c,#f28c3e);--onor:light-dark(#fff,#1d1006)}
+button.pri,.tag.req,.turnmic{background:var(--orbg)!important;color:var(--onor)!important}
+button.pri:hover{background:light-dark(#9a3412,#ff9d52)!important}
+button.blue:not([data-a="say"]):not([data-a="readall"]):not([data-a*="play"]){background:var(--orbg);color:var(--onor)}
 </style>
 </head>
 <body>
@@ -1017,7 +1023,7 @@ function a2HTML() {
 function side() {
   { const P = a2Progress(), f = $('#lvlfill'); if (f) { f.style.width = P.pct + '%'; $('#lvlpct').textContent = P.pct + '%'; $('#lvlbar').title = `A0 → A1: ${P.pct}%. Click for details.`; } }
   const all = units.reduce((n, u) => n + uSteps(u).length, 0), done = units.reduce((n, u) => n + uSteps(u).filter(x => stepDone(u, x.k)).length, 0), cu = curUnit();
-  $('#streak').textContent = `Unit ${unum(cu)} of ${units.length}`;
+  $('#streak').textContent = `Unit ${unum(cu)} of ${units.filter(u => u.level === cu.level).length}`;
   $('#xpbar').style.width = (done / all * 100) + '%';
   $('#xptxt').textContent = `${done} of ${all} course steps done`;
 }
@@ -2172,7 +2178,7 @@ function settingsHTML(first) {
   const s = S.settings, sync = dbOK ? 'Progress syncs to your Claude account.' : 'Progress is saved in this browser.';
   return `<h2>${first ? 'Welkom! Let\'s set up your course' : 'Settings'}</h2>
   ${first ? '<p class="muted">You can change any of this later.</p>' : ''}
-  <div class="pref"><label for="sLevel">Where are you starting?</label><select id="sLevel">${[['A0', 'Complete beginner'], ['A1', 'I know a few basics (A1)'], ['A2', 'I can handle simple conversations (A2)'], ['B1', 'Intermediate (B1)']].map(([v, n]) => `<option value="${v}" ${s.level === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+  <div class="pref"><label for="sLevel">Where are you starting?</label><select id="sLevel">${[['A0', 'Complete beginner'], ['A1', 'I know a few basics (A1)']].map(([v, n]) => `<option value="${v}" ${s.level === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
   <div class="pref" hidden><label for="sGoal">Daily goal</label><select id="sGoal">${[[30, 'Casual – about 10 min'], [60, 'Regular – about 20 min'], [100, 'Serious – about 30 min'], [150, 'Intense – 45+ min']].map(([v, n]) => `<option value="${v}" ${s.goal == v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
   <div class="pref"><label for="sNew">New words per day</label><select id="sNew">${[5, 10, 15, 20, 30].map(v => `<option ${s.newPerDay == v ? 'selected' : ''}>${v}</option>`).join('')}</select><span class="small muted">10 new words a day ≈ 3,000 words a year. Each new word creates reviews later, so increase slowly.</span></div>
   <div class="pref"><label for="sTyped">Grammar exercises</label><select id="sTyped"><option value="1" ${s.typed !== false ? 'selected' : ''}>Type the answers (recommended: you remember more)</option><option value="0" ${s.typed === false ? 'selected' : ''}>Choose from options</option></select></div>
@@ -4914,7 +4920,7 @@ const LEARN = id => (window.NL_LEARN || {})[id] || {};
 
 /* welcome: one question */
 { const os = openSettings; openSettings = function (first) {
-  if (first) { modal(`<h2>Welkom!</h2><div class="lvpick">${[['A0', 'New to Dutch'], ['A1', 'A few basics'], ['A2', 'Simple conversations'], ['B1', 'Intermediate']].map(([v, n]) => `<button class="ghost" data-a="pick_level" data-v="${v}">${n}<small>${v === 'A0' ? 'A0' : v}</small></button>`).join('')}</div>`); return; }
+  if (first) { modal(`<h2>Welkom!</h2><div class="lvpick">${[['A0', 'New to Dutch'], ['A1', 'A few basics']].map(([v, n]) => `<button class="ghost" data-a="pick_level" data-v="${v}">${n}<small>${v === 'A0' ? 'A0' : v}</small></button>`).join('')}</div><p class="small muted">A2 and B1 are not ready yet.</p>`); return; }
   os(first);
   const box = $('#mbox');
   if ($('#pName') && !$('#pCountry')) $('#pName').closest('.pref').insertAdjacentHTML('afterend', `<div class="pref"><label for="pCountry">Country (in Dutch)</label><input type="text" id="pCountry" value="${esc((S.profile || {}).country || '')}" placeholder="Turkije"></div>`);
@@ -6718,6 +6724,12 @@ const JUDGE = (() => {
   new MutationObserver(() => { if (busy) return; busy = true; try { showForms(); useIt(); turn(); sounds(); doc(); } finally { busy = false; } }).observe(main, { childList: true, subtree: true });
 }
 
+/* Words, Progress, Extra practice and the grammar list are not part of a unit: no unit header there */
+{
+  const general = () => ['words', 'progress', 'extra', 'resources'].includes(view) || (view === 'grammar' && !(st.g && (st.g.lesson || st.g.quiz)));
+  const fb = flowBar; flowBar = function () { fb.apply(this, arguments); if (general()) { const f = $('#flowbar'); if (f) f.hidden = true; document.body.classList.remove('inflow'); } };
+  const r = route; route = function () { const h = location.hash.slice(1); if (['words', 'progress', 'extra', 'resources', 'grammar'].includes(h) && !(st.g && (st.g.lesson || st.g.quiz))) { st.unit = null; st.uk = null; } r.apply(this, arguments); };
+}
 checkUnitGrammar();
 route();
 if (!S.settings.onboarded) openSettings(true);
