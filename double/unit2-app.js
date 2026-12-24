@@ -44,8 +44,8 @@
 
   delete t.easy;
   Object.assign(t, { title: 'Thee, graag',
-    text: 'Het is zaterdag en ik ga naar mevrouw Bakker, de buurvrouw. Haar zoon Joris doet de deur open. Joris is kok, dus er is appeltaart! Hij is de man van Yara. Joris wil mij het huis laten zien. De keuken is groot en licht. Op het fornuis staat soep en het ruikt heerlijk.\nYara zit aan de tafel met de kinderen. Haar zoon heet Adam en haar dochter heet Noor. Adam is zes jaar en Noor is vier. Adam speelt met een rode auto onder de tafel. Noor zit op de vloer en kijkt naar een boek met dieren. Haar lievelingsdier is de kat. Kroket zit naast haar, natuurlijk.\nNoor kijkt heel lang naar mij. Dan zegt zij: “Jij bent niet Alex. Alex heeft altijd chocola voor mij.” Iedereen lacht. Ik lach niet.\nMevrouw Bakker zit op de bank. Ik zit op een stoel naast de kast. Yara zit bij de lamp. Zij komt uit Marokko en heeft nu de Nederlandse nationaliteit.\n“Koffie of thee?” vraagt mevrouw Bakker. “Thee, graag,” zeg ik. Zij kijkt naar mij en zegt niets. Dan gaat zij naar de keuken.\nOp de kast staat een foto van de straat. Ik zie Alex, Robin en een oude man met een hond. Ik ken die man nu: het is agent Visser!\nOm vijf uur ga ik weer naar huis, moe en niet tevreden. In mijn jas zit een stuk appeltaart. En een sleutel.',
-    gloss: { zaterdag: 'Saturday', buurvrouw: 'neighbour', deur: 'door', kok: 'cook', dus: 'so', appeltaart: 'apple pie', man: 'husband, man', huis: 'house', keuken: 'kitchen', licht: 'light, bright', fornuis: 'cooker', ruikt: 'smells', heerlijk: 'delicious', zoon: 'son', dochter: 'daughter', jaar: 'year', onder: 'under', vloer: 'floor', dieren: 'animals', kat: 'cat', lang: 'long', altijd: 'always', iedereen: 'everyone', lacht: 'laughs', bank: 'sofa', kast: 'cupboard', nationaliteit: 'nationality', vraagt: 'asks', niets: 'nothing', foto: 'photo', oude: 'old', hond: 'dog', ken: 'know (a person)', moe: 'tired', tevreden: 'content', jas: 'coat', stuk: 'piece', sleutel: 'key' },
+    text: 'Het is zaterdag en ik ga naar mevrouw Bakker, de buurvrouw. Haar zoon Joris doet de deur open. Joris is kok, dus er is appeltaart! Hij is de man van Yara. Joris wil mij het huis laten zien. De keuken is groot en licht. Op het fornuis staat soep en het ruikt heerlijk.\nYara zit aan de tafel met de kinderen. Haar zoon heet Adam en haar dochter heet Noor. Adam is zes jaar en Noor is vier. Adam speelt met een rode auto onder de tafel. Noor zit op de vloer en kijkt naar een boek met dieren. Haar lievelingsdier is de kat. Kroket zit naast haar, natuurlijk.\nNoor kijkt heel lang naar mij. Dan zegt zij: “Jij bent niet Alex. Alex heeft altijd chocola voor mij.” Iedereen lacht. Ik lach niet.\nMevrouw Bakker zit op de bank. Ik zit op een stoel naast de kast. Yara zit bij de lamp. Zij komt uit Marokko en heeft nu de Nederlandse nationaliteit.\n“Koffie of thee?” vraagt mevrouw Bakker. “Thee, graag,” zeg ik. Zij kijkt naar mij en zegt niets. Dan gaat zij naar de keuken.\nOp de kast staat een foto van de straat. Ik zie Alex, Robin en een oude man met een hond. Ik ken die man nu: het is agent Visser!\nHet meisje geeft mij een koek. De buren zijn heel vriendelijk. Om vijf uur ga ik weer naar huis, moe en niet tevreden. In mijn jas zit een stuk appeltaart. En een sleutel.',
+    gloss: { zaterdag: 'Saturday', buurvrouw: 'neighbour', deur: 'door', kok: 'cook', dus: 'so', appeltaart: 'apple pie', man: 'husband, man', huis: 'house', keuken: 'kitchen', licht: 'light, bright', fornuis: 'cooker', ruikt: 'smells', heerlijk: 'delicious', zoon: 'son', dochter: 'daughter', jaar: 'year', onder: 'under', vloer: 'floor', dieren: 'animals', kat: 'cat', lang: 'long', altijd: 'always', iedereen: 'everyone', lacht: 'laughs', bank: 'sofa', kast: 'cupboard', nationaliteit: 'nationality', vraagt: 'asks', niets: 'nothing', foto: 'photo', oude: 'old', hond: 'dog', ken: 'know (a person)', moe: 'tired', tevreden: 'content', jas: 'coat', stuk: 'piece', sleutel: 'key', geeft: 'gives', meisje: 'girl', koek: 'biscuit', buren: 'neighbours', vriendelijk: 'friendly' },
     qs: [['Who opens the door?', 'Yara|Joris|Mrs Bakker', 1], ['What is Joris’s job?', 'Cook|Nurse|Police officer', 0], ['How old is Noor?', 'Six|Ten|Four', 2], ['Why does Noor say you are not Alex?', 'Alex always has chocolate for her|Alex is taller|Alex drinks coffee', 0], ['What is in your coat when you go home?', 'A photo|A key|A telephone', 1]] });
 
   Object.assign(d, { title: 'At Mrs Bakker’s table', who: ['Mevrouw Bakker', 'Metin'], lines: [
@@ -101,5 +101,25 @@
 
   const q = TQ.u1b.find(x => /De Vries/.test(x.line || ''));
   if (q) q.line = 'Aangenaam, ik ben meneer Visser.';
+  // the second batch: words the older version of this unit wove in, all met in the story above
+  for (const [nl, en, ex, exEn] of [
+    ['laten zien', 'to show', 'Joris wil mij het huis [laten zien].', 'Joris wants to show me the house.'],
+    ['het fornuis', 'cooker', 'Op het [fornuis] staat soep.', 'There is soup on the cooker.'],
+    ['de auto', 'car', 'Adam speelt met een rode [auto].', 'Adam is playing with a red car.'],
+    ['onder', 'under', 'De auto is [onder] de tafel.', 'The car is under the table.'],
+    ['het dier', 'animal', 'Noor kijkt naar een boek met [dieren].', 'Noor is looking at a book with animals.'],
+    ['de kat', 'cat', 'Haar lievelingsdier is de [kat].', 'Her favourite animal is the cat.'],
+    ['blij', 'glad', 'Noor is [blij] met de kat.', 'Noor is happy with the cat.'],
+    ['tevreden', 'content', 'Ik ben moe en niet [tevreden].', 'I am tired and not content.'],
+    ['de chocola', 'chocolate', 'Alex heeft altijd [chocola] voor mij.', 'Alex always has chocolate for me.'],
+    ['zeggen', 'to say', 'Mevrouw Bakker [zegt] niets.', 'Mrs Bakker says nothing.'],
+    ['vriendelijk', 'friendly', 'De buren zijn heel [vriendelijk].', 'The neighbours are very friendly.'],
+    ['het meisje', 'girl', 'Het [meisje] heet Noor.', 'The girl is called Noor.'],
+    ['de koek', 'biscuit', 'Noor geeft mij een [koek].', 'Noor gives me a biscuit.'],
+    ['ruiken', 'to smell', 'De soep [ruikt] heerlijk.', 'The soup smells delicious.'],
+    ['de honger', 'hunger', 'Alleen [honger], en misschien een verhaal.', 'Just hunger, and maybe a story.'],
+    ['het verhaal', 'story', 'Mijn [verhaal] is heel vreemd.', 'My story is very strange.'],
+    ['zonder', 'without', 'Alex drinkt altijd koffie [zonder] melk.', 'Alex always drinks coffee without milk.'],
+  ]) { const x = W(`${nl}|${en}|${ex}|${exEn}`, { deck: u.id }), i = WORDS.findIndex(y => y.nl === nl); if (i >= 0) WORDS[i] = x; else WORDS.push(x); u.words.push(x); }
   indexWords();
 }

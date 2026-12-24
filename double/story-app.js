@@ -5,7 +5,7 @@
      [who, nl, en]                       a line someone says in Dutch
      { pick, opts: [[nl, en, trust, [who, nl, en]]] }   choose a reply; every option is valid Dutch, each has a consequence
      { say, model, ok, then: [who,nl,en] }   answer yourself, typed or spoken
-     { clue: [id, nl, en] }              goes into the dossier
+     { clue: [id, nl, en] }              goes onto the Story page
      { trustIf: n, hi: beat, lo: beat }  the story remembers what you chose */
   const EPS = { u1: { no: 1, title: 'The Wrong Name', end: 'Episode 2 · Tea, Please', clues: 4, over: ['Robin knows. What Robin does with it is up to Robin.', 'Robin suspects. You are still pretending.'], scenes: {
     read: { name: 'Arrivals', place: 'airport', when: 'Rotterdam · 17:40', goal: 'Read what happened to you.', beats: [
@@ -177,7 +177,6 @@
         lo: 'One shadow at the door. Robin, holding the other key. You did not know there was another key.' }] }
   } } };
 
-  const KEYS_ = ['read', 'g1', 'listen', 'g2', 'build', 'speak', 'g3', 'write', 'transfer', 'test', 'finale'];
   const G = () => (S.story = S.story || { seen: {}, clues: {}, trust: {} });
   const trust = uid => Object.entries(G().trust).filter(([k]) => k.startsWith(uid + '.')).reduce((a, [, b]) => a + b, 0);
   const clues = uid => Object.entries(G().clues).filter(([k]) => k.startsWith(uid + '.')).map(x => x[1]);
@@ -247,7 +246,7 @@
     const last = i === sc.beats.length - 1, label = !last ? 'Continue' : P.k === 'finale' ? 'End of episode' : 'Start the lesson';
     if (typeof b === 'string') st_.innerHTML = `<p class="narr">${esc(b)}</p>${last ? `<p class="who">Your aim</p><p class="en">${esc(sc.goal)}</p>` : ''}${nextBtn_(label)}`;
     else if (Array.isArray(b)) { st_.innerHTML = line(b) + nextBtn_(label); say(b[1]); }
-    else if (b.clue) { G().clues[P.uid + '.' + b.clue[0]] = b.clue; save(); st_.innerHTML = `<p class="who">New clue · in your dossier</p><div class="clue"><p class="nl" lang="nl">${esc(b.clue[1])}</p><p class="en">${esc(b.clue[2])}</p></div>${nextBtn_(label)}`; }
+    else if (b.clue) { G().clues[P.uid + '.' + b.clue[0]] = b.clue; save(); st_.innerHTML = `<p class="who">New clue · saved on the Story page</p><div class="clue"><p class="nl" lang="nl">${esc(b.clue[1])}</p><p class="en">${esc(b.clue[2])}</p></div>${nextBtn_(label)}`; }
     else if (b.pick) st_.innerHTML = `<p class="narr">${esc(b.pick)}</p>${b.opts.map((o, j) => `<div class="opt"><button data-s="pick" data-j="${j}" lang="nl">${esc(o[0])}</button><button data-s="gloss" data-j="${j}" aria-label="Show English for ${esc(o[0])}">EN</button></div>`).join('')}`;
     else {
       const mic = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -282,24 +281,14 @@
     document.querySelector('#scene footer').innerHTML = '';
     s.innerHTML = `<p class="who">To be continued</p><p class="nl">${esc(P.ep.end)}</p><p class="en">Clues found: ${c.length} of ${P.ep.clues}. ${P.ep.over[trust(P.uid) >= 1 ? 0 : 1]}</p><button class="go" data-s="close">Back to the course</button>`;
   }
-  function dossier(uid) {
-    const ep = EPS[uid], c = clues(uid), seen = KEYS_.filter(k => G().seen[uid + '.' + k]);
-    P = { uid, k: 'file', ep, then: null };
-    const el = frame(ep, 'Dossier', ep.title, 'desk');
-    el.querySelector('.stage').style.justifyContent = 'flex-start';
-    el.querySelector('.stage').innerHTML = `<p class="who">Clues ${c.length}/${ep.clues}</p>${c.length ? c.map(x => `<div class="clue"><b lang="nl">${esc(x[1])}</b><p class="en">${esc(x[2])}</p></div>`).join('') : '<p class="en">Nothing yet. Start the first step.</p>'}
-      ${seen.length ? `<p class="who">Replay a scene</p><div class="row">${seen.map(k => `<button class="sm" data-s="replay" data-k="${k}">${esc(ep.scenes[k].name)}</button>`).join('')}</div>` : ''}`;
-  }
-
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-s]'); if (!b || b.tagName === 'FORM') return;
     const a = b.dataset.s;
-    if (a === 'dossier') return dossier(b.dataset.u);
-    if (a === 'story') return play(b.dataset.u, b.dataset.k);
+    if (a === 'page') return openPage(b.dataset.u);
+    if (a === 'story') return play(b.dataset.u, b.dataset.k, view === 'story' ? () => V.story() : null);
     if (!P) return;
-    if (a === 'close') { if (P.sc && P.k !== 'file') { G().seen[P.uid + '.' + P.k] = 1; (G().pos = G().pos || {})[P.uid + '.' + P.k] = P.i; save(); } return close(); }
+    if (a === 'close') { if (P.sc) { G().seen[P.uid + '.' + P.k] = 1; (G().pos = G().pos || {})[P.uid + '.' + P.k] = P.i; save(); } return close(); }
     if (a === 'back') { if (P.i > 0) { P.i--; stopVoice(); show(); } return; }
-    if (a === 'replay') return play(P.uid, b.dataset.k);
     if (a === 'hear') return say(b.dataset.t);
     if (a === 'en') { b.closest('.stage').querySelector('p.en[hidden]')?.removeAttribute('hidden'); return b.remove(); }
     if (a === 'gloss') { b.textContent = P.b.opts[b.dataset.j][1]; return; }
@@ -345,9 +334,35 @@
     const nx = uSteps(u).find(x => !stepDone(u, x.k)), sc = ep.scenes[nx && nx.k] || (nx ? ep.scenes.read : ep.scenes.finale);
     const over = !!G().seen[id + '.finale'];
     main.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="casebar"><div><b>The Double ${ep.no} · ${over ? 'complete' : esc(sc.name)}</b><p>${over ? 'To be continued.' : esc(sc.goal)}</p></div>
-      <div class="row">${done.test && !over ? `<button data-a="finale" data-u="${id}">▶ ${esc(ep.scenes.finale.name)}</button>` : ''}${Object.keys(EPS).filter(k => G().seen[k + '.finale'] && k !== id).map(k => `<button data-s="dossier" data-u="${k}">Episode ${EPS[k].no}</button>`).join('')}${!over && nx && ep.scenes[nx.k] && G().seen[id + '.' + nx.k] ? `<button data-s="story" data-u="${id}" data-k="${nx.k}">▶ Scene</button>` : ''}<button data-s="dossier" data-u="${id}">Dossier · ${clues(id).length}</button></div></div>`);
+      <div class="row">${done.test && !over ? `<button data-a="finale" data-u="${id}">▶ ${esc(ep.scenes.finale.name)}</button>` : ''}<button data-s="page" data-u="${id}">★ Story page</button></div></div>`);
+    main.querySelector('.ustepsc ol')?.insertAdjacentHTML('beforebegin', `<button class="ghost sm" style="margin-top:10px" data-s="page" data-u="${id}">★ Story page</button>`);
   };
   V.course = V.home;
   A.finale = b => play(b.dataset.u, 'finale', () => V.home());
-  window.__story = { EPS, play, dossier };
+  // the Story page of a unit: every scene in order, and the clues
+  V.story = () => {
+    const uid = EPS[st.storyUnit] ? st.storyUnit : 'u1', ep = EPS[uid], u = units.find(x => x.id === uid), steps = uSteps(u), done = unitState(uid).done, c = clues(uid);
+    const rows = Object.entries(ep.scenes).map(([k, sc], i) => {
+      const step = steps.find(x => x.k === k), seen = G().seen[uid + '.' + k], open = seen || (k === 'finale' && done.test);
+      const btn = open ? `<button class="${seen ? 'ghost' : 'pri'} sm" data-s="story" data-u="${uid}" data-k="${k}">▶ Play</button>` : step ? `<button class="ghost sm" data-a="ugo" data-u="${uid}" data-k="${k}">Go to step</button>` : `<span class="small muted">After the test</span>`;
+      return `<li><span class="small muted">${i + 1}</span><div><b>${open || step ? esc(sc.name) : 'The ending'}</b><div class="small muted">${step ? 'With: ' + esc(step.n) : 'Finale'}</div></div>${btn}</li>`;
+    }).join('');
+    main.innerHTML = `<div class="calm"><p><button class="ghost sm" data-a="nav" data-v="home">← Course</button></p>
+      <h1 style="margin:0">Story</h1><p class="muted">Episode ${ep.no} · ${esc(ep.title)}</p>
+      <div class="row" style="margin:8px 0">${Object.keys(EPS).map(k => `<button class="${k === uid ? 'blue' : 'ghost'} sm" data-s="page" data-u="${k}">Episode ${EPS[k].no}</button>`).join('')}</div>
+      <ol class="chapters">${rows}</ol>
+      <h3>Clues ${c.length}/${ep.clues}</h3>${c.map(x => `<p style="margin:6px 0"><b lang="nl">${esc(x[1])}</b><br><span class="small muted">${esc(x[2])}</span></p>`).join('') || '<p class="muted">None yet.</p>'}</div>`;
+  };
+  document.head.insertAdjacentHTML('beforeend', `<style>.chapters{list-style:none;padding:0;margin:8px 0 18px}.chapters li{display:flex;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.chapters li>div{flex:1}</style>`);
+  const openPage = uid => { st.storyUnit = uid; st.unit = null; st.uk = null; go('story'); };
+
+  // "Story" in the side menu, first under each unit that has one
+  const map = unitMap;
+  unitMap = function () {
+    map.apply(this, arguments);
+    document.querySelectorAll('#unitmap details.um-unit[open]').forEach(d => { const id = d.dataset.u; if (!EPS[id] || d.querySelector('[data-s=page]')) return;
+      d.querySelector('summary').insertAdjacentHTML('afterend', `<button class="um-step ${view === 'story' && st.storyUnit === id ? 'on' : ''}" data-s="page" data-u="${id}"><span>★ Story</span></button>`); });
+  };
+
+  window.__story = { EPS, play };
 }

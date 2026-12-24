@@ -21,15 +21,51 @@
     ['zonder', 'without', 'Jij drinkt altijd koffie [zonder] melk.', 'You always drink coffee without milk.'],
     ['het bericht', 'message', 'Er is één [bericht].', 'There is one message.'],
     ['de politie', 'police', 'De [politie] kijkt naar ons.', 'The police are looking at us.'],
-    ['de melk', 'milk', 'Jij drinkt altijd koffie zonder [melk].', 'You always drink coffee without milk.']
+    ['de melk', 'milk', 'Jij drinkt altijd koffie zonder [melk].', 'You always drink coffee without milk.'],
+    // the second batch: the words the older version of this unit wove in
+    ['hiernaast', 'next door', '[Hiernaast] woont mevrouw Bakker.', 'Mrs Bakker lives next door.'],
+    ['leuk je te ontmoeten', 'nice to meet you', '[Leuk je te ontmoeten], zeg ik.', 'Nice to meet you, I say.'],
+    ['wonen', 'to live', 'Jullie [wonen] hier al twee jaar.', 'You two have lived here for two years.'],
+    ['pas', 'only, just', 'Ik ben hier [pas] zes uur.', 'I have only been here six hours.'],
+    ['het bedrijf', 'company', 'Robin werkt bij een [bedrijf].', 'Robin works at a company.'],
+    ['spreken', 'to speak', 'Ik [spreek] maar een beetje Nederlands.', 'I only speak a little Dutch.'],
+    ['een beetje', 'a little', 'Ik spreek maar [een beetje] Nederlands.', 'I only speak a little Dutch.'],
+    ['de buurvrouw', 'neighbour (woman)', 'Mevrouw Bakker is de [buurvrouw].', 'Mrs Bakker is the neighbour.'],
+    ['sinds', 'since', 'Zij woont hier [sinds] 1995.', 'She has lived here since 1995.'],
+    ['de kinderen', 'children', 'Zij heeft een paar [kinderen].', 'She has a few children.'],
+    ['de verpleegkundige', 'nurse', 'Ik ben [verpleegkundige].', 'I am a nurse.'],
+    ['uitnodigen', 'to invite', 'Zij wil mij [uitnodigen] voor koffie.', 'She wants to invite me for coffee.'],
+    ['het woord', 'word', 'Ik begrijp niet elk [woord].', 'I do not understand every word.'],
+    ['volgende week', 'next week', 'Kom [volgende week] koffie drinken.', 'Come for coffee next week.'],
+    ['klein', 'small', 'De keuken is [klein].', 'The kitchen is small.'],
+    ['een paar', 'a few', 'Zij heeft [een paar] kinderen.', 'She has a few children.'],
+    ['nemen', 'to take', 'Ik [neem] een stukje brood.', 'I take a piece of bread.'],
+    ['het brood', 'bread', 'Ik neem een stukje [brood].', 'I take a piece of bread.'],
+    ['het werk', 'work', 'Jij vindt jouw [werk] belangrijk.', 'You find your work important.'],
+    ['vaak', 'often', 'Ik werk erg [vaak] ’s nachts.', 'I very often work nights.'],
+    ['sorry', 'sorry', '[Sorry], zeg ik.', 'Sorry, I say.'],
+    ['gelukkig', 'luckily, happy', '[Gelukkig] ben je thuis.', 'Luckily you are home.'],
+    ['praten', 'to talk', 'Robin [praat] langzaam.', 'Robin talks slowly.'],
+    ['langzaam', 'slowly', 'Robin praat [langzaam].', 'Robin talks slowly.'],
+    ['begrijpen', 'to understand', 'Ik [begrijp] niet elk woord.', 'I do not understand every word.'],
+    ['natuurlijk', 'of course', 'Jij bent verpleegkundige, [natuurlijk].', 'You are a nurse, of course.'],
+    ['de fout', 'mistake', 'Dat is geen [fout].', 'That is not a mistake.'],
+    ['erg', 'very', 'Ik werk [erg] vaak ’s nachts.', 'I very often work nights.'],
+    ['denken', 'to think', 'Ik [denk]: dit is een droom.', 'I think: this is a dream.'],
+    ['belangrijk', 'important', 'Jij vindt jouw werk [belangrijk].', 'You find your work important.'],
+    ['hopen', 'to hope', 'Ik [hoop] het.', 'I hope so.'],
+    ['het donker', 'the dark', 'Robin ziet niets in het [donker].', 'Robin sees nothing in the dark.'],
+    ['het licht', 'light', 'Robin doet het [licht] aan.', 'Robin turns the light on.'],
+    ['lelijk', 'ugly, nasty', 'Dit is een [lelijke] droom.', 'This is a nasty dream.'],
+    ['zeker', 'certain, sure', 'Ik weet het niet [zeker].', 'I do not know for sure.']
   ].map(([nl, en, ex, exEn]) => W(`${nl}|${en}|${ex}|${exEn}`, { deck: u.id }));
   for (const w of u.words) { const i = WORDS.findIndex(x => x.nl === w.nl); if (i >= 0) WORDS[i] = w; else WORDS.push(w); }
 
   delete t.easy;
   Object.assign(t, { title: 'Een andere naam',
-    text: 'Buiten de deur staat iemand met een bord: ALEX. Die persoon rent naar mij en zegt: “Eindelijk! Waar was je?” Dit is Robin. Ik ken Robin niet.\n“Ik ben Alex niet,” zeg ik. Robin lacht niet. “Niet grappig,” zegt Robin. “Kom, we gaan naar huis.” De politie kijkt naar ons, dus ik ga mee.\nHet huis is in de Havenstraat, nummer twaalf. Het is klein, maar gezellig. Er is een tafel, een bed en een grote kast. Ik heb hier niets: geen koffer en geen telefoon. Mijn koffer is nog op het vliegveld.\nOp de kast staat een foto. Ik zie Robin, en naast Robin sta ik. Maar ik ken dit huis niet. Ik woon in Londen!\nRobin maakt koffie. “Jij drinkt altijd koffie zonder melk,” zegt Robin. Dat klopt. Hoe weet Robin dat?\n’s Avonds ben ik alleen. Onder het bed ligt een telefoon. Er is één bericht: “Vertrouw Robin niet. Alex.”',
-    gloss: { buiten: 'outside', deur: 'door', iemand: 'someone', bord: 'sign', persoon: 'person', rent: 'runs', eindelijk: 'at last', ken: 'know (a person)', lacht: 'laughs', grappig: 'funny', huis: 'house', politie: 'police', kijkt: 'is looking', dus: 'so', nummer: 'number', gezellig: 'cosy', tafel: 'table', kast: 'cupboard', niets: 'nothing', koffer: 'suitcase', telefoon: 'phone', vliegveld: 'airport', foto: 'photo', naast: 'next to', zonder: 'without', melk: 'milk', klopt: 'is right', weet: 'know (a fact)', alleen: 'alone', onder: 'under', bericht: 'message', vertrouw: 'trust' },
-    qs: [['What does the sign say?', 'Alex|Metin|Robin', 0], ['Why does Metin go with Robin?', 'The police are looking|Metin is tired|Robin has Metin’s passport', 0], ['What does Metin not have?', 'A suitcase and a phone|A bed|A table', 0], ['What does the message say?', 'Do not trust Robin|Go to the airport|Call Robin', 0]] });
+    text: 'Buiten de deur staat iemand met een bord: ALEX. Die persoon rent naar mij en zegt: “Eindelijk! Waar was je?” Dit is Robin. Ik ken Robin niet.\n“Ik ben Alex niet,” zeg ik. Robin lacht niet. “Niet grappig,” zegt Robin. “Kom, we gaan naar huis.” De politie kijkt naar ons, dus ik ga mee.\nHet huis is in de Havenstraat, nummer twaalf. Het is klein, maar gezellig. Er is een tafel, een bed en een grote kast. Ik heb hier niets: geen koffer en geen telefoon. Mijn koffer is nog op het vliegveld.\nOp de kast staat een foto. Ik zie Robin, en naast Robin sta ik. Maar ik ken dit huis niet. Ik woon in Londen!\nRobin maakt koffie. “Jij drinkt altijd koffie zonder melk,” zegt Robin. Dat klopt. Hoe weet Robin dat?\nHiernaast woont mevrouw Bakker, de buurvrouw. Zij woont hier sinds 1995. Ik ben hier pas zes uur. “Leuk je te ontmoeten,” zeg ik. “Grappig,” zegt zij. “Jullie wonen hier al twee jaar.” Zij heeft een paar kinderen en zij wil mij uitnodigen voor koffie, volgende week.\nIk spreek maar een beetje Nederlands. Ik begrijp niet elk woord, dus Robin praat langzaam. “Waar werk je?” vraag ik. “Bij een bedrijf,” zegt Robin. “En jij bent verpleegkundige, natuurlijk. Jij vindt jouw werk belangrijk.” Dat is geen fout. Ik werk erg vaak ’s nachts.\nDe keuken is klein. Ik neem een stukje brood. Robin ziet niets in het donker en doet het licht aan. “Gelukkig ben je thuis,” zegt Robin. “Sorry,” zeg ik. Ik denk: dit is een lelijke droom. Ik hoop het. Maar ik weet het niet zeker.\n’s Avonds ben ik alleen. Onder het bed ligt een telefoon. Er is één bericht: “Vertrouw Robin niet. Alex.”',
+    gloss: { buiten: 'outside', deur: 'door', iemand: 'someone', bord: 'sign', persoon: 'person', rent: 'runs', eindelijk: 'at last', ken: 'know (a person)', lacht: 'laughs', grappig: 'funny', huis: 'house', politie: 'police', kijkt: 'is looking', dus: 'so', nummer: 'number', gezellig: 'cosy', tafel: 'table', kast: 'cupboard', niets: 'nothing', koffer: 'suitcase', telefoon: 'phone', vliegveld: 'airport', foto: 'photo', naast: 'next to', zonder: 'without', melk: 'milk', klopt: 'is right', weet: 'know (a fact)', alleen: 'alone', onder: 'under', bericht: 'message', vertrouw: 'trust', hiernaast: 'next door', buurvrouw: 'neighbour', sinds: 'since', pas: 'only', ontmoeten: 'to meet', wonen: 'live', paar: 'few', kinderen: 'children', uitnodigen: 'to invite', volgende: 'next', spreek: 'speak', beetje: 'little', begrijp: 'understand', woord: 'word', praat: 'talks', langzaam: 'slowly', werk: 'work', bedrijf: 'company', verpleegkundige: 'nurse', natuurlijk: 'of course', belangrijk: 'important', fout: 'mistake', erg: 'very', vaak: 'often', keuken: 'kitchen', klein: 'small', neem: 'take', brood: 'bread', donker: 'dark', licht: 'light', gelukkig: 'luckily', denk: 'think', lelijke: 'nasty', droom: 'dream', hoop: 'hope', zeker: 'sure' },
+    qs: [['What does the sign say?', 'Alex|Metin|Robin', 0], ['Why does Metin go with Robin?', 'The police are looking|Metin is tired|Robin has Metin’s passport', 0], ['What does Metin not have?', 'A suitcase and a phone|A bed|A table', 0], ['What does the message say?', 'Do not trust Robin|Go to the airport|Call Robin', 0], ['Who lives next door?', 'Mrs Bakker, the neighbour|Alex’s mother|The officer', 0]] });
 
   Object.assign(d, { title: 'At passport control', who: ['Agent', 'Metin'], lines: [
     [0, 'Goedemorgen. Uw paspoort, alstublieft.'], [1, 'Goedemorgen. Alstublieft.'],
@@ -39,11 +75,13 @@
     [0, 'En waar woont u nu?'], [1, 'Nog nergens. Ik ga hier werken als verpleegkundige.'],
     [0, 'Vreemd. Hier staat: u woont in de Havenstraat, nummer twaalf. Al twee jaar.'], [1, 'Sorry, wat zegt u?'],
     [0, 'Kijk. Dit is uw foto. Uw naam is Alex de Wit.'], [1, 'Dat is mijn gezicht, maar dat is niet mijn naam!'],
+    [0, 'Spreekt u Nederlands?'], [1, 'Een beetje. Praat u langzaam, alstublieft.'],
+    [0, 'Natuurlijk. Waar gaat u werken?'], [1, 'Bij een ziekenhuis in de stad.'],
     [0, 'Welkom thuis.'], [1, 'Maar ik ben Metin!']],
-    qs: [['Where does Metin come from?', 'England|Ireland|Rotterdam', 0], ['What is Metin going to do?', 'Work as a nurse|Study|Visit a friend', 0], ['Where does the officer say Metin lives?', 'Havenstraat 12|Havenstraat 20|London', 0], ['What is strange about the photo?', 'It shows Metin’s face with another name|It is very old|It shows a child', 0]] });
+    qs: [['Where does Metin come from?', 'England|Ireland|Rotterdam', 0], ['What is Metin going to do?', 'Work as a nurse|Study|Visit a friend', 0], ['Where does the officer say Metin lives?', 'Havenstraat 12|Havenstraat 20|London', 0], ['What is strange about the photo?', 'It shows Metin’s face with another name|It is very old|It shows a child', 0], ['What does Metin ask the officer to do?', 'Speak slowly|Call a doctor|Look again', 0]] });
 
-  window.NL_LEARN.u1 = { ev: { t: [0, 8, 14, 25], d: [7, 9, 10, 13] }, gist: ['Buying coffee in a café', 'Looking for a lost dog'],
-    no: { 1: ['Tot ziens!', 'Nee, ik drink geen koffie.'], 3: ['Ik woon in Londen.', 'Het is tien uur.'], 5: ['Ja, graag.', 'Ik kom uit Engeland.'], 7: ['Ik ben twee weken.', 'M, E, T, I, N.'], 9: ['Ik heet Metin.', 'Tot zaterdag!'], 11: ['Ja, dat klopt.', 'Graag gedaan.'], 13: ['Dank u wel. Tot ziens!', 'Ik heb een koffer.'], 15: ['Ja, ik ben Alex.', 'Lekker, dank u.'] },
+  window.NL_LEARN.u1 = { ev: { t: ['bord: ALEX', 'De politie', 'geen koffer', 'Vertrouw', 'Hiernaast'].map(x => sentences(t.text).findIndex(s => s.includes(x))), d: [7, 9, 10, 13, 15] }, gist: ['Buying coffee in a café', 'Looking for a lost dog'],
+    no: { 1: ['Tot ziens!', 'Nee, ik drink geen koffie.'], 3: ['Ik woon in Londen.', 'Het is tien uur.'], 5: ['Ja, graag.', 'Ik kom uit Engeland.'], 7: ['Ik ben twee weken.', 'M, E, T, I, N.'], 9: ['Ik heet Metin.', 'Tot zaterdag!'], 11: ['Ja, dat klopt.', 'Graag gedaan.'], 13: ['Dank u wel. Tot ziens!', 'Ik heb een koffer.'], 15: ['Ja, ik heb een paspoort.', 'Tot morgen!'], 17: ['Ik woon in Londen.', 'Nee, dank u.'], 19: ['Ja, ik ben Alex.', 'Lekker, dank u.'] },
     new: ['My name is Metin.|Mijn naam is Metin.||Ik ben Metin.||Ik heet Metin.', 'Where do you come from?|Waar kom je vandaan?||Waar komt u vandaan?||Waar kom jij vandaan?', 'I have no suitcase.|Ik heb geen koffer.', 'That is not my house.|Dat is niet mijn huis.||Dit is niet mijn huis.'],
     order: ['Ik woon nu in Londen.||Nu woon ik in Londen.', 'Waar is mijn koffer?'] };
 

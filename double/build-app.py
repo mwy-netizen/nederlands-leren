@@ -21,13 +21,13 @@ def const(name, edit):
 
 
 const('KEYS', lambda d: d.__setitem__('u1', {
-    'read': ['eindelijk', 'de koffer', 'gezellig', 'de kast', 'zonder', 'het bericht', 'de politie', 'de melk'],
+    'read': ['eindelijk', 'de koffer', 'gezellig', 'de kast', 'zonder', 'het bericht', 'de politie', 'de melk', 'begrijpen', 'gelukkig'],
     'listen': ['het paspoort', 'de naam', 'spellen', 'nergens', 'vreemd', 'de foto', 'het gezicht']}))
 const('KEYS', lambda d: d.__setitem__('u1b', {
-    'read': ['laten zien', 'licht', 'het fornuis', 'ruiken', 'onder', 'blij', 'tevreden', 'de chocola'],
+    'read': ['laten zien', 'licht', 'het fornuis', 'ruiken', 'onder', 'blij', 'tevreden', 'de chocola', 'de kat', 'het verhaal'],
     'listen': ['alleen', 'de honger', 'koken', 'wandelen', 'het weekend', 'lekker', 'oud']}))
 const('KEYS', lambda d: d.__setitem__('u1c', {
-    'read': ['onderweg', 'vertellen', 'de brug', 'de eend', 'het dorp', 'de krant', 'gisteren', 'overmorgen'],
+    'read': ['onderweg', 'vertellen', 'de brug', 'de eend', 'het dorp', 'de krant', 'gisteren', 'overmorgen', 'de hoek', 'de boom'],
     'listen': ['de achternaam', 'spellen', 'de geboortedatum', 'het adres', 'de postcode', 'de pasfoto', 'terugkomen']}))
 const('WOVEN', lambda d: [d.pop(k) for k in ('u1', 'u1b', 'u1c')])
 const('MORE_TEXT', lambda d: [d.pop(k) for k in ('u1', 'u1b', 'u1c')])
@@ -61,6 +61,8 @@ line("const CARD1 = ", "const CARD1 = 'Vertrouw Robin niet. Morgen, negen uur. A
 # its own saved progress and name
 rep("const KEY = 'nl-leren-v2';", "const KEY = 'nl-double-v1';")
 s = re.sub(r'<title>[^<]*</title>', '<title>The Double · app</title>', s, count=1)
+
+rep("'u1test', 'u1flyer', 'u1abc', 'checkpoint'", "'u1test', 'u1flyer', 'u1abc', 'checkpoint', 'story'")
 
 tail = 'checkUnitGrammar();\nroute();\nif (!S.settings.onboarded) openSettings(true);'
 rep(tail, (root / 'double/unit1-app.js').read_text() + (root / 'double/unit2-app.js').read_text() + (root / 'double/unit3-app.js').read_text() + (root / 'double/story-app.js').read_text() + tail)

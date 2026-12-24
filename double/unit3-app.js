@@ -73,5 +73,29 @@
   L.ev = { t: [at('zestig'), at('eenden in het water'), at('Alex ook'), at('om tien uur'), at('kan niet zwemmen')], d: [1, 7, 24, 2, 22] };
   L.no = rename(L.no); L.no[15] = ['Nee, ik ben Visser.', 'Tot mijn adres!'];
   L.new = L.new.map(s => s.startsWith('I am twenty-nine') ? 'I am thirty-five.|Ik ben vijfendertig.||Ik ben vijfendertig jaar.||Ik ben 35.' : s);
+  // the second batch: words the older version of this unit wove in, all met in the story above
+  for (const [nl, en, ex, exEn] of [
+    ['onderweg', 'on the way', '[Onderweg] vertelt hij over de straat.', 'On the way he tells me about the street.'],
+    ['vertellen', 'to tell', 'Onderweg [vertelt] hij over de straat.', 'On the way he tells me about the street.'],
+    ['de school', 'school', 'Daar is de [school].', 'There is the school.'],
+    ['de apotheek', 'pharmacy', 'En daar is de [apotheek].', 'And there is the pharmacy.'],
+    ['de supermarkt', 'supermarket', 'De [supermarkt] is om de hoek.', 'The supermarket is round the corner.'],
+    ['de hoek', 'corner', 'Meneer Visser staat op de [hoek].', 'Mr Visser is standing on the corner.'],
+    ['de boom', 'tree', 'Bruno ruikt aan elke [boom].', 'Bruno sniffs every tree.'],
+    ['verder', 'further', 'Bruno wil niet [verder].', 'Bruno will not go any further.'],
+    ['de brug', 'bridge', 'Bij de [brug] staan we even stil.', 'We stop for a moment at the bridge.'],
+    ['het water', 'water', 'Er zwemmen eenden in het [water].', 'Ducks are swimming in the water.'],
+    ['de eend', 'duck', 'Er zwemmen [eenden] in het water.', 'Ducks are swimming in the water.'],
+    ['geven', 'to give', 'Meneer Visser [geeft] mij brood.', 'Mr Visser gives me bread.'],
+    ['het tijdje', 'little while', 'Dan is hij een [tijdje] stil.', 'Then he is quiet for a while.'],
+    ['de vrouw', 'wife, woman', 'Ik ging hier met mijn [vrouw].', 'I used to come here with my wife.'],
+    ['het e-mailadres', 'email address', 'Wat is uw [e-mailadres]?', 'What is your email address?'],
+    ['het dorp', 'village', 'Het is hier net een [dorp].', 'It is just like a village here.'],
+    ['het kind', 'child', 'Ik zie een [kind] op een balkon.', 'I see a child on a balcony.'],
+    ['het balkon', 'balcony', 'Ik zie een kind op een [balkon].', 'I see a child on a balcony.'],
+    ['de krant', 'newspaper', 'Een man leest de [krant].', 'A man is reading the newspaper.'],
+    ['de pasfoto', 'passport photo', 'Hebt u een [pasfoto]?', 'Do you have a passport photo?'],
+    ['boos', 'angry', 'U kijkt een beetje [boos].', 'You look a bit angry.'],
+  ]) { const x = W(`${nl}|${en}|${ex}|${exEn}`, { deck: u.id }), i = WORDS.findIndex(y => y.nl === nl); if (i >= 0) WORDS[i] = x; else WORDS.push(x); u.words.push(x); }
   indexWords();
 }
