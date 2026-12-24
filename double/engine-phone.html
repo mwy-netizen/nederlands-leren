@@ -53,6 +53,10 @@ input,textarea{width:100%;background:#fff;border:1.5px solid var(--line);border-
 .pad{display:flex;gap:8px}.pad .opt{text-align:center;font-size:22px}
 .scene{position:relative;flex:none}.scene svg{display:block;width:100%;border-radius:18px}
 .spot{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#fff;font-weight:800;border:3px solid var(--blue);box-shadow:0 4px 10px rgba(0,0,0,.3)}.spot.yes{background:#2e7d4f;color:#fff;border-color:#fff}.spot.no{background:var(--orange);color:#fff;border-color:#fff}
+.nl{font-weight:700;color:var(--blue);border-bottom:2px dotted #9fb0d8;cursor:pointer}
+.pop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(408px,calc(100% - 24px));display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 12px 34px rgba(15,20,36,.28);z-index:5}
+.pop div{flex:1;min-width:0}.pop div b,.pop div span{display:block}.pop button{padding:8px}.pop .add{background:var(--blue);color:#fff;border-radius:10px;font-size:13px;font-weight:700}.pop .add:disabled{background:#2e7d4f}
+.word{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:6px 8px}.word button{padding:8px}.word .t{flex:1;text-align:left}.word .t b,.word .t span{display:block}
 .doc{background:#fffdf7;border:1px solid var(--line);border-radius:8px;padding:24px 20px;transform:rotate(-1deg);box-shadow:0 14px 30px rgba(20,33,61,.12);font-size:20px;line-height:1.7;color:#1f6b45}
 </style>
 </head>
@@ -185,11 +189,29 @@ function home() {
   if (U === null) U = now < 0 ? 0 : EPS[now].unit;
   app.innerHTML = `<div class="hero">${street()}<div><p class="eyebrow">A1 · a mystery in Dutch</p><h1>The Double</h1></div></div>
   <div class="body"><div class="tabs">${UNITS.map((u, k) => `<button class="${k === U ? 'on' : ''}" data-u="${k}">${k + 1} · ${u}</button>`).join('')}</div>${EPS.map((e, i) => e.unit !== U ? '' : `<button class="ep ${done[i] ? 'done' : i === now ? 'now' : ''}" data-ep="${i}"><span class="dot">${done[i] ? '✓' : i + 1}</span><span><b>${e.title}</b><span class="muted">${e.goal}</span></span></button>`).join('')}</div>
-  <div class="foot"><button class="cta" data-ep="${now < 0 ? 0 : now}">${now < 0 ? 'Play again' : now ? 'Continue the story' : 'Start the story'}</button>${clues.length ? `<button class="ghost" data-a="file">🗂 Case file (${clues.length})</button>` : ''}</div>`;
+  <div class="foot"><button class="cta" data-ep="${now < 0 ? 0 : now}">${now < 0 ? 'Play again' : now ? 'Continue the story' : 'Start the story'}</button><div class="row" style="justify-content:center">${clues.length ? `<button class="ghost" data-a="file">🗂 Case file (${clues.length})</button>` : ''}<button class="ghost" data-a="mywords">📒 My words (${mine.length})</button></div></div>`;
 }
 function file(k = clues.length - 1) {
   const c = clues[k]; S = { clue: k };
   app.innerHTML = `<div class="top"><button class="x" data-a="home" aria-label="Close">✕</button><div class="bar">${clues.map((x, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div></div><div class="body">${head(`Case file · ${k + 1} of ${clues.length}`, c.title)}<div class="doc">${words(c.nl)}</div><p class="gl" aria-live="polite"></p><p class="muted">${c.en}</p></div><div class="foot"><div class="row"><button class="ghost" data-a="hear">▶ Hear it</button><span style="flex:1"></span><button class="ghost" data-a="prev" ${k ? '' : 'disabled style="opacity:.3"'}>‹ Older</button><button class="ghost" data-a="newer" ${k < clues.length - 1 ? '' : 'disabled style="opacity:.3"'}>Newer ›</button></div></div>`;
+}
+/* {Dutch|English} inside English narration */
+const mix = t => String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g, (_, nl, en) => `<b class="nl" tabindex="0" data-w="${esc(nl)}" data-en="${esc(en)}">${nl}</b>`);
+let mine = [], hide = false, page = 0;
+try { mine = JSON.parse(localStorage.getItem('double-phone-words')) || []; } catch (e) { }
+const withArticle = w => DEHET[w.toLowerCase()] ? `${DEHET[w.toLowerCase()]} ${w}` : w;
+/* the card that opens when you tap a Dutch word */
+function pop(el) {
+  const old = $('.pop'); if (old) old.remove();
+  const raw = el.dataset.w, en = el.dataset.en || GLOSS[raw], nl = withArticle(el.dataset.en ? raw : clean(raw));
+  const has = mine.some(x => x.nl === nl), d = document.createElement('div');
+  d.className = 'pop'; d.dataset.nl = nl; d.dataset.en = en; d.setAttribute('role', 'status');
+  d.innerHTML = `<div><b lang="nl">${esc(nl)}</b><span class="muted">${esc(en)}</span></div><button data-a="sayword" aria-label="Hear it">🔊</button><button class="add" data-a="keep" ${has ? 'disabled' : ''}>${has ? '✓ Saved' : '+ My words'}</button><button data-a="shut" aria-label="Close">✕</button>`;
+  app.appendChild(d); speak(nl);
+}
+function mywords() {
+  const n = Math.max(1, Math.ceil(mine.length / 6)); page = Math.min(page, n - 1);
+  app.innerHTML = `<div class="top"><button class="x" data-a="home" aria-label="Close">✕</button><div class="bar"></div></div><div class="body">${head(`${mine.length} saved`, 'My words')}${mine.slice(page * 6, page * 6 + 6).map((w, k) => `<div class="word"><button data-say="${esc(w.nl)}" aria-label="Hear ${esc(w.nl)}">🔊</button><button class="t" data-show="${esc(w.en)}"><b lang="nl">${esc(w.nl)}</b><span class="muted">${hide ? 'Tap to see' : esc(w.en)}</span></button><button data-drop="${page * 6 + k}" aria-label="Remove ${esc(w.nl)}">✕</button></div>`).join('') || '<p class="muted">Tap a Dutch word in the story, then “+ My words”.</p>'}</div><div class="foot"><button class="cta" data-a="hide">${hide ? 'Show the English' : 'Test me: hide the English'}</button>${n > 1 ? `<div class="row" style="justify-content:space-between"><button class="ghost" data-page="${page - 1}" ${page ? '' : 'disabled style="opacity:.3"'}>‹ Back</button><span class="muted">${page + 1} / ${n}</span><button class="ghost" data-page="${page + 1}" ${page < n - 1 ? '' : 'disabled style="opacity:.3"'}>More ›</button></div>` : ''}</div>`;
 }
 function frame(body, foot) {
   const n = EPS[E].steps.length;
@@ -222,10 +244,10 @@ function render() {
   } else if (s.t === 'doc') {
     frame(`${head('Read', s.title)}<div class="doc">${s.text}</div>`, next());
   } else if (s.t === 'scene') {
-    frame(`${ART[s.art]}${head(s.kicker, s.title)}<div class="prose">${s.text}</div>`, next(s.go));
+    frame(`${ART[s.art]}${head(s.kicker, s.title)}<div class="prose">${mix(s.text)}</div>`, next(s.go));
   } else if (s.t === 'choose') {
     const p = S.pick === undefined ? null : s.opts[S.pick];
-    frame(`${head('Your move', s.title)}<div class="b them">${words(s.them)}</div><p class="gl" aria-live="polite"></p>${p ? `<div class="b me">${p.nl}</div><p class="muted" style="text-align:right">${p.en}</p><div class="prose">${p.then}</div>` : ''}`,
+    frame(`${head('Your move', s.title)}<div class="b them">${words(s.them)}</div><p class="gl" aria-live="polite"></p>${p ? `<div class="b me">${p.nl}</div><p class="muted" style="text-align:right">${p.en}</p><div class="prose">${mix(p.then)}</div>` : ''}`,
       p ? next() : s.opts.map((o, k) => `<button class="opt" data-c="${k}">${o.nl}</button>`).join(''));
   } else if (s.t === 'clue') {
     if (!clues.some(c => c.title === s.title)) { clues.push({ title: s.title, nl: s.nl, en: s.en }); save('double-phone-clues', clues); }
@@ -247,7 +269,7 @@ function render() {
   } else {
     const ok = !S.weak && !EPS[E].weak;
     if (ok) { done[E] = 1; save('double-phone', done); }
-    frame(`${ART[s.art]}${head(`End of episode ${E + 1} of ${EPS.length}`, s.title)}<div class="prose">${s.text}</div>${ok ? '' : '<div class="fb">Some answers needed showing, so this episode isn’t ticked yet. Play it again when you like.</div>'}`,
+    frame(`${ART[s.art]}${head(`End of episode ${E + 1} of ${EPS.length}`, s.title)}<div class="prose">${mix(s.text)}</div>${ok ? '' : '<div class="fb">Some answers needed showing, so this episode isn’t ticked yet. Play it again when you like.</div>'}`,
       `${E + 1 < EPS.length ? `<button class="cta" data-ep="${E + 1}">Next episode</button>` : ''}<button class="ghost" data-a="home">All episodes</button>`);
   }
 }
@@ -291,7 +313,7 @@ function auto() { if (S.going) return; const mine = S; mine.going = true; setTim
 const skipped = s => (s.if && flags[s.if] !== true) || (s.unless && flags[s.unless] !== false);
 function step() { do I++; while (skipped(EPS[E].steps[I])); S = { weak: S.weak }; render(); }
 const A = {
-  home, show: () => { S.show = true; render(); }, file: () => file(), prev: () => file(S.clue - 1), newer: () => file(S.clue + 1), hear: () => speak(clues[S.clue].nl.replace(/<[^>]+>/g, ' ')),
+  home, mywords: () => { page = 0; mywords(); }, hide: () => { hide = !hide; mywords(); }, show: () => { S.show = true; render(); }, file: () => file(), prev: () => file(S.clue - 1), newer: () => file(S.clue + 1), hear: () => speak(clues[S.clue].nl.replace(/<[^>]+>/g, ' ')),
   next: () => { const s = EPS[E].steps[I]; if (s.t === 'write' && !S.ok) EPS[E].weak = true; step(); },
   play: () => { const s = EPS[E].steps[I]; if (s.t === 'walk') return speak(s.moves[S.k][0]); speak(s.t === 'listen' ? s.lines[S.k][1] : s.turns[S.c.i].them); },
   line: () => { const s = EPS[E].steps[I]; if (S.k + 1 < s.lines.length) { S.k++; render(); speak(s.lines[S.k][1]); } else step(); },
@@ -323,8 +345,19 @@ const A = {
 };
 app.addEventListener('click', ev => {
   const w = ev.target.closest('[data-w]');
-  if (w) { $('.gl').textContent = `${w.dataset.w}: ${GLOSS[w.dataset.w]}`; return; }
+  if (w) return pop(w);
   const b = ev.target.closest('button'); if (!b) return;
+  const card = b.closest('.pop');
+  if (card) {
+    if (b.dataset.a === 'sayword') speak(card.dataset.nl);
+    else if (b.dataset.a === 'shut') card.remove();
+    else { mine.unshift({ nl: card.dataset.nl, en: card.dataset.en }); save('double-phone-words', mine); b.textContent = '✓ Saved'; b.disabled = true; }
+    return;
+  }
+  if (b.dataset.say !== undefined) return speak(b.dataset.say);
+  if (b.dataset.show !== undefined) { b.querySelector('span').textContent = b.dataset.show; return; }
+  if (b.dataset.drop !== undefined) { mine.splice(+b.dataset.drop, 1); save('double-phone-words', mine); return mywords(); }
+  if (b.dataset.page !== undefined) { page = +b.dataset.page; return mywords(); }
   if (b.dataset.ep !== undefined) { EPS[+b.dataset.ep].weak = false; open(+b.dataset.ep); }
   else if (b.dataset.u !== undefined) { U = +b.dataset.u; home(); }
   else if (b.dataset.c !== undefined) { S.pick = +b.dataset.c; const s = EPS[E].steps[I]; flags[s.flag] = S.pick === 0; save('double-phone-flags', flags); render(); }
@@ -337,7 +370,7 @@ app.addEventListener('input', () => { typed = true; });
 app.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter') return;
   if (ev.target.matches('input#in')) { ev.preventDefault(); if (!ev.repeat) A.send(); }
-  else if (ev.target.dataset.w) ev.target.click();
+  else if (ev.target.dataset.w) pop(ev.target);
 });
 window.__eps = EPS; window.__mark = mark;
 home();

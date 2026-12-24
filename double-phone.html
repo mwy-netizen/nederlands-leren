@@ -53,6 +53,10 @@ input,textarea{width:100%;background:#fff;border:1.5px solid var(--line);border-
 .pad{display:flex;gap:8px}.pad .opt{text-align:center;font-size:22px}
 .scene{position:relative;flex:none}.scene svg{display:block;width:100%;border-radius:18px}
 .spot{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#fff;font-weight:800;border:3px solid var(--blue);box-shadow:0 4px 10px rgba(0,0,0,.3)}.spot.yes{background:#2e7d4f;color:#fff;border-color:#fff}.spot.no{background:var(--orange);color:#fff;border-color:#fff}
+.nl{font-weight:700;color:var(--blue);border-bottom:2px dotted #9fb0d8;cursor:pointer}
+.pop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(408px,calc(100% - 24px));display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 12px 34px rgba(15,20,36,.28);z-index:5}
+.pop div{flex:1;min-width:0}.pop div b,.pop div span{display:block}.pop button{padding:8px}.pop .add{background:var(--blue);color:#fff;border-radius:10px;font-size:13px;font-weight:700}.pop .add:disabled{background:#2e7d4f}
+.word{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:6px 8px}.word button{padding:8px}.word .t{flex:1;text-align:left}.word .t b,.word .t span{display:block}
 .doc{background:#fffdf7;border:1px solid var(--line);border-radius:8px;padding:24px 20px;transform:rotate(-1deg);box-shadow:0 14px 30px rgba(20,33,61,.12);font-size:20px;line-height:1.7;color:#1f6b45}
 </style>
 </head>
@@ -181,6 +185,9 @@ const UNITS = ['Passport', 'House', 'Walk'];
 /* every Dutch word on screen can be tapped */
 const GLOSS = Object.fromEntries(`goedemorgen:good morning|goedenavond:good evening|goedenacht:good night|wat:what|is:is|uw:your (formal)|naam:name|ik:I|ben:am|kunt:can (formal)|u:you (formal)|dat:that|spellen:spell|waar:where|komt:come(s)|vandaan:from|kom:come|uit:from, out of|engeland:England|londen:London|en:and|oud:old|jaar:year(s)|vijfendertig:thirty-five|woont:live(s)|woon:live|nu:now|nog:still, yet|hier:here|werk:work, job|verpleegkundige:nurse|vreemd:strange|staat:says, stands|sorry:sorry|zegt:say(s)|zeg:say|in:in|de:the|havenstraat:Harbour Street|nummer:number|twaalf:twelve|al:already, for|twee:two|nee:no|niet:not|het:the, it|kijk:look|dit:this|foto:photo|mijn:my|gezicht:face|maar:but|welkom:welcome|thuis:home|eindelijk:at last|je:you, your|koffer:suitcase|heb:have|hebt:have|geen:no, not a|grappig:funny|telefoon:phone|wie:who|jij:you|jou:you|ken:know (a person)|we:we|gaan:go|ga:go(ing)|naar:to|huis:house|politie:police|kijkt:is looking|kom!:come!|snel:quick(ly)|klein:small|gezellig:cosy, lovely|ons:our|drinkt:drink(s)|koffie:coffee|zonder:without|melk:milk|toch:right?|ja:yes|hoe:how|weet:know (a fact)|bent:are|kat:cat|heet:am called|dan:then|met:with|vertrouw:trust|morgen:tomorrow|negen:nine|half:half|acht:eight|tien:ten|uur:o'clock, hour|om:at|kaas:cheese|boterham:slice of bread|hou:love, hold|houdt:love(s)|van:of, from|lekker:tasty|vind:find, think|vindt:finds, thinks|wil:want|graag:gladly, please|dank:thank|thee:tea|hagelslag:chocolate sprinkles|eet:eat(s)|drink:drink|altijd:always|nooit:never|nieuw:new|buurvrouw:neighbour (woman)|mevrouw:Mrs, madam|zus:sister|broer:brother|familie:family|moeder:mother|vader:father|woonde:lived|was:was|gisteren:yesterday|hier!:here!|had:had|jouw:your|die:that one, who|ook:also, too|mag:may|brood:bread|broodje:bread roll|broodjes:bread rolls|alstublieft:please / here you are|hoeveel:how much|kost:costs|euro:euro|vijf:five|drie:three|alles:everything, all|gewone:usual|bon:receipt|brug:bridge|zonder!:without!|robin:Robin|alex:Alex|metin:you|laat:late|te:too|heen:(to) where|bakker:baker(y)|goed:good|bang:afraid|kijken:look|lief:sweet, dear|moe:tired|slaap:sleep|slapen:to sleep|bed:bed|dood:dead|beter:better|een:a, one|geef:give|sleutel:key|jas:coat|kaartje:ticket|zak:pocket|water:water|boot:boat|aan:on, at|terug:back|alleen:only, alone|koud:cold|wacht:wait|kwart:quarter|over:past, over|voor:before, for|zie:see|mmf:mmf (a grunt)|hmm:hmm|eh:er, um|daar:there|echt:really|vraag:question, ask|hè:eh?|dag:hello, bye|welke:which|iets:something|iemand:someone|natuurlijk:of course|anders:else|verder:further, else|mooi:nice|zo:so|wanneer:when|eten:eat|buiten:outside|denkt:thinks|links:left|rechts:right|rechtdoor:straight on|bij:at, near, with|weer:again|botenhuis:boathouse|naast:next to|kerk:church|vrijdag:Friday|vragen:ask, questions|tegenover:opposite|café:café|ver:far|minuten:minutes|lopen:walk|lopend:on foot|fiets:bike|hm:hm|luister:listen|op:on|maandag:Monday|dinsdag:Tuesday|ziekenhuis:hospital|meer:more, any more|woensdag:Wednesday|zwem:swim|donderdag:Thursday|robins:Robin’s|verdwijn:disappear|help:help|mij:me|doe:do|begin:start|verdwijnt:disappears|blijft:stays|weg:away|licht:light|deur:door|onder:under|tafel:table|doos:box|stoel:chair|openen:open|zit:sit, am in|boek:book|ligt:lies|foto's:photos|vorige:last, previous|maand:month|wit:white (a surname)`.split('|').map(x => x.split(':')));
 
+/* nouns that are saved with de or het */
+const DEHET = Object.fromEntries('de:agent balie vlucht koffer neus dag lengte politie hand kat deur sleutel pyjama trap telefoon tijd naam foto koffie melk kaas boterham thee buurvrouw zus broer familie moeder vader bakker bon brug euro jas zak boot kerk fiets doos stoel tafel maand|het:paspoort gezicht scherm land probleem bord woord huis bed bericht licht donker nummer uur brood broodje water ziekenhuis boek botenhuis kaartje werk'.split('|').flatMap(g => { const [a, l] = g.split(':'); return l.split(' ').map(w => [w, a]); }));
+
 const listen = (title, lines, ifs) => ({ t: 'listen', title, lines, ...ifs });
 const ask = (q, opts, why) => ({ t: 'ask', q, opts, why });
 const gap = (before, after, right, others, en) => ({ t: 'gap', before, after, right, others, en });
@@ -215,7 +222,7 @@ function roomPic() {
 const EPS = [
   /* ================= UNIT 1 · PASSPORT ================= */
   { unit: 0, title: 'Passport control', goal: 'Say your name, age, country and job.', steps: [
-    scene('airport', 'Rotterdam · 23:40', 'Nothing to declare', 'Your flight is late. Your suitcase is still in London. The officer at desk four has stamped forty thousand people and liked none of them.<br><br>You are next.', { go: 'Step up' }),
+    scene('airport', 'Rotterdam · 23:40', 'Nothing to declare', '{Je vlucht|your flight} is {laat|late}. {Je koffer|your suitcase} is {nog|still} in {Londen|London}. {De agent|the officer} at {balie vier|desk four} has stamped forty thousand {mensen|people} and liked none of them.<br><br>{Jij bent de volgende|you are next}.', { go: 'Step up' }),
     listen('At desk four', [['Officer', 'Goedenavond. Wat is uw naam?'], ['Metin', 'Ik ben Metin.'], ['Officer', 'Kunt u dat spellen?'], ['Metin', 'M, E, T, I, N.'], ['Officer', 'Hoe oud bent u?'], ['Metin', 'Ik ben vijfendertig jaar.'], ['Officer', 'Waar komt u vandaan?'], ['Metin', 'Ik kom uit Engeland.']]),
     ask('What did the officer want to know after your name?', ['How old you are', 'Where your suitcase is', 'Where you live'], '“Hoe oud bent u?” = How old are you? (You spelled your name first.)'),
     gap('Waar komt u', '?', 'vandaan', ['nu', 'koffie'], 'Where do you come from?'),
@@ -228,12 +235,12 @@ const EPS = [
       turn('Waar komt u vandaan?', 'You’re from England.', 'Ik kom uit Engeland.', FROM),
       turn('En wat is uw werk?', 'You’re a nurse.', 'Ik ben verpleegkundige.', JOB)]),
     write('Arrival card', 'Fill in your card: your name, and where you’re from.', [[/\b(ik ben|ik heet|mijn naam is) metin\b/, 'your name'], [/\bik (kom uit|ben uit) engeland\b/, 'where you’re from']], 'Ik ben Metin. Ik kom uit Engeland.'),
-    end('airport', '“Vreemd…”', 'The officer looks at the screen, then at you, then at the screen. Then puts down the coffee.<br><br>Officials never put down the coffee.')] },
+    end('airport', '“Vreemd…”', '{De agent|the officer} looks at the {scherm|screen}, then at you, then at the {scherm|screen}. Then puts down {de koffie|the coffee}.<br><br>Officials never put down {de koffie|the coffee}.')] },
 
   { unit: 0, title: 'The wrong name', goal: 'Say that something is wrong.', steps: [
     listen('The screen', [['Officer', 'Vreemd. Hier staat: u woont in de Havenstraat, nummer twaalf. Al twee jaar.'], ['Metin', 'Sorry, wat zegt u?'], ['Officer', 'Kijk. Dit is uw foto. Uw naam is Alex de Wit.'], ['Metin', 'Dat is mijn gezicht, maar dat is niet mijn naam!']]),
     ask('What is wrong with the photo?', ['It has your face and another name', 'It is very old', 'It shows another face'], '“Dat is mijn gezicht, maar dat is niet mijn naam.”'),
-    scene('airport', 'On the screen', 'Alex de Wit', 'Your nose. Your eyebrows. The small scar you got at seven, falling off a wall in a country Alex may never have seen.<br><br>Born the same day as you. Same height. Better haircut.'),
+    scene('airport', 'On the screen', 'Alex de Wit', '{Je neus|your nose}. {Je wenkbrauwen|your eyebrows}. The {kleine|small} scar you got at {zeven|seven}, falling off a wall in a {land|country} Alex may never have seen.<br><br>Born the same {dag|day} as you. Same {lengte|height}. {Beter|better} haircut.'),
     clue('Passport: Alex de Wit', 'Naam: Alex de Wit. Havenstraat twaalf. Vijfendertig jaar.', 'Alex is your age, has your face, and lives at Havenstraat 12.'),
     gap('Dat is mijn', ', maar niet mijn naam.', 'gezicht', ['huis', 'koffer'], 'That is my face, but not my name.'),
     ask('“I am not Alex.”', ['Ik ben Alex niet.', 'Ik niet ben Alex.'], 'The verb stays second. “Niet” comes later.'),
@@ -244,10 +251,10 @@ const EPS = [
       turn('U woont in de Havenstraat.', 'No, you live in London (Londen).', 'Nee, ik woon in Londen.', 'ik woon in londen|ik woon niet in de havenstraat|ik woon daar niet|ik woon niet hier'),
       turn('Maar dit is uw foto.', 'Say it is not your name.', 'Dat is niet mijn naam.', `(?:maar )?(?:dat is niet mijn naam|zo heet ik niet|${NOTALEX})`)]),
     write('A statement', 'Write two sentences: you are not Alex, and where you live.', [[/\bik (ben alex niet|ben niet alex|heet niet alex)\b/, 'that you are not Alex'], [/\bik woon in londen\b/, 'where you live']], 'Ik ben Alex niet. Ik woon in Londen.'),
-    end('airport', '“Welkom thuis.”', 'The officer hands you Alex’s passport and waves you through, visibly delighted to make you somebody else’s problem.<br><br>Behind the glass doors, someone holds a sign: <b>ALEX</b>.')] },
+    end('airport', '“Welkom thuis.”', '{De agent|the officer} hands you Alex’s {paspoort|passport} and waves you through, visibly {blij|happy} to make you somebody else’s {probleem|problem}.<br><br>Behind the glass {deuren|doors}, someone holds a {bord|sign}: <b>ALEX</b>.')] },
 
   { unit: 0, title: 'Robin', goal: 'Say what you have and don’t have.', steps: [
-    scene('airport', 'Arrivals', 'The sign', 'The person holding it has wet hair, a red nose and the face of someone who has waited three hours. Or three weeks.<br><br>Then they see you, and their whole face opens.'),
+    scene('airport', 'Arrivals', 'The sign', 'The person holding it has {nat haar|wet hair}, a {rode neus|red nose} and the face of someone who has waited {drie uur|three hours}. Or {drie weken|three weeks}.<br><br>Then they see you, and their whole {gezicht|face} opens.'),
     listen('Robin', [['Robin', 'Alex! Eindelijk! Waar is je koffer?'], ['Metin', 'Ik ben Alex niet. En ik heb geen koffer.'], ['Robin', 'Niet grappig. Heb je je telefoon?'], ['Metin', 'Nee, ik heb geen telefoon. Wie ben jij?'], ['Robin', 'Ik ben Robin! Kom, we gaan naar huis. De politie kijkt.']]),
     ask('Why does Robin want to leave now?', ['The police are watching', 'Robin is tired', 'The last train is going'], '“De politie kijkt.”'),
     gap('Ik heb', 'koffer.', 'geen', ['niet', 'al'], 'I have no suitcase.'),
@@ -259,27 +266,27 @@ const EPS = [
       turn('Waar is je telefoon?', 'You have no phone.', 'Ik heb geen telefoon.', 'ik heb geen telefoon|geen telefoon'),
       turn('Ik ben Robin. Dat weet je toch?', 'You don’t know Robin.', 'Sorry, ik ken je niet.', 'ik ken (?:je|jou|robin) niet|ik weet niet wie (?:je|jij) bent|wie ben (?:je|jij)')]),
     choose('car', 'Two police officers are walking your way.', 'Kom! Snel!', [
-      opt('Ja, ik kom.', 'Yes, I’m coming.', 'You take the stranger’s hand. It is warm, and it knows exactly how to hold yours.'),
-      opt('Nee, ik ga niet.', 'No, I’m not going.', 'You walk to the police. The taller officer beams. “Alex! Jij ook hier?” You walk back to Robin, very fast.')]),
+      opt('Ja, ik kom.', 'Yes, I’m coming.', 'You take the stranger’s {hand|hand}. It is {warm|warm}, and it knows exactly how to hold {de jouwe|yours}.'),
+      opt('Nee, ik ga niet.', 'No, I’m not going.', 'You walk to {de politie|the police}. The {lange agent|tall officer} beams. “Alex! Jij ook hier?” You walk {terug|back} to Robin, very {snel|fast}.')]),
     write('A note to yourself', 'In the car. Write one thing you have (a passport: een paspoort) and one thing you don’t.', [[/\bik heb (wel )?een [a-z]+/, '“Ik heb een …”'], [/\bgeen [a-z]+/, '“… geen …”']], 'Ik heb een paspoort. Ik heb geen telefoon.'),
-    end('car', 'Rain on the ring road', 'Robin drives with one hand. The other rests, without asking, on your knee.<br><br>You should say something. You find you don’t yet know the word for it.')] },
+    end('car', 'Rain on the ring road', 'Robin drives with {één hand|one hand}. The other rests, without asking, on {je knie|your knee}.<br><br>You should say something. You find you don’t yet know {het woord|the word} for it.')] },
 
   { unit: 0, title: 'Havenstraat 12', goal: 'Ask questions and find out the truth.', steps: [
-    scene('house', '00:55', 'Home, apparently', 'A narrow house with a blue door. On the step sits a black cat called Minister.<br><br>Robin is fooled. The police are fooled. Border control is fooled. Minister takes one look at you and leaves.'),
-    scene('car', 'On the doorstep', 'The long silence', 'Robin has not said a word since your little walk to the police. At the door: “Niet meer doen.” Don’t do that again.', { unless: 'car' }),
-    scene('house', 'On the doorstep', 'Hands', 'Robin still has your hand, and needs the other one for the key, and solves this by dropping the key.', { if: 'car' }),
+    scene('house', '00:55', 'Home, apparently', 'A {smal huis|narrow house} with a {blauwe deur|blue door}. On the step sits a {zwarte kat|black cat} called Minister.<br><br>Robin is fooled. {De politie|the police} are fooled. Border control is fooled. {De kat|the cat} takes one look at you and leaves.'),
+    scene('car', 'On the doorstep', 'The long silence', 'Robin has not said a {woord|word} since your little walk to {de politie|the police}. At {de deur|the door}: “Niet meer doen.” Don’t do that again.', { unless: 'car' }),
+    scene('house', 'On the doorstep', 'Hands', 'Robin still has {je hand|your hand}, and needs the other one for {de sleutel|the key}, and solves this by dropping {de sleutel|the key}.', { if: 'car' }),
     listen('A house you don’t know', [['Robin', 'Dit is ons huis.'], ['Metin', 'Het is klein, maar gezellig.'], ['Robin', 'Jij drinkt koffie zonder melk, toch?'], ['Metin', 'Ja. Hoe weet je dat?'], ['Robin', 'Jij bent Alex. Ik ken je.']]),
     ask('What is frightening about the coffee?', ['Robin knows how you drink it', 'It is cold', 'There is no milk in the house'], '“Hoe weet je dat?”'),
     gap('Jij drinkt koffie', 'melk.', 'zonder', ['met', 'voor'], 'You drink coffee without milk.'),
     ask('Which is a question?', ['Is dit mijn huis?', 'Dit is mijn huis.'], 'In a yes/no question the verb goes first.'),
     tip('Asking', ['<b>Is</b> dit mijn huis?', '<b>Waar</b> is Alex? <b>Wie</b> is dat?']),
-    scene('bedroom', '02:10', 'Under the bed', 'You can’t sleep in a stranger’s pyjamas, however well they fit.<br><br>Something under the bed buzzes. One message.'),
+    scene('bedroom', '02:10', 'Under the bed', 'You can’t {slapen|sleep} in a stranger’s {pyjama|pyjamas}, however well it fits.<br><br>Something under {het bed|the bed} buzzes. {Eén bericht|one message}.'),
     clue('The hidden phone', 'Vertrouw Robin niet. Morgen, negen uur. Alex', 'Don’t trust Robin. Tomorrow, nine o’clock. Alex'),
     ask('What does the message tell you?', ['Don’t trust Robin', 'Call Robin', 'Go back to London'], '“Vertrouw Robin niet.”'),
-    scene('bedroom', '02:12', 'Footsteps', 'The stairs creak. The door opens. Robin stands there in a T-shirt that says <i>World’s Okayest Cook</i>, looking at your hands.'),
+    scene('bedroom', '02:12', 'Footsteps', '{De trap|the stairs} creaks. {De deur|the door} opens. Robin stands there in a {T-shirt|T-shirt} that says <i>World’s Okayest Cook</i>, looking at {je handen|your hands}.'),
     choose('lied', 'The phone is still in your hand.', 'Wat heb je daar?', [
-      opt('Ik heb niets.', 'I have nothing.', 'The phone goes down the back of your pyjamas. It buzzes once, somewhere unfortunate. You cough over it.'),
-      opt('Ik heb een telefoon.', 'I have a phone.', 'Robin looks at it for a long time. “Dat is niet jouw telefoon,” Robin says softly. It isn’t clear who “jouw” means.')]),
+      opt('Ik heb niets.', 'I have nothing.', '{De telefoon|the phone} goes down the back of your {pyjama|pyjamas}. It buzzes once, somewhere unfortunate. You {hoest|cough} over it.'),
+      opt('Ik heb een telefoon.', 'I have a phone.', 'Robin looks at it for a {lange tijd|long time}. “Dat is niet jouw telefoon,” Robin says {zacht|softly}. It isn’t clear who “jouw” means.')]),
     talk('No sleep yet', 'Oké. Slaap lekker… Metin.', 'Hm. Slaap maar. Morgen praten we.', [
       turn('Hoe heet jij echt?', 'Answer Robin.', 'Ik heet Metin.', NAME),
       turn('En hoe oud ben je?', 'Answer Robin.', 'Ik ben vijfendertig.', AGE),
@@ -287,7 +294,7 @@ const EPS = [
       turn('Wat is je werk?', 'Answer Robin.', 'Ik ben verpleegkundige.', JOB),
       turn('Je hebt een vraag, hè?', 'Ask where Alex is.', 'Waar is Alex?', 'waar is alex(?: dan)?(?: nu)?|waar is de echte alex|weet (?:je|jij) waar alex is')], { free: true, cover: true }),
     write('Reply to Alex', 'The phone buzzes again. Write back with two questions.', [[/\b(wie|waar|wat|waarom|hoe) \S+|\b(ben|is|heb) (je|jij|dit|dat|alex)\b/, 'a question, such as “Waar ben je?”']], 'Wie ben je? Waar ben je?'),
-    end('bedroom', '“Slaap lekker, Metin.”', 'Robin turns out the light. In the dark you realise Robin said your name, your real one, as if trying it on.')] },
+    end('bedroom', '“Slaap lekker, Metin.”', 'Robin turns out {het licht|the light}. In {het donker|the dark} you realise Robin said {je naam|your name}, your {echte|real} one, as if trying it on.')] },
 
   /* ================= UNIT 2 · HAVENSTRAAT ================= */
   { unit: 1, title: 'The cheese test', goal: 'Say what you like and don’t like.', steps: [
@@ -460,11 +467,29 @@ function home() {
   if (U === null) U = now < 0 ? 0 : EPS[now].unit;
   app.innerHTML = `<div class="hero">${street()}<div><p class="eyebrow">A1 · a mystery in Dutch</p><h1>The Double</h1></div></div>
   <div class="body"><div class="tabs">${UNITS.map((u, k) => `<button class="${k === U ? 'on' : ''}" data-u="${k}">${k + 1} · ${u}</button>`).join('')}</div>${EPS.map((e, i) => e.unit !== U ? '' : `<button class="ep ${done[i] ? 'done' : i === now ? 'now' : ''}" data-ep="${i}"><span class="dot">${done[i] ? '✓' : i + 1}</span><span><b>${e.title}</b><span class="muted">${e.goal}</span></span></button>`).join('')}</div>
-  <div class="foot"><button class="cta" data-ep="${now < 0 ? 0 : now}">${now < 0 ? 'Play again' : now ? 'Continue the story' : 'Start the story'}</button>${clues.length ? `<button class="ghost" data-a="file">🗂 Case file (${clues.length})</button>` : ''}</div>`;
+  <div class="foot"><button class="cta" data-ep="${now < 0 ? 0 : now}">${now < 0 ? 'Play again' : now ? 'Continue the story' : 'Start the story'}</button><div class="row" style="justify-content:center">${clues.length ? `<button class="ghost" data-a="file">🗂 Case file (${clues.length})</button>` : ''}<button class="ghost" data-a="mywords">📒 My words (${mine.length})</button></div></div>`;
 }
 function file(k = clues.length - 1) {
   const c = clues[k]; S = { clue: k };
   app.innerHTML = `<div class="top"><button class="x" data-a="home" aria-label="Close">✕</button><div class="bar">${clues.map((x, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div></div><div class="body">${head(`Case file · ${k + 1} of ${clues.length}`, c.title)}<div class="doc">${words(c.nl)}</div><p class="gl" aria-live="polite"></p><p class="muted">${c.en}</p></div><div class="foot"><div class="row"><button class="ghost" data-a="hear">▶ Hear it</button><span style="flex:1"></span><button class="ghost" data-a="prev" ${k ? '' : 'disabled style="opacity:.3"'}>‹ Older</button><button class="ghost" data-a="newer" ${k < clues.length - 1 ? '' : 'disabled style="opacity:.3"'}>Newer ›</button></div></div>`;
+}
+/* {Dutch|English} inside English narration */
+const mix = t => String(t).replace(/\{([^|{}]+)\|([^{}]+)\}/g, (_, nl, en) => `<b class="nl" tabindex="0" data-w="${esc(nl)}" data-en="${esc(en)}">${nl}</b>`);
+let mine = [], hide = false, page = 0;
+try { mine = JSON.parse(localStorage.getItem('double-phone-words')) || []; } catch (e) { }
+const withArticle = w => DEHET[w.toLowerCase()] ? `${DEHET[w.toLowerCase()]} ${w}` : w;
+/* the card that opens when you tap a Dutch word */
+function pop(el) {
+  const old = $('.pop'); if (old) old.remove();
+  const raw = el.dataset.w, en = el.dataset.en || GLOSS[raw], nl = withArticle(el.dataset.en ? raw : clean(raw));
+  const has = mine.some(x => x.nl === nl), d = document.createElement('div');
+  d.className = 'pop'; d.dataset.nl = nl; d.dataset.en = en; d.setAttribute('role', 'status');
+  d.innerHTML = `<div><b lang="nl">${esc(nl)}</b><span class="muted">${esc(en)}</span></div><button data-a="sayword" aria-label="Hear it">🔊</button><button class="add" data-a="keep" ${has ? 'disabled' : ''}>${has ? '✓ Saved' : '+ My words'}</button><button data-a="shut" aria-label="Close">✕</button>`;
+  app.appendChild(d); speak(nl);
+}
+function mywords() {
+  const n = Math.max(1, Math.ceil(mine.length / 6)); page = Math.min(page, n - 1);
+  app.innerHTML = `<div class="top"><button class="x" data-a="home" aria-label="Close">✕</button><div class="bar"></div></div><div class="body">${head(`${mine.length} saved`, 'My words')}${mine.slice(page * 6, page * 6 + 6).map((w, k) => `<div class="word"><button data-say="${esc(w.nl)}" aria-label="Hear ${esc(w.nl)}">🔊</button><button class="t" data-show="${esc(w.en)}"><b lang="nl">${esc(w.nl)}</b><span class="muted">${hide ? 'Tap to see' : esc(w.en)}</span></button><button data-drop="${page * 6 + k}" aria-label="Remove ${esc(w.nl)}">✕</button></div>`).join('') || '<p class="muted">Tap a Dutch word in the story, then “+ My words”.</p>'}</div><div class="foot"><button class="cta" data-a="hide">${hide ? 'Show the English' : 'Test me: hide the English'}</button>${n > 1 ? `<div class="row" style="justify-content:space-between"><button class="ghost" data-page="${page - 1}" ${page ? '' : 'disabled style="opacity:.3"'}>‹ Back</button><span class="muted">${page + 1} / ${n}</span><button class="ghost" data-page="${page + 1}" ${page < n - 1 ? '' : 'disabled style="opacity:.3"'}>More ›</button></div>` : ''}</div>`;
 }
 function frame(body, foot) {
   const n = EPS[E].steps.length;
@@ -497,10 +522,10 @@ function render() {
   } else if (s.t === 'doc') {
     frame(`${head('Read', s.title)}<div class="doc">${s.text}</div>`, next());
   } else if (s.t === 'scene') {
-    frame(`${ART[s.art]}${head(s.kicker, s.title)}<div class="prose">${s.text}</div>`, next(s.go));
+    frame(`${ART[s.art]}${head(s.kicker, s.title)}<div class="prose">${mix(s.text)}</div>`, next(s.go));
   } else if (s.t === 'choose') {
     const p = S.pick === undefined ? null : s.opts[S.pick];
-    frame(`${head('Your move', s.title)}<div class="b them">${words(s.them)}</div><p class="gl" aria-live="polite"></p>${p ? `<div class="b me">${p.nl}</div><p class="muted" style="text-align:right">${p.en}</p><div class="prose">${p.then}</div>` : ''}`,
+    frame(`${head('Your move', s.title)}<div class="b them">${words(s.them)}</div><p class="gl" aria-live="polite"></p>${p ? `<div class="b me">${p.nl}</div><p class="muted" style="text-align:right">${p.en}</p><div class="prose">${mix(p.then)}</div>` : ''}`,
       p ? next() : s.opts.map((o, k) => `<button class="opt" data-c="${k}">${o.nl}</button>`).join(''));
   } else if (s.t === 'clue') {
     if (!clues.some(c => c.title === s.title)) { clues.push({ title: s.title, nl: s.nl, en: s.en }); save('double-phone-clues', clues); }
@@ -522,7 +547,7 @@ function render() {
   } else {
     const ok = !S.weak && !EPS[E].weak;
     if (ok) { done[E] = 1; save('double-phone', done); }
-    frame(`${ART[s.art]}${head(`End of episode ${E + 1} of ${EPS.length}`, s.title)}<div class="prose">${s.text}</div>${ok ? '' : '<div class="fb">Some answers needed showing, so this episode isn’t ticked yet. Play it again when you like.</div>'}`,
+    frame(`${ART[s.art]}${head(`End of episode ${E + 1} of ${EPS.length}`, s.title)}<div class="prose">${mix(s.text)}</div>${ok ? '' : '<div class="fb">Some answers needed showing, so this episode isn’t ticked yet. Play it again when you like.</div>'}`,
       `${E + 1 < EPS.length ? `<button class="cta" data-ep="${E + 1}">Next episode</button>` : ''}<button class="ghost" data-a="home">All episodes</button>`);
   }
 }
@@ -566,7 +591,7 @@ function auto() { if (S.going) return; const mine = S; mine.going = true; setTim
 const skipped = s => (s.if && flags[s.if] !== true) || (s.unless && flags[s.unless] !== false);
 function step() { do I++; while (skipped(EPS[E].steps[I])); S = { weak: S.weak }; render(); }
 const A = {
-  home, show: () => { S.show = true; render(); }, file: () => file(), prev: () => file(S.clue - 1), newer: () => file(S.clue + 1), hear: () => speak(clues[S.clue].nl.replace(/<[^>]+>/g, ' ')),
+  home, mywords: () => { page = 0; mywords(); }, hide: () => { hide = !hide; mywords(); }, show: () => { S.show = true; render(); }, file: () => file(), prev: () => file(S.clue - 1), newer: () => file(S.clue + 1), hear: () => speak(clues[S.clue].nl.replace(/<[^>]+>/g, ' ')),
   next: () => { const s = EPS[E].steps[I]; if (s.t === 'write' && !S.ok) EPS[E].weak = true; step(); },
   play: () => { const s = EPS[E].steps[I]; if (s.t === 'walk') return speak(s.moves[S.k][0]); speak(s.t === 'listen' ? s.lines[S.k][1] : s.turns[S.c.i].them); },
   line: () => { const s = EPS[E].steps[I]; if (S.k + 1 < s.lines.length) { S.k++; render(); speak(s.lines[S.k][1]); } else step(); },
@@ -598,8 +623,19 @@ const A = {
 };
 app.addEventListener('click', ev => {
   const w = ev.target.closest('[data-w]');
-  if (w) { $('.gl').textContent = `${w.dataset.w}: ${GLOSS[w.dataset.w]}`; return; }
+  if (w) return pop(w);
   const b = ev.target.closest('button'); if (!b) return;
+  const card = b.closest('.pop');
+  if (card) {
+    if (b.dataset.a === 'sayword') speak(card.dataset.nl);
+    else if (b.dataset.a === 'shut') card.remove();
+    else { mine.unshift({ nl: card.dataset.nl, en: card.dataset.en }); save('double-phone-words', mine); b.textContent = '✓ Saved'; b.disabled = true; }
+    return;
+  }
+  if (b.dataset.say !== undefined) return speak(b.dataset.say);
+  if (b.dataset.show !== undefined) { b.querySelector('span').textContent = b.dataset.show; return; }
+  if (b.dataset.drop !== undefined) { mine.splice(+b.dataset.drop, 1); save('double-phone-words', mine); return mywords(); }
+  if (b.dataset.page !== undefined) { page = +b.dataset.page; return mywords(); }
   if (b.dataset.ep !== undefined) { EPS[+b.dataset.ep].weak = false; open(+b.dataset.ep); }
   else if (b.dataset.u !== undefined) { U = +b.dataset.u; home(); }
   else if (b.dataset.c !== undefined) { S.pick = +b.dataset.c; const s = EPS[E].steps[I]; flags[s.flag] = S.pick === 0; save('double-phone-flags', flags); render(); }
@@ -612,7 +648,7 @@ app.addEventListener('input', () => { typed = true; });
 app.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter') return;
   if (ev.target.matches('input#in')) { ev.preventDefault(); if (!ev.repeat) A.send(); }
-  else if (ev.target.dataset.w) ev.target.click();
+  else if (ev.target.dataset.w) pop(ev.target);
 });
 window.__eps = EPS; window.__mark = mark;
 home();
