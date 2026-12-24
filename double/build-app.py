@@ -62,7 +62,7 @@ line("const CARD1 = ", "const CARD1 = 'Vertrouw Robin niet. Morgen, negen uur. A
 rep("const KEY = 'nl-leren-v2';", "const KEY = 'nl-double-v1';")
 s = re.sub(r'<title>[^<]*</title>', '<title>The Double · app</title>', s, count=1)
 
-rep("'u1test', 'u1flyer', 'u1abc', 'checkpoint'", "'u1test', 'u1flyer', 'u1abc', 'checkpoint', 'story'")
+rep("'u1test', 'u1flyer', 'u1abc', 'checkpoint'", "'u1test', 'u1flyer', 'u1abc', 'checkpoint', 'story', 'scene'")
 
 tail = 'checkUnitGrammar();\nroute();\nif (!S.settings.onboarded) openSettings(true);'
 rep(tail, (root / 'double/unit1-app.js').read_text() + (root / 'double/unit2-app.js').read_text() + (root / 'double/unit3-app.js').read_text() + (root / 'double/story-app.js').read_text() + tail)

@@ -193,57 +193,68 @@
   };
 
   document.head.insertAdjacentHTML('beforeend', `<style>
-  #scene{position:fixed;inset:0;z-index:1000;background:#0d1220;color:#f2efe8;display:flex;flex-direction:column;overflow:auto;animation:scin .5s}
-  @keyframes scin{from{opacity:0}}@keyframes beat{from{opacity:0;transform:translateY(8px)}}
-  @media(prefers-reduced-motion:reduce){#scene,#scene .stage>*{animation:none!important}}
-  #scene .art{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#7f97c9;stroke-width:2;opacity:.17;pointer-events:none}
-  #scene header,#scene footer,#scene .stage{position:relative;width:min(680px,100%);margin:0 auto;padding:16px 22px}
-  #scene header{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px}
-  #scene header b{display:block;font:800 18px Archivo,sans-serif}#scene header span{opacity:.65}
-  #scene .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
-  #scene .stage>*{animation:beat .35s}
-  #scene .narr{font:400 clamp(20px,3vw,25px)/1.55 Georgia,serif;margin:0}
-  #scene .who{font:700 13px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f0b27a;margin:0}
-  #scene .nl{font:800 clamp(28px,5vw,40px)/1.2 Archivo,sans-serif;margin:0}
-  #scene .en{opacity:.75;margin:0}
-  #scene button{background:rgba(255,255,255,.08);color:inherit;border:1.5px solid rgba(255,255,255,.22);text-align:left}
-  #scene button.go{background:#f2efe8;color:#0d1220;border:0;text-align:center}
-  #scene button.link{background:none;border:0;padding:4px 0;min-height:32px;opacity:.7;text-decoration:underline;font-weight:400;align-self:flex-start}
-  #scene button{white-space:nowrap}#scene .opt{display:flex;gap:8px}#scene .opt button[data-s=pick]{white-space:normal}#scene .opt button[data-s=pick]{flex:1;font-size:19px}
-  #scene input{background:rgba(255,255,255,.07);color:inherit;border-color:rgba(255,255,255,.3)}
-  #scene .msg{color:#f3c98b;margin:0;min-height:1.4em}
-  #scene footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
-  #scene .dots{display:flex;gap:5px;flex-wrap:wrap}#scene .dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.2)}#scene .dots i.on{background:#f0b27a}
-  #scene .clue{border:1.5px dashed #f0b27a;border-radius:12px;padding:16px 18px}
-  .casebar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;background:#0d1220;color:#f2efe8;border-radius:var(--r);padding:16px 20px;margin:14px 0}
-  .casebar b{font:800 19px Archivo,sans-serif}.casebar p{margin:2px 0 0;opacity:.8;font-size:15px}
-  .casebar button{background:rgba(255,255,255,.1);color:inherit;border:1.5px solid rgba(255,255,255,.25)}
+  .scenebox{position:relative;overflow:hidden;background:#0d1220;color:#f2efe8;border-radius:var(--r);display:flex;flex-direction:column;min-height:min(560px,calc(100dvh - 250px));margin-top:10px}
+  @keyframes beat{from{opacity:0;transform:translateY(8px)}}
+  @media(prefers-reduced-motion:reduce){.scenebox .stage>*{animation:none!important}}
+  .scenebox .art{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#7f97c9;stroke-width:2;opacity:.17;pointer-events:none}
+  .scenebox header,.scenebox footer,.scenebox .stage{position:relative;width:min(680px,100%);margin:0 auto;padding:16px 22px}
+  .scenebox header b{display:block;font:800 18px Archivo,sans-serif}.scenebox header span{opacity:.65;font-size:14px}
+  .scenebox .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+  .scenebox .stage>*{animation:beat .35s}
+  .scenebox .narr{font:400 clamp(19px,2.6vw,24px)/1.55 Georgia,serif;margin:0}
+  .scenebox .who{font:700 13px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f0b27a;margin:0}
+  .scenebox .nl{font:800 clamp(26px,4vw,36px)/1.2 Archivo,sans-serif;margin:0}
+  .scenebox .en{opacity:.75;margin:0}
+  .scenebox button{background:rgba(255,255,255,.08);color:inherit;border:1.5px solid rgba(255,255,255,.22);text-align:left}
+  .scenebox button.go{background:#f2efe8;color:#0d1220;border:0;text-align:center}
+  .scenebox button.link{background:none;border:0;padding:4px 0;min-height:32px;opacity:.7;text-decoration:underline;font-weight:400;align-self:flex-start}
+  .scenebox .opt{display:flex;gap:8px}.scenebox .opt button[data-s=pick]{flex:1;font-size:19px}
+  .scenebox input{background:rgba(255,255,255,.07);color:inherit;border-color:rgba(255,255,255,.3)}
+  .scenebox .msg{color:#f3c98b;margin:0;min-height:1.4em}
+  .scenebox footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .scenebox .dots{display:flex;gap:5px;flex-wrap:wrap}.scenebox .dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.2)}.scenebox .dots i.on{background:#f0b27a}
+  .scenebox .clue{border:1.5px dashed #f0b27a;border-radius:12px;padding:16px 18px}
   </style>`);
 
-  let P = null; // the scene being played
-  const close = () => { if (!P) return; const then = P.then; document.getElementById('scene')?.remove(); document.body.style.overflow = ''; document.querySelector('.app').inert = false; stopVoice(); P = null; then && then(); };
-  const frame = (ep, title, when, place) => {
-    let el = document.getElementById('scene');
-    if (!el) { el = document.createElement('div'); el.id = 'scene'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Story scene'); document.body.appendChild(el); document.body.style.overflow = 'hidden'; document.querySelector('.app').inert = true; }
-    el.innerHTML = `<svg class="art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${BG[place] || ''}</svg>
-      <header><div><b>${esc(title)}</b><span>Episode ${ep.no} · ${esc(when)}</span></div><button class="sm" data-s="close">Close</button></header><div class="stage" aria-live="polite"></div><footer></footer>`;
-    return el;
-  };
-  function play(uid, k, then) {
-    const ep = EPS[uid], sc = ep && ep.scenes[k]; if (!sc) return then && then();
-    // closed halfway: carry on from the same screen
-    P = { uid, k, ep, sc, i: (G().pos || {})[uid + '.' + k] || 0, then };
+  let P = null; // the scene on screen
+  const has = (uid, k) => !!(EPS[uid] && EPS[uid].scenes[k]);
+  const seen = (uid, k) => !!G().seen[uid + '.' + k];
+  const markSeen = (uid, k) => { G().seen[uid + '.' + k] = 1; if (G().pos) delete G().pos[uid + '.' + k]; save(); };
+  const shown = k => view === 'scene' && !!st.scene && st.scene.k === k;
+  // a scene is a page of its unit step, so the unit bar and Previous / Next work as on any other page
+  function open(uid, k) {
+    startUnit(uid);
+    st.unit = uid; st.uk = k === 'finale' ? 'test' : k; st.scene = { uid, k };
+    S.resume = { uid, k: st.uk }; save();
+    if (location.hash !== '#scene') go('scene'); else route();
+  }
+  V.scene = () => {
+    const { uid, k } = st.scene || { uid: st.unit, k: st.uk }, ep = EPS[uid], sc = ep && ep.scenes[k];
+    if (!sc) return go('home');
+    st.scene = { uid, k };
+    // left halfway: carry on from the same screen
+    P = { uid, k, ep, sc, i: (G().pos || {})[uid + '.' + k] || 0 };
     if (P.i >= sc.beats.length) P.i = 0;
-    frame(ep, sc.name, sc.when, sc.place); show();
+    main.innerHTML = `<section class="scenebox" aria-label="Story scene"><svg class="art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${BG[sc.place] || ''}</svg>
+      <header><b>${esc(sc.name)}</b><span>Episode ${ep.no} · ${esc(sc.when)}</span></header><div class="stage" aria-live="polite"></div><footer></footer></section>`;
+    show();
+  };
+  // where the last screen of a scene leads
+  const onward = () => P.k === 'finale' ? 'End of episode' : `Continue: ${(uSteps(units.find(x => x.id === P.uid)).find(x => x.k === P.k) || {}).n || 'lesson'} →`;
+  function finish() {
+    markSeen(P.uid, P.k);
+    if (P.k === 'finale') return ending();
+    const k = P.k; st.scene = null; st.unit = P.uid; A.ustep({ dataset: { k } });
   }
   const line = ([who, nl, en]) => `<p class="who">${esc(who)}</p><p class="nl" lang="nl">${esc(nl)}</p><div class="row"><button class="sm" data-s="hear" data-t="${esc(nl)}">▶ Hear it</button><button class="link" data-s="en">Show English</button></div><p class="en" hidden>${esc(en)}</p>`;
   const nextBtn_ = (label = 'Continue') => `<button class="go" data-s="next">${label}</button>`;
   function show() {
-    const { sc, i } = P, el = document.getElementById('scene'), st_ = el.querySelector('.stage'), ft = el.querySelector('footer');
+    const { sc, i } = P, el = main.querySelector('.scenebox'), st_ = el.querySelector('.stage'), ft = el.querySelector('footer');
     let b = sc.beats[i]; if (b && b.trustIf != null) b = trust(b.ep || P.uid) >= b.trustIf ? b.hi : b.lo;
     Object.assign(P, { b, tries: 0, answered: false });
     ft.innerHTML = `<button class="sm" data-s="back" ${i ? '' : 'style="visibility:hidden"'}>← Back</button><div class="dots">${sc.beats.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>`;
-    const last = i === sc.beats.length - 1, label = !last ? 'Continue' : P.k === 'finale' ? 'End of episode' : 'Start the lesson';
+    const last = i === sc.beats.length - 1, label = last ? onward() : 'Continue';
+    if (i) { (G().pos = G().pos || {})[P.uid + '.' + P.k] = i; save(); }
     if (typeof b === 'string') st_.innerHTML = `<p class="narr">${esc(b)}</p>${last ? `<p class="who">Your aim</p><p class="en">${esc(sc.goal)}</p>` : ''}${nextBtn_(label)}`;
     else if (Array.isArray(b)) { st_.innerHTML = line(b) + nextBtn_(label); say(b[1]); }
     else if (b.clue) { G().clues[P.uid + '.' + b.clue[0]] = b.clue; save(); st_.innerHTML = `<p class="who">New clue · saved on the Story page</p><div class="clue"><p class="nl" lang="nl">${esc(b.clue[1])}</p><p class="en">${esc(b.clue[2])}</p></div>${nextBtn_(label)}`; }
@@ -252,16 +263,16 @@
       const mic = window.SpeechRecognition || window.webkitSpeechRecognition;
       st_.innerHTML = `<p class="narr">${esc(b.say)}</p><form class="row" style="flex-wrap:nowrap" data-s="form"><input type="text" lang="nl" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer in Dutch" placeholder="In Dutch…">${mic ? '<button type="button" data-s="mic" aria-label="Speak your answer">🎤</button>' : ''}<button class="go">Say it</button></form><p class="msg"></p><button class="link" data-s="help">I’m stuck</button>`;
     }
-    const f = st_.querySelector('input') || st_.querySelector('.go') || st_.querySelector('button'); f && f.focus({ preventScroll: true });
+    const f = i && (st_.querySelector('input') || st_.querySelector('.go')); f && f.focus({ preventScroll: true });
   }
   function answered(reply, lead) {
-    const st_ = document.querySelector('#scene .stage');
+    const st_ = main.querySelector('.scenebox .stage');
     P.answered = true;
-    st_.innerHTML = `${lead ? `<p class="en" lang="nl">${esc(lead)}</p>` : ''}${line(reply)}${nextBtn_(P.i === P.sc.beats.length - 1 ? (P.k === 'finale' ? 'End of episode' : 'Start the lesson') : 'Continue')}`;
+    st_.innerHTML = `${lead ? `<p class="en" lang="nl">${esc(lead)}</p>` : ''}${line(reply)}${nextBtn_(P.i === P.sc.beats.length - 1 ? onward() : 'Continue')}`;
     say(reply[1]); st_.querySelector('.go').focus({ preventScroll: true });
   }
   function judge(v) {
-    const b = P.b, msg = document.querySelector('#scene .msg');
+    const b = P.b, msg = main.querySelector('.scenebox .msg');
     const r = JUDGE.check({ ask: b.say, ok: b.ok, model: b.model, turn: true }, v);
     if (r.state === 'ok' || b.ok.test(norm(v))) return answered(b.then, 'You: ' + v);
     if (!v.trim()) return;
@@ -270,82 +281,81 @@
     msg.textContent = [r.msg || 'Not quite.', r.hint || `Start with “${b.model.split(' ')[0]}”.`].filter(Boolean).join(' ');
   }
   function stuck(force) {
-    const b = P.b, msg = document.querySelector('#scene .msg'), inp = document.querySelector('#scene input');
+    const b = P.b, msg = main.querySelector('.scenebox .msg'), inp = main.querySelector('.scenebox input');
     P.tries++;
     const w = b.model.split(' ');
     if (!force && P.tries < 2) msg.textContent = `It starts: “${w.slice(0, Math.ceil(w.length / 2)).join(' ')} …”`;
     else { msg.innerHTML = `Say: <b lang="nl">${esc(b.model)}</b>`; inp.value = ''; say(b.model); P.tries = 2; }
   }
   function ending() {
-    const s = document.querySelector('#scene .stage'), c = clues(P.uid);
-    document.querySelector('#scene footer').innerHTML = '';
-    s.innerHTML = `<p class="who">To be continued</p><p class="nl">${esc(P.ep.end)}</p><p class="en">Clues found: ${c.length} of ${P.ep.clues}. ${P.ep.over[trust(P.uid) >= 1 ? 0 : 1]}</p><button class="go" data-s="close">Back to the course</button>`;
+    const box = main.querySelector('.scenebox'), c = clues(P.uid);
+    box.querySelector('footer').innerHTML = '';
+    box.querySelector('.stage').innerHTML = `<p class="who">To be continued</p><p class="nl">${esc(P.ep.end)}</p><p class="en">Clues found: ${c.length} of ${P.ep.clues}. ${P.ep.over[trust(P.uid) >= 1 ? 0 : 1]}</p><button class="go" data-s="done">Continue</button>`;
   }
+
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-s]'); if (!b || b.tagName === 'FORM') return;
     const a = b.dataset.s;
     if (a === 'page') return openPage(b.dataset.u);
-    if (a === 'story') return play(b.dataset.u, b.dataset.k, view === 'story' ? () => V.story() : null);
-    if (!P) return;
-    if (a === 'close') { if (P.sc) { G().seen[P.uid + '.' + P.k] = 1; (G().pos = G().pos || {})[P.uid + '.' + P.k] = P.i; save(); } return close(); }
-    if (a === 'back') { if (P.i > 0) { P.i--; stopVoice(); show(); } return; }
+    if (a === 'story') return open(b.dataset.u, b.dataset.k);
+    if (!P || view !== 'scene') return;
+    if (a === 'done') { const nu = units[units.findIndex(x => x.id === P.uid) + 1]; return nu && has(nu.id, 'read') ? open(nu.id, 'read') : go('home'); }
+    if (a === 'back') { if (P.i > 0) { P.i--; stopVoice(); if (!P.i && G().pos) delete G().pos[P.uid + '.' + P.k]; show(); } return; }
     if (a === 'hear') return say(b.dataset.t);
     if (a === 'en') { b.closest('.stage').querySelector('p.en[hidden]')?.removeAttribute('hidden'); return b.remove(); }
     if (a === 'gloss') { b.textContent = P.b.opts[b.dataset.j][1]; return; }
     if (a === 'pick') { const o = P.b.opts[b.dataset.j]; G().trust[P.uid + '.' + P.k] = o[2]; save(); return answered(o[3], 'You: ' + o[0]); }
     if (a === 'help') return stuck();
     if (a === 'mic') {
-      const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R(), inp = document.querySelector('#scene input'), msg = document.querySelector('#scene .msg');
+      const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R(), inp = main.querySelector('.scenebox input'), msg = main.querySelector('.scenebox .msg');
       r.lang = 'nl-NL'; r.onresult = ev => { inp.value = ev.results[0][0].transcript; judge(inp.value); }; r.onerror = () => { msg.textContent = 'The microphone did not work. Type your answer instead.'; };
       stopVoice(); msg.textContent = 'Listening…'; try { r.start(); } catch (_) { r.onerror(); }
       return;
     }
     if (a === 'next') {
       if (++P.i < P.sc.beats.length) return show();
-      G().seen[P.uid + '.' + P.k] = 1; if (G().pos) delete G().pos[P.uid + '.' + P.k]; save();
-      return P.k === 'finale' ? ending() : close();
+      return finish();
     }
   });
-  document.addEventListener('submit', e => { if (!e.target.closest('#scene')) return; e.preventDefault(); judge(e.target.querySelector('input').value); });
-  // capture phase: while a scene is open, keys belong to the scene and not to the lesson underneath
-  window.addEventListener('keydown', e => { if (!P) return; e.stopPropagation(); if (e.key === 'Escape') document.querySelector('#scene header button').click(); }, true);
+  document.addEventListener('submit', e => { if (!e.target.closest('.scenebox')) return; e.preventDefault(); judge(e.target.querySelector('input').value); });
 
-  // a step's scene plays the first time you open the step
-  const ustep = A.ustep;
-  A.ustep = b => { const uid = st.unit, k = b.dataset.k; ustep(b); if (EPS[uid] && EPS[uid].scenes[k] && !G().seen[uid + '.' + k] && st.uk === k) play(uid, k); };
-
-  // a way back into the scene from every lesson step that has one
-  const bar = flowBar;
-  flowBar = function () {
-    bar.apply(this, arguments);
-    const f = $('#flowbar'), ep = EPS[st.unit];
-    if (!f || f.hidden || !ep || !ep.scenes[st.uk]) return;
-    // its own child of the bar: the row with "Course" is hidden on phones
-    f.querySelector('.row')?.insertAdjacentHTML('beforebegin', `<button class="ghost sm" data-s="story" data-u="${st.unit}" data-k="${st.uk}" style="flex:none;margin-left:auto">▶ Story</button>`);
+  // "Story" is the first part of its step (and the ending is the last part of the test)
+  const parts = stepParts;
+  stepParts = function (u, k) {
+    const list = parts(u, k);
+    if (!has(u.id, k)) return list;
+    const rest = list.map(p => ({ ...p, on: () => view !== 'scene' && p.on(), go: () => { if (!seen(u.id, k)) markSeen(u.id, k); st.scene = null; p.go(); } }));
+    const out = [{ n: 'Story', go: () => open(u.id, k), on: () => shown(k) }, ...rest];
+    if (k === 'test' && unitState(u.id).done.test) out.push({ n: 'The ending', go: () => open(u.id, 'finale'), on: () => shown('finale') });
+    return out;
   };
+  // the first time you reach a step, it starts with its scene
+  const ustep = A.ustep;
+  A.ustep = b => { const uid = st.unit, k = b.dataset.k; st.scene = null; if (has(uid, k) && !seen(uid, k)) return open(uid, k); ustep(b); };
 
-  // the case bar on the home page, and each finale once its test is done
+  // the course page: one button, which says "Story" when a scene comes next
   const home = V.home;
   V.home = () => {
     home();
-    // the episode on screen: the first one not finished
-    const id = G().seen['u1b.finale'] ? 'u1c' : G().seen['u1.finale'] ? 'u1b' : 'u1';
-    const ep = EPS[id], u = units.find(x => x.id === id), done = unitState(u.id).done;
-    const nx = uSteps(u).find(x => !stepDone(u, x.k)), sc = ep.scenes[nx && nx.k] || (nx ? ep.scenes.read : ep.scenes.finale);
-    const over = !!G().seen[id + '.finale'];
-    main.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="casebar"><div><b>The Double ${ep.no} · ${over ? 'complete' : esc(sc.name)}</b><p>${over ? 'To be continued.' : esc(sc.goal)}</p></div>
-      <div class="row">${done.test && !over ? `<button data-a="finale" data-u="${id}">▶ ${esc(ep.scenes.finale.name)}</button>` : ''}<button data-s="page" data-u="${id}">★ Story page</button></div></div>`);
-    main.querySelector('.ustepsc ol')?.insertAdjacentHTML('beforebegin', `<button class="ghost sm" style="margin-top:10px" data-s="page" data-u="${id}">★ Story page</button>`);
+    const R = resumePoint(), uid = R.u.id, ep = EPS[uid], card = main.querySelector('.next');
+    if (!ep || !card) return;
+    const fin = unitState(uid).done.test && !seen(uid, 'finale'), k = fin ? 'finale' : R.k, btn = card.querySelector('button.pri');
+    if (!btn) return;
+    if (has(uid, k) && !seen(uid, k)) {
+      btn.textContent = `${S.resume ? 'Continue' : 'Start'}: Story · ${ep.scenes[k].name} →`;
+      btn.removeAttribute('data-a'); Object.assign(btn.dataset, { s: 'story', u: uid, k });
+    }
+    btn.insertAdjacentHTML('afterend', `<button class="ghost sm" data-s="page" data-u="${uid}">★ All scenes</button>`);
   };
   V.course = V.home;
-  A.finale = b => play(b.dataset.u, 'finale', () => V.home());
+
   // the Story page of a unit: every scene in order, and the clues
   V.story = () => {
     const uid = EPS[st.storyUnit] ? st.storyUnit : 'u1', ep = EPS[uid], u = units.find(x => x.id === uid), steps = uSteps(u), done = unitState(uid).done, c = clues(uid);
     const rows = Object.entries(ep.scenes).map(([k, sc], i) => {
-      const step = steps.find(x => x.k === k), seen = G().seen[uid + '.' + k], open = seen || (k === 'finale' && done.test);
-      const btn = open ? `<button class="${seen ? 'ghost' : 'pri'} sm" data-s="story" data-u="${uid}" data-k="${k}">▶ Play</button>` : step ? `<button class="ghost sm" data-a="ugo" data-u="${uid}" data-k="${k}">Go to step</button>` : `<span class="small muted">After the test</span>`;
-      return `<li><span class="small muted">${i + 1}</span><div><b>${open || step ? esc(sc.name) : 'The ending'}</b><div class="small muted">${step ? 'With: ' + esc(step.n) : 'Finale'}</div></div>${btn}</li>`;
+      const step = steps.find(x => x.k === k), was = seen(uid, k), ready = was || (k === 'finale' && done.test);
+      const btn = ready ? `<button class="${was ? 'ghost' : 'pri'} sm" data-s="story" data-u="${uid}" data-k="${k}">▶ Play</button>` : step ? `<button class="ghost sm" data-a="ugo" data-u="${uid}" data-k="${k}">Go to step</button>` : `<span class="small muted">After the test</span>`;
+      return `<li><span class="small muted">${i + 1}</span><div><b>${ready || step ? esc(sc.name) : 'The ending'}</b><div class="small muted">${step ? 'With: ' + esc(step.n) : 'Finale'}</div></div>${btn}</li>`;
     }).join('');
     main.innerHTML = `<div class="calm"><p><button class="ghost sm" data-a="nav" data-v="home">← Course</button></p>
       <h1 style="margin:0">Story</h1><p class="muted">Episode ${ep.no} · ${esc(ep.title)}</p>
@@ -361,8 +371,8 @@
   unitMap = function () {
     map.apply(this, arguments);
     document.querySelectorAll('#unitmap details.um-unit[open]').forEach(d => { const id = d.dataset.u; if (!EPS[id] || d.querySelector('[data-s=page]')) return;
-      d.querySelector('summary').insertAdjacentHTML('afterend', `<button class="um-step ${view === 'story' && st.storyUnit === id ? 'on' : ''}" data-s="page" data-u="${id}"><span>★ Story</span></button>`); });
+      d.querySelector('summary').insertAdjacentHTML('afterend', `<button class="um-step ${view === 'story' && st.storyUnit === id ? 'on' : ''}" data-s="page" data-u="${id}"><span>★ All scenes</span></button>`); });
   };
 
-  window.__story = { EPS, play };
+  window.__story = { EPS, play: open };
 }
