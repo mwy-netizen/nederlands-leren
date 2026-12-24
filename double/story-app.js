@@ -241,17 +241,16 @@
     if (P.k === 'finale') return ending();
     const k = P.k; st.scene = null; st.unit = P.uid; A.ustep({ dataset: { k } });
   }
-  // the picture: the person speaking when the phone version has drawn them there, else the place
-  const PLACE = { airport: 'arrivals', car: 'car', night: 'bedroom', kitchen: 'kitchen', bathroom: 'bedroom', hall: 'house', desk: 'airport', street: 'street' };
-  const personOf = who => /^Robin/.test(who) ? 'Robin' : /Visser/.test(who) && /Agent|Meneer/.test(who) ? 'Officer' : /Bakker/.test(who) ? 'Mevrouw Visser' : /voice|Message/i.test(who) ? 'Alex' : null;
-  function picture(who) {
-    const { sc, k } = P, p = who && personOf(who);
-    if (/boathouse/i.test(sc.when)) return PHONE.ART.boathouse;
-    if (p === 'Robin' && sc.place === 'airport') return PHONE.STAGE('arrivals');
-    if (p === 'Robin' && ['kitchen', 'hall', 'desk'].includes(sc.place)) return PHONE.STAGE('home', k === 'finale' ? 'doubt' : 'calm');
-    if (p === 'Officer') return PHONE.STAGE('desk');
-    return PHONE.ART[PLACE[sc.place]] || '';
+  const personOf = who => /^Robin/.test(who) ? 'Robin' : /Visser/.test(who) ? 'Officer' : /Bakker/.test(who) ? 'Mevrouw Visser' : /voice|Message/i.test(who) ? 'Alex' : null;
+  // every screen has its own picture; a reply gets a close-up of whoever answers
+  const HEAD = { Robin: 'robin', Officer: 'officer', 'Mevrouw Visser': 'bakker', Alex: 'alex' };
+  function shot(i) {
+    const list = SHOTS[P.uid + '.' + P.k] || [], both = (list[i] || '').split('||');
+    const beat = P.sc.beats[i];
+    return both.length > 1 && beat.trustIf != null && trust(beat.ep || P.uid) < beat.trustIf ? both[1] : both[0];
   }
+  const picture = () => shot(P.i) ? PICS(shot(P.i)) : '';
+  const closeUp = ([who, nl]) => PICS(`${shot(P.i).split(' ')[0]} ${HEAD[personOf(who)] || 'you'}:${P.i % 2 ? 'glad' : 'doubt'}@120,125,1.7 say=${nl.split(' ').slice(0, 3).join('_').replace(/[@|]/g, '')}…@280,70`);
   // every Dutch word can be tapped for its meaning
   let dict = null;
   const meaning = w => {
@@ -267,7 +266,7 @@
     let b = sc.beats[i]; if (b && b.trustIf != null) b = trust(b.ep || P.uid) >= b.trustIf ? b.hi : b.lo;
     Object.assign(P, { b, tries: 0, answered: false });
     el.querySelector('.bar').innerHTML = sc.beats.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('');
-    el.querySelector('.pic').innerHTML = picture(Array.isArray(b) ? b[0] : null);
+    el.querySelector('.pic').innerHTML = picture();
     const last = i === sc.beats.length - 1, label = last ? onward() : 'Continue';
     if (i) { (G().pos = G().pos || {})[P.uid + '.' + P.k] = i; save(); }
     if (typeof b === 'string') st_.innerHTML = `<p class="narr">${esc(b)}</p>${last ? `<p class="eyebrow">Your aim</p><p class="en">${esc(sc.goal)}</p>` : ''}${nextBtn_(label)}`;
@@ -289,7 +288,7 @@
   }
   function answered(reply, lead) {
     const box = main.querySelector('.scenebox'), st_ = box.querySelector('.sbody');
-    box.querySelector('.pic').innerHTML = picture(reply[0]);
+    box.querySelector('.pic').innerHTML = closeUp(reply);
     P.answered = true;
     st_.innerHTML = `${lead ? `<p class="en" lang="nl">${esc(lead)}</p>` : ''}${line(reply)}${nextBtn_(P.i === P.sc.beats.length - 1 ? onward() : 'Continue')}`;
     say(reply[1]); foot(P.i); box.querySelector('.go').focus({ preventScroll: true });
@@ -313,6 +312,7 @@
   function ending() {
     const box = main.querySelector('.scenebox'), c = clues(P.uid);
     box.querySelector('footer').innerHTML = '';
+    box.querySelector('.pic').innerHTML = PICS(SHOTS[P.uid + '.end'][0]);
     box.querySelector('.sbody').innerHTML = `<p class="eyebrow">To be continued</p><p class="nl">${esc(P.ep.end)}</p><p class="en">Clues found: ${c.length} of ${P.ep.clues}. ${P.ep.over[trust(P.uid) >= 1 ? 0 : 1]}</p><button class="go" data-s="done">Continue</button>`;
   }
 
@@ -398,5 +398,5 @@
       d.querySelector('summary').insertAdjacentHTML('afterend', `<button class="um-step ${view === 'story' && st.storyUnit === id ? 'on' : ''}" data-s="page" data-u="${id}"><span>★ All scenes</span></button>`); });
   };
 
-  window.__story = { EPS, play: open };
+  window.__story = { EPS, play: open, SHOTS, PICS };
 }
