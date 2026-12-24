@@ -133,6 +133,49 @@
         ['Ga je mee?', 'Are you coming with me?', 1, ['Robin', 'Eindelijk een goede vraag.', 'At last, a good question.']],
         ['Slaap lekker.', 'Sleep well.', -1, ['Robin', 'Slaap lekker… Alex.', 'Sleep well… Alex.']]] },
       'Behind you on the stairs, very softly, a large orange cat begins to follow.'] }
+  } }, u1c: { no: 3, title: 'The Boathouse', end: 'Episode 4 · Night Shift', clues: 3,
+    over: ['Robin is beside you. So is the cat, against instructions.', 'You came alone. You are fairly sure you were meant to.'], scenes: {
+    read: { name: 'Coincidence', place: 'street', when: 'Wednesday · 10:00', goal: 'Read about a walk that is absolutely not surveillance.', beats: [
+      'The key is for a boat. The boat lives in a boathouse. The boathouse is somewhere along the water, and you intend to find it quietly.',
+      'You make it as far as the corner.',
+      ['Meneer Visser', 'Toevallig!', 'What a coincidence!'],
+      'It is not a coincidence. Bruno has the face of a dog who has been waiting since seven.'] },
+    g1: { name: 'Numbers', place: 'street', when: 'The bridge · 10:40', goal: 'Learn numbers. An officer is about to collect yours.', beats: [
+      'Police officers, you discover, make small talk exclusively out of facts.',
+      ['Meneer Visser', 'Hoe oud bent u eigenlijk?', 'How old are you, actually?'],
+      { say: 'Tell him. You are thirty-five.', model: 'Ik ben vijfendertig.', ok: /^ik ben (vijfendertig|35)( jaar( oud)?)?$/, then: ['Meneer Visser', 'Net als Alex.', 'Just like Alex.'] },
+      'He did not write it down. He did not need to.'] },
+    listen: { name: 'Window Three', place: 'desk', when: 'Harbour office · Thursday 10:00', goal: 'Listen to the whole interview. One name in it should not be there.', beats: [
+      'The harbour office smells of wet rope and instant coffee. No key opens anything until the paperwork agrees.',
+      'Today you are not mistaken for Alex. Today you do it on purpose. It is alarming how easy that is.'] },
+    g2: { name: 'Second Name', place: 'hall', when: 'Havenstraat 12 · 16:00', goal: 'Learn days and times. There is an appointment to keep, and one to avoid.', beats: [
+      { clue: ['name', 'Alex Metin de Wit', 'Your first name is Alex’s second name. That is not something a stranger shares.'] },
+      { say: 'Robin asks what time you must go back. Say: on Friday at half past two.', model: 'Vrijdag om half drie.', ok: /^(op )?vrijdag om (half drie|14 30|14 30 uur)$/, then: ['Robin', 'Alex haat vrijdag. Jij ook?', 'Alex hates Fridays. You too?'] },
+      'You have always hated Fridays. You decide not to mention it.'] },
+    speak: { name: 'Rehearsal', place: 'bathroom', when: 'The bathroom · 22:00', goal: 'Make and change an appointment out loud.', beats: [
+      'Visser wants Saturday. You want Saturday. Only one of you can have it.',
+      { say: 'Ask the mirror: shall we walk on Saturday?', model: 'Zullen we zaterdag wandelen?', ok: /^zullen we (op )?zaterdag (gaan )?wandelen$|^zullen we (gaan )?wandelen (op )?zaterdag$/, then: ['Robin, through the door', 'Met wie? De spiegel?', 'With whom? The mirror?'] },
+      'The mirror is free all weekend.'] },
+    write: { name: 'Paper Trail', place: 'desk', when: 'The kitchen table · 23:00', goal: 'Fill in Alex’s form without a single hesitation.', beats: [
+      'One form stands between you and the boathouse code. Surname, birthday, address: a whole life in eight lines.',
+      'The unsettling part is how many of the answers you do not need to invent.'] },
+    transfer: { name: 'The Appointment', place: 'street', when: 'Friday · 09:00', goal: 'Put Visser off without making him curious.', beats: [
+      'Meneer Visser, again, with diary. An actual paper diary. He licks the pencil.',
+      'He must be elsewhere at half past two, and he must think it was his idea.'] },
+    test: { name: 'The Code', place: 'night', when: 'Friday · 14:30', goal: 'Collect the code. Days, times and numbers, no slips.', beats: [
+      'Window three hands you an envelope with four numbers in it, and does not ask a single question. Suspicious.',
+      'The boathouse door is green, swollen with damp, and already unlocked.',
+      { clue: ['cup', 'De koffie is nog warm.', 'A mug on the workbench, no milk, still warm. Someone left minutes ago.'] }] },
+    finale: { name: 'Inside', place: 'night', when: 'The boathouse · 15:00', goal: 'End of Episode 3.', beats: [
+      'No boat. A camp bed, a kettle, and a wall calendar.',
+      'Red circles on the calendar. Nights. You know the pattern before you understand it: you lived it.',
+      { clue: ['shifts', 'Londen. Nachtdienst.', 'Alex’s calendar shows your night shifts in London, a year back. Someone was counting.'] },
+      'The phone buzzes.',
+      ['Message', 'Hoe laat is het?', 'What time is it?'],
+      { say: 'Look at your watch: it is three o’clock. Answer.', model: 'Het is drie uur.', ok: /^(het is )?(drie uur|15 uur|15 00)$/, then: ['Message', 'Dan komt Robin nu. Weet je nog wie je bent?', 'Then Robin is coming now. Do you still remember who you are?'] },
+      { trustIf: 1, ep: 'u1b',
+        hi: 'Two shadows at the door. Robin, out of breath, and behind Robin an orange cat. “Samen,” Robin says. Together. You almost believe it.',
+        lo: 'One shadow at the door. Robin, holding the other key. You did not know there was another key.' }] }
   } } };
 
   const KEYS_ = ['read', 'g1', 'listen', 'g2', 'build', 'speak', 'g3', 'write', 'transfer', 'test', 'finale'];
@@ -285,12 +328,12 @@
   V.home = () => {
     home();
     // the episode on screen: the first one not finished
-    const id = G().seen['u1.finale'] ? 'u1b' : 'u1';
+    const id = G().seen['u1b.finale'] ? 'u1c' : G().seen['u1.finale'] ? 'u1b' : 'u1';
     const ep = EPS[id], u = units.find(x => x.id === id), done = unitState(u.id).done;
     const nx = uSteps(u).find(x => !stepDone(u, x.k)), sc = ep.scenes[nx && nx.k] || (nx ? ep.scenes.read : ep.scenes.finale);
     const over = !!G().seen[id + '.finale'];
     main.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="casebar"><div><b>The Double ${ep.no} · ${over ? 'complete' : esc(sc.name)}</b><p>${over ? 'To be continued.' : esc(sc.goal)}</p></div>
-      <div class="row">${done.test && !over ? `<button data-a="finale" data-u="${id}">▶ ${esc(ep.scenes.finale.name)}</button>` : ''}${id === 'u1b' ? '<button data-s="dossier" data-u="u1">Episode 1</button>' : ''}<button data-s="dossier" data-u="${id}">Dossier · ${clues(id).length}</button></div></div>`);
+      <div class="row">${done.test && !over ? `<button data-a="finale" data-u="${id}">▶ ${esc(ep.scenes.finale.name)}</button>` : ''}${Object.keys(EPS).filter(k => G().seen[k + '.finale'] && k !== id).map(k => `<button data-s="dossier" data-u="${k}">Episode ${EPS[k].no}</button>`).join('')}<button data-s="dossier" data-u="${id}">Dossier · ${clues(id).length}</button></div></div>`);
   };
   V.course = V.home;
   A.finale = b => play(b.dataset.u, 'finale', () => V.home());

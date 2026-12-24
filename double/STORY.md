@@ -12,7 +12,7 @@
 |---|---|---|
 | 1 The Wrong Name (built) | arrival, the house | the warning was sent by "METIN"; Alex phones with your voice |
 | 2 Tea, Please (built) | Mevrouw Bakker's kitchen; asking questions, whose is it | asking for tea gets you Alex's boat key; the photo carries today's date |
-| 3 The Walk | finding your way | Alex's daily route ends at a locked boathouse |
+| 3 The Boathouse (built) | numbers, time, appointments | Alex's second name is Metin; the calendar tracks your London night shifts |
 | 4–6 Passing | work at Alex's hospital, time, shopping | a colleague notices you are better at the job |
 | 7–8 The trail | past tense | Robin's account and Bakker's do not match |
 | 9 | | "Don't stop being me." |
