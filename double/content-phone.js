@@ -17,6 +17,7 @@ const choose = (flag, title, them, opts) => ({ t: 'choose', flag, title, them, o
 const opt = (nl, en, then) => ({ nl, en, then });
 const talk = (title, bye, shaky, turns, more) => ({ t: 'talk', title, bye, shaky, turns, ...more });
 const turn = (them, goal, model, ways, hint) => ({ them, goal, model, ways, hint: hint || `Start with “${model.split(' ').slice(0, model.split(' ').length > 2 ? 2 : 1).join(' ').replace(/[.,!?]$/, '')} …”` });
+const replay = (title, lines) => ({ t: 'replay', title, lines });
 const write = (title, task, need, model) => ({ t: 'write', title, task, need, model });
 const end = (art, title, text) => ({ t: 'end', art, title, text });
 
@@ -40,45 +41,56 @@ function roomPic() {
 
 const EPS = [
   /* ================= UNIT 1 · PASSPORT ================= */
-  { unit: 0, title: 'Passport control', goal: 'Say your name, age, country and job.', steps: [
+  { unit: 0, stage: 'desk', title: 'Passport control', goal: 'Say your name, age, country and job.', steps: [
     scene('airport', 'Rotterdam · 23:40', 'Nothing to declare', 'Your flight is {laat|late}. Your suitcase is still in {Londen|London}. The officer at desk {vier|four} has stamped forty thousand people and liked none of them.<br><br>You are next.', { go: 'Step up' }),
     listen('At desk four', [['Officer', 'Goedenavond. Wat is uw naam?'], ['Metin', 'Ik ben Metin.'], ['Officer', 'Kunt u dat spellen?'], ['Metin', 'M, E, T, I, N.'], ['Officer', 'Hoe oud bent u?'], ['Metin', 'Ik ben vijfendertig jaar.'], ['Officer', 'Waar komt u vandaan?'], ['Metin', 'Ik kom uit Engeland.']]),
     ask('What did the officer want to know after your name?', ['How old you are', 'Where your suitcase is', 'Where you live'], '“Hoe oud bent u?” = How old are you? (You spelled your name first.)'),
     gap('Waar komt u', '?', 'vandaan', ['nu', 'koffie'], 'Where do you come from?'),
     gap('Hoe', 'bent u?', 'oud', ['laat', 'goed'], 'How old are you?'),
     tip('Two words for “you”', ['<b>u</b>: officials and strangers. Wat is <b>uw</b> naam?', '<b>je</b>: friends and family. Wat is <b>je</b> naam?']),
+    replay('Play it back', [
+      ['Officer', 'Wat is uw naam?', 'The stamp hasn’t moved. You run it back. First, the officer wanted to know who you are.'],
+      ['Officer', 'Kunt u dat spellen?', 'Then a finger hovered over the keyboard.'],
+      ['Officer', 'Hoe oud bent u?', 'Then a glance at your face, and at the screen.'],
+      ['Officer', 'Waar komt u vandaan?', 'And then the question about where this face has been.']]),
     talk('At the desk', 'Dank u. Een moment…', 'Hm. Een moment… een lang moment.', [
       turn('Goedenavond. Wat is uw naam?', 'Give your name.', 'Ik ben Metin.', NAME),
       turn('Kunt u dat spellen?', 'Spell Metin.', 'M, E, T, I, N.', '(?:dat is )?m e t i n'),
       turn('Hoe oud bent u?', 'You’re thirty-five.', 'Ik ben vijfendertig jaar.', AGE),
       turn('Waar komt u vandaan?', 'You’re from England.', 'Ik kom uit Engeland.', FROM),
       turn('En wat is uw werk?', 'You’re a nurse.', 'Ik ben verpleegkundige.', JOB)]),
-    write('Arrival card', 'Fill in your card: your name, and where you’re from.', [[/\b(ik ben|ik heet|mijn naam is) metin\b/, 'your name'], [/\bik (kom uit|ben uit) engeland\b/, 'where you’re from']], 'Ik ben Metin. Ik kom uit Engeland.'),
     end('airport', '“Vreemd…”', 'The officer looks at the screen, then at you, then at the screen. Then puts down the {koffie|coffee}.<br><br>Officials never put down the {koffie|coffee}.')] },
 
-  { unit: 0, title: 'The wrong name', goal: 'Say that something is wrong.', steps: [
+  { unit: 0, stage: 'desk', title: 'The wrong name', goal: 'Say that something is wrong.', steps: [
     listen('The screen', [['Officer', 'Vreemd. Hier staat: u woont in de Havenstraat, nummer twaalf. Al twee jaar.'], ['Metin', 'Sorry, wat zegt u?'], ['Officer', 'Kijk. Dit is uw foto. Uw naam is Alex de Wit.'], ['Metin', 'Dat is mijn gezicht, maar dat is niet mijn naam!']]),
     ask('What is wrong with the photo?', ['It has your face and another name', 'It is very old', 'It shows another face'], '“Dat is mijn gezicht, maar dat is niet mijn naam.”'),
-    scene('airport', 'On the screen', 'Alex de Wit', 'Your {neus|nose}. Your eyebrows. The {kleine|small} scar you got at seven, falling off a wall in a country Alex may never have seen.<br><br>Born the same {dag|day} as you. Same height. {Beter|better} haircut.'),
-    clue('Passport: Alex de Wit', 'Naam: Alex de Wit. Havenstraat twaalf. Vijfendertig jaar.', 'Alex is your age, has your face, and lives at Havenstraat 12.'),
+    scene('passport', 'On the screen', 'Alex de Wit', 'Your {neus|nose}. Your eyebrows. The {kleine|small} scar you got at seven, falling off a wall in a country Alex may never have seen.<br><br>Born the same {dag|day} as you. Same height. {Beter|better} haircut.'),
+    clue('Passport: Alex de Wit', 'Naam: Alex de Wit. Havenstraat twaalf. Vijfendertig jaar.', 'Alex is your age, has your face, and lives at Havenstraat 12.', { art: 'passport' }),
     gap('Dat is mijn', ', maar niet mijn naam.', 'gezicht', ['huis', 'koffer'], 'That is my face, but not my name.'),
     ask('“I am not Alex.”', ['Ik ben Alex niet.', 'Ik niet ben Alex.'], 'The verb stays second. “Niet” comes later.'),
     tip('Saying no', ['Ik ben Alex <b>niet</b>.', 'Dat is <b>niet</b> mijn naam.']),
+    replay('What did that screen say?', [
+      ['Officer', 'U woont in de Havenstraat', 'You have never heard of this street. Apparently you live there.'],
+      ['Officer', 'Dit is uw foto', 'A thick finger tapped the screen. Your own face.'],
+      ['Officer', 'Uw naam is Alex de Wit', 'And then the name. Say it back to yourself, slowly.']]),
     talk('Convince the officer', 'U kunt gaan. Welkom thuis.', 'Alex… u praat vreemd. U bent moe. Welkom thuis.', [
       turn('U bent Alex de Wit.', 'No! Give your own name.', 'Nee, ik ben Metin.', `(?:nee )?(?:${NAME}|${NOTALEX})`),
       turn('Mmf… Havenstraat… hmm…', 'You didn’t catch that. Ask politely.', 'Sorry, wat zegt u?', 'wat zegt u|kunt u dat (?:nog een keer )?(?:herhalen|zeggen)(?: alstublieft)?|ik (?:begrijp|versta) (?:u|het) niet'),
       turn('U woont in de Havenstraat.', 'No, you live in London (Londen).', 'Nee, ik woon in Londen.', 'ik woon in londen|ik woon niet in de havenstraat|ik woon daar niet|ik woon niet hier'),
       turn('Maar dit is uw foto.', 'Say it is not your name.', 'Dat is niet mijn naam.', `(?:maar )?(?:dat is niet mijn naam|zo heet ik niet|${NOTALEX})`)]),
-    write('A statement', 'Write two sentences: you are not Alex, and where you live.', [[/\bik (ben alex niet|ben niet alex|heet niet alex)\b/, 'that you are not Alex'], [/\bik woon in londen\b/, 'where you live']], 'Ik ben Alex niet. Ik woon in Londen.'),
     end('airport', '“Welkom thuis.”', 'The officer hands you Alex’s {paspoort|passport} and waves you through, visibly happy to make you somebody else’s problem.<br><br>Behind the glass doors, someone holds a sign: <b>ALEX</b>.')] },
 
-  { unit: 0, title: 'Robin', goal: 'Say what you have and don’t have.', steps: [
-    scene('airport', 'Arrivals', 'The sign', 'The person holding it has {nat|wet} hair, a red nose and the face of someone who has waited three hours. Or three {weken|weeks}.<br><br>Then they see you, and their whole face {opent|opens}.'),
+  { unit: 0, stage: 'arrivals', title: 'Robin', goal: 'Say what you have and don’t have.', steps: [
+    scene('arrivals', 'Arrivals', 'The sign', 'The person holding it has {nat|wet} hair, a red nose and the face of someone who has waited three hours. Or three {weken|weeks}.<br><br>Then they see you, and their whole face {opent|opens}.'),
     listen('Robin', [['Robin', 'Alex! Eindelijk! Waar is je koffer?'], ['Metin', 'Ik ben Alex niet. En ik heb geen koffer.'], ['Robin', 'Niet grappig. Heb je je telefoon?'], ['Metin', 'Nee, ik heb geen telefoon. Wie ben jij?'], ['Robin', 'Ik ben Robin! Kom, we gaan naar huis. De politie kijkt.']]),
     ask('Why does Robin want to leave now?', ['The police are watching', 'Robin is tired', 'The last train is going'], '“De politie kijkt.”'),
     gap('Ik heb', 'koffer.', 'geen', ['niet', 'al'], 'I have no suitcase.'),
     gap('We gaan naar', '.', 'huis', ['melk', 'naam'], 'We’re going home.'),
     tip('geen or niet?', ['<b>geen</b> + thing: Ik heb <b>geen</b> telefoon.', '<b>niet</b> for the rest: Dat is <b>niet</b> grappig.']),
+    replay('Did you hear that right?', [
+      ['Robin', 'Waar is je koffer?', 'Your heart is loud. What was the first thing this stranger asked for?'],
+      ['Robin', 'Heb je je telefoon?', 'The second question was quieter, and more careful.'],
+      ['Robin', 'De politie kijkt', 'The last thing was not a question at all.']]),
     talk('Talk to Robin', 'Stop. Kom mee. Nu.', 'Jij praat vreemd vandaag… Kom. Nu.', [
       turn('Alex! Eindelijk!', 'Say you are not Alex.', 'Ik ben Alex niet.', `(?:nee )?(?:${NOTALEX})`),
       turn('Hoe heet je dan?', 'Give your name.', 'Ik heet Metin.', NAME),
@@ -87,10 +99,9 @@ const EPS = [
     choose('car', 'Two police officers are walking your way.', 'Kom! Snel!', [
       opt('Ja, ik kom.', 'Yes, I’m coming.', 'You take the stranger’s {hand|hand}. It is {warm|warm}, and it knows exactly how to hold yours.'),
       opt('Nee, ik ga niet.', 'No, I’m not going.', 'You walk to the {politie|police}. The taller officer beams. “Alex! Jij ook hier?” You walk back to Robin, very fast.')]),
-    write('A note to yourself', 'In the car. Write one thing you have (a passport: een paspoort) and one thing you don’t.', [[/\bik heb (wel )?een [a-z]+/, '“Ik heb een …”'], [/\bgeen [a-z]+/, '“… geen …”']], 'Ik heb een paspoort. Ik heb geen telefoon.'),
     end('car', 'Rain on the ring road', 'Robin drives with one {hand|hand}. The other rests, without asking, on your {knie|knee}.<br><br>You should say something. You find you don’t yet know the {woord|word} for it.')] },
 
-  { unit: 0, title: 'Havenstraat 12', goal: 'Ask questions and find out the truth.', steps: [
+  { unit: 0, stage: 'home', title: 'Havenstraat 12', goal: 'Ask questions and find out the truth.', steps: [
     scene('house', '00:55', 'Home, apparently', 'A narrow {huis|house} with a blue door. On the step sits a black {kat|cat} called Minister.<br><br>Robin is fooled. The police are fooled. Border control is fooled. Minister takes one look at you and leaves.'),
     scene('car', 'On the doorstep', 'The long silence', 'Robin has not said a {woord|word} since your little walk to the police. At the {deur|door}: “Niet meer doen.” Don’t do that again.', { unless: 'car' }),
     scene('house', 'On the doorstep', 'Hands', 'Robin still has your {hand|hand}, and needs the other one for the key, and solves this by dropping it.', { if: 'car' }),
@@ -106,6 +117,10 @@ const EPS = [
     choose('lied', 'The phone is still in your hand.', 'Wat heb je daar?', [
       opt('Ik heb niets.', 'I have nothing.', 'The {telefoon|phone} goes down the back of your pyjamas. It buzzes once, somewhere unfortunate. You cough over it.'),
       opt('Ik heb een telefoon.', 'I have a phone.', 'Robin looks at it for a {lange|long} time. “Dat is niet jouw telefoon,” Robin says softly. It isn’t clear who “jouw” means.')]),
+    replay('Coffee, you keep thinking', [
+      ['Robin', 'Dit is ons huis', 'Lying awake, you replay the evening. It started at the front door.'],
+      ['Robin', 'Jij drinkt koffie zonder melk', 'Then the thing no stranger could know.'],
+      ['Metin', 'Hoe weet je dat?', 'And you heard your own voice ask it.']]),
     talk('No sleep yet', 'Oké. Slaap lekker… Metin.', 'Hm. Slaap maar. Morgen praten we.', [
       turn('Hoe heet jij echt?', 'Answer Robin.', 'Ik heet Metin.', NAME),
       turn('En hoe oud ben je?', 'Answer Robin.', 'Ik ben vijfendertig.', AGE),
