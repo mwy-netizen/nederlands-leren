@@ -181,39 +181,35 @@
   const trust = uid => Object.entries(G().trust).filter(([k]) => k.startsWith(uid + '.')).reduce((a, [, b]) => a + b, 0);
   const clues = uid => Object.entries(G().clues).filter(([k]) => k.startsWith(uid + '.')).map(x => x[1]);
 
-  const BG = {
-    airport: '<path d="M0 420h800M60 420V180h680v240M60 180l340-90 340 90M180 420V230M300 420V230M420 420V230M540 420V230M660 420V230"/><path d="M470 130l90-14 26-34 16 2-10 36 58-6 8 14-176 18z"/>',
-    car: '<path d="M0 330h800M400 330L180 500M400 330L620 500M400 370v30M400 430v45"/><path d="M80 330v-90h60v-40h50v130M580 330v-120l40-40 40 40v120"/><circle cx="400" cy="200" r="44"/>',
-    night: '<circle cx="640" cy="90" r="40"/><path d="M0 420h800M80 420V240l60-60 60 60v180M260 420V190h110v230M430 420V250l50-70 50 70v170M590 420V220h120v200"/><path d="M120 270h30v40h-30zM290 230h25v35h-25zM620 260h25v35h-25z"/>',
-    kitchen: '<path d="M0 400h800M250 400v-90h120v90M370 325c40 0 40 50 0 50M280 290q-14-20 0-40t0-40M330 290q-14-20 0-40t0-40M520 90h180v160H520zM610 90v160M520 170h180"/>',
-    bathroom: '<ellipse cx="400" cy="200" rx="130" ry="165"/><path d="M230 420h340M400 420v-30M350 190q20-14 40 0M430 190q20-14 40 0M370 290q30 14 60 0"/>',
-    hall: '<path d="M150 470V60h220v410M340 265h6M480 110h200M580 110v28M580 138l-70 45v190h140V183zM580 183v190"/>',
-    desk: '<path d="M0 400h800M230 400l50-250h240l50 250M320 200h160M310 240h180M300 280h200M560 130l-70 140"/>',
-    street: '<path d="M0 420h800M90 420V170h40v-30h30v-30h60v30h30v30h40v250M330 420V200l80-90 80 90v220M530 420V160h150v260M385 420v-80h50v80M140 220h40v50h-40zM570 210h70v60h-70z"/>'
-  };
-
   document.head.insertAdjacentHTML('beforeend', `<style>
-  .scenebox{position:relative;overflow:hidden;background:#0d1220;color:#f2efe8;border-radius:var(--r);display:flex;flex-direction:column;min-height:min(560px,calc(100dvh - 250px));margin-top:10px}
-  @keyframes beat{from{opacity:0;transform:translateY(8px)}}
-  @media(prefers-reduced-motion:reduce){.scenebox .stage>*{animation:none!important}}
-  .scenebox .art{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#7f97c9;stroke-width:2;opacity:.17;pointer-events:none}
-  .scenebox header,.scenebox footer,.scenebox .stage{position:relative;width:min(680px,100%);margin:0 auto;padding:16px 22px}
-  .scenebox header b{display:block;font:800 18px Archivo,sans-serif}.scenebox header span{opacity:.65;font-size:14px}
-  .scenebox .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
-  .scenebox .stage>*{animation:beat .35s}
-  .scenebox .narr{font:400 clamp(19px,2.6vw,24px)/1.55 Georgia,serif;margin:0}
-  .scenebox .who{font:700 13px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f0b27a;margin:0}
-  .scenebox .nl{font:800 clamp(26px,4vw,36px)/1.2 Archivo,sans-serif;margin:0}
-  .scenebox .en{opacity:.75;margin:0}
-  .scenebox button{background:rgba(255,255,255,.08);color:inherit;border:1.5px solid rgba(255,255,255,.22);text-align:left}
-  .scenebox button.go{background:#f2efe8;color:#0d1220;border:0;text-align:center}
-  .scenebox button.link{background:none;border:0;padding:4px 0;min-height:32px;opacity:.7;text-decoration:underline;font-weight:400;align-self:flex-start}
-  .scenebox .opt{display:flex;gap:8px}.scenebox .opt button[data-s=pick]{flex:1;font-size:19px}
-  .scenebox input{background:rgba(255,255,255,.07);color:inherit;border-color:rgba(255,255,255,.3)}
-  .scenebox .msg{color:#f3c98b;margin:0;min-height:1.4em}
-  .scenebox footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
-  .scenebox .dots{display:flex;gap:5px;flex-wrap:wrap}.scenebox .dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.2)}.scenebox .dots i.on{background:#f0b27a}
-  .scenebox .clue{border:1.5px dashed #f0b27a;border-radius:12px;padding:16px 18px}
+  .scenebox{max-width:480px;margin:6px auto 0;display:flex;flex-direction:column;gap:10px;min-height:min(560px,calc(100dvh - 225px));background:#fbf6ee;color:#14213d;border-radius:24px;padding:14px 18px 18px;box-shadow:0 14px 34px rgba(20,33,61,.14)}
+  .scenebox .bar{display:flex;gap:5px}.scenebox .bar i{flex:1;height:5px;border-radius:9px;background:#e6ddce}.scenebox .bar i.on{background:#c2410c}
+  .scenebox svg.pstage,.scenebox svg.pbg{display:block;width:100%;height:auto;max-height:27vh;flex:none;border-radius:18px}
+  .scenebox svg.pstage{aspect-ratio:390/220;width:min(100%,46vh);max-height:none;align-self:center;box-shadow:0 10px 26px rgba(15,20,36,.2)}
+  .scenebox .blink{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  .scenebox .breathe{animation:breathe 4s ease-in-out infinite}@keyframes breathe{50%{transform:translateY(1.6px)}}
+  .scenebox .steam{animation:steam 3s ease-in-out infinite}@keyframes steam{0%,100%{opacity:.15}50%{opacity:.6}}
+  .scenebox .eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c2410c;margin:0}
+  .scenebox h2{font-size:24px;margin:0}
+  .scenebox .sbody{flex:1;display:flex;flex-direction:column;gap:10px}
+  .scenebox .sbody>*{animation:beat .3s}@keyframes beat{from{opacity:0;transform:translateY(6px)}}
+  @media(prefers-reduced-motion:reduce){.scenebox *{animation:none!important}}
+  .scenebox .narr{font:400 18px/1.55 Georgia,serif;margin:0}
+  .scenebox .card{background:#fff;color:#14213d;border:0;border-radius:20px;padding:16px;margin:0;box-shadow:0 8px 24px rgba(20,33,61,.08)}
+  .scenebox .who{display:flex;align-items:center;gap:10px;font-weight:700}.scenebox .who svg{width:40px;height:40px;border-radius:50%;flex:none}
+  .scenebox .nl{font-size:21px;font-weight:600;line-height:1.55;margin:8px 0 0}
+  .scenebox .w{cursor:pointer;border-bottom:2px dotted #c9bfae}
+  .scenebox .gl{min-height:22px;font-weight:700;color:#2f56a6;font-size:14px;margin:4px 0}
+  .scenebox .en{color:#5f667a;margin:0;font-size:15px}
+  .scenebox button{background:#fff;color:#14213d;border:2px solid transparent;border-radius:16px;box-shadow:0 4px 14px rgba(20,33,61,.08);text-align:left}
+  .scenebox button.go{width:100%;background:#c2410c;color:#fff;border:0;text-align:center;padding:14px;box-shadow:0 8px 18px rgba(194,65,12,.28)}
+  .scenebox button.link{background:none;border:0;box-shadow:none;color:#5f667a;padding:4px 6px;min-height:32px;font-weight:700}
+  .scenebox .opt{display:flex;gap:8px}.scenebox .opt button[data-s=pick]{flex:1;padding:12px 14px}
+  .scenebox input{background:#fff;color:#14213d;border:1.5px solid #e6ddce;border-radius:14px}
+  .scenebox .msg:not(:empty){background:#fff4df;border:1px solid #f0d49a;border-radius:14px;padding:10px 14px;font-size:14px;margin:0}
+  .scenebox .doc{background:#fffdf7;border:1px solid #e6ddce;border-radius:8px;padding:20px;transform:rotate(-1deg);box-shadow:0 14px 30px rgba(20,33,61,.12);color:#1f6b45}
+  .scenebox footer{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  @media(max-width:700px){.scenebox{min-height:calc(100dvh - 240px);padding:10px 14px 12px;gap:7px}.scenebox svg.pstage{width:min(100%,40vh)}.scenebox h2{font-size:20px}}
   </style>`);
 
   let P = null; // the scene on screen
@@ -235,8 +231,7 @@
     // left halfway: carry on from the same screen
     P = { uid, k, ep, sc, i: (G().pos || {})[uid + '.' + k] || 0 };
     if (P.i >= sc.beats.length) P.i = 0;
-    main.innerHTML = `<section class="scenebox" aria-label="Story scene"><svg class="art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${BG[sc.place] || ''}</svg>
-      <header><b>${esc(sc.name)}</b><span>Episode ${ep.no} · ${esc(sc.when)}</span></header><div class="stage" aria-live="polite"></div><footer></footer></section>`;
+    main.innerHTML = `<section class="scenebox" aria-label="Story scene"><div class="bar"></div><div class="pic"></div><p class="eyebrow">${esc(sc.when)}</p><h2>${esc(sc.name)}</h2><div class="sbody" aria-live="polite"></div><footer></footer></section>`;
     show();
   };
   // where the last screen of a scene leads
@@ -246,30 +241,58 @@
     if (P.k === 'finale') return ending();
     const k = P.k; st.scene = null; st.unit = P.uid; A.ustep({ dataset: { k } });
   }
-  const line = ([who, nl, en]) => `<p class="who">${esc(who)}</p><p class="nl" lang="nl">${esc(nl)}</p><div class="row"><button class="sm" data-s="hear" data-t="${esc(nl)}">▶ Hear it</button><button class="link" data-s="en">Show English</button></div><p class="en" hidden>${esc(en)}</p>`;
+  // the picture: the person speaking when the phone version has drawn them there, else the place
+  const PLACE = { airport: 'arrivals', car: 'car', night: 'bedroom', kitchen: 'kitchen', bathroom: 'bedroom', hall: 'house', desk: 'airport', street: 'street' };
+  const personOf = who => /^Robin/.test(who) ? 'Robin' : /Visser/.test(who) && /Agent|Meneer/.test(who) ? 'Officer' : /Bakker/.test(who) ? 'Mevrouw Visser' : /voice|Message/i.test(who) ? 'Alex' : null;
+  function picture(who) {
+    const { sc, k } = P, p = who && personOf(who);
+    if (/boathouse/i.test(sc.when)) return PHONE.ART.boathouse;
+    if (p === 'Robin' && sc.place === 'airport') return PHONE.STAGE('arrivals');
+    if (p === 'Robin' && ['kitchen', 'hall', 'desk'].includes(sc.place)) return PHONE.STAGE('home', k === 'finale' ? 'doubt' : 'calm');
+    if (p === 'Officer') return PHONE.STAGE('desk');
+    return PHONE.ART[PLACE[sc.place]] || '';
+  }
+  // every Dutch word can be tapped for its meaning
+  let dict = null;
+  const meaning = w => {
+    if (/^(alex|robin|metin|sam|visser|bakker|kroket|bruno)$/.test(w)) return;
+    if (!dict) { dict = { ...PHONE.GLOSS }; for (const t of texts) Object.assign(dict, t.gloss || {}); for (const x of WORDS) { const m = x.nl.toLowerCase().replace(/^(de|het) /, ''); if (!dict[m]) dict[m] = x.en; } }
+    return dict[w];
+  };
+  const words = t => t.split(' ').map(w => { const k = w.toLowerCase().replace(/^[^a-zà-ÿ’']+|[^a-zà-ÿ’']+$/g, ''); return meaning(k) ? `<span class="w" tabindex="0" data-s="word" data-w="${esc(k)}">${esc(w)}</span>` : esc(w); }).join(' ');
+  const line = ([who, nl, en]) => `<div class="card"><div class="who">${PHONE.FACE[personOf(who)] || ''}<span>${esc(who)}</span></div><p class="nl" lang="nl">${words(nl)}</p><p class="gl" aria-live="polite"></p><p class="en" hidden>${esc(en)}</p><div class="row"><button class="link" data-s="hear" data-t="${esc(nl)}">▶ Hear it</button><button class="link" data-s="en">Show English</button></div></div>`;
   const nextBtn_ = (label = 'Continue') => `<button class="go" data-s="next">${label}</button>`;
   function show() {
-    const { sc, i } = P, el = main.querySelector('.scenebox'), st_ = el.querySelector('.stage'), ft = el.querySelector('footer');
+    const { sc, i } = P, el = main.querySelector('.scenebox'), st_ = el.querySelector('.sbody'), ft = el.querySelector('footer');
     let b = sc.beats[i]; if (b && b.trustIf != null) b = trust(b.ep || P.uid) >= b.trustIf ? b.hi : b.lo;
     Object.assign(P, { b, tries: 0, answered: false });
-    ft.innerHTML = `<button class="sm" data-s="back" ${i ? '' : 'style="visibility:hidden"'}>← Back</button><div class="dots">${sc.beats.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>`;
+    el.querySelector('.bar').innerHTML = sc.beats.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('');
+    el.querySelector('.pic').innerHTML = picture(Array.isArray(b) ? b[0] : null);
     const last = i === sc.beats.length - 1, label = last ? onward() : 'Continue';
     if (i) { (G().pos = G().pos || {})[P.uid + '.' + P.k] = i; save(); }
-    if (typeof b === 'string') st_.innerHTML = `<p class="narr">${esc(b)}</p>${last ? `<p class="who">Your aim</p><p class="en">${esc(sc.goal)}</p>` : ''}${nextBtn_(label)}`;
+    if (typeof b === 'string') st_.innerHTML = `<p class="narr">${esc(b)}</p>${last ? `<p class="eyebrow">Your aim</p><p class="en">${esc(sc.goal)}</p>` : ''}${nextBtn_(label)}`;
     else if (Array.isArray(b)) { st_.innerHTML = line(b) + nextBtn_(label); say(b[1]); }
-    else if (b.clue) { G().clues[P.uid + '.' + b.clue[0]] = b.clue; save(); st_.innerHTML = `<p class="who">New clue · saved on the Story page</p><div class="clue"><p class="nl" lang="nl">${esc(b.clue[1])}</p><p class="en">${esc(b.clue[2])}</p></div>${nextBtn_(label)}`; }
+    else if (b.clue) { G().clues[P.uid + '.' + b.clue[0]] = b.clue; save(); st_.innerHTML = `<p class="eyebrow">New clue · saved on the Story page</p><div class="doc"><p class="nl" lang="nl">${esc(b.clue[1])}</p><p class="en">${esc(b.clue[2])}</p></div>${nextBtn_(label)}`; }
     else if (b.pick) st_.innerHTML = `<p class="narr">${esc(b.pick)}</p>${b.opts.map((o, j) => `<div class="opt"><button data-s="pick" data-j="${j}" lang="nl">${esc(o[0])}</button><button data-s="gloss" data-j="${j}" aria-label="Show English for ${esc(o[0])}">EN</button></div>`).join('')}`;
     else {
       const mic = window.SpeechRecognition || window.webkitSpeechRecognition;
       st_.innerHTML = `<p class="narr">${esc(b.say)}</p><form class="row" style="flex-wrap:nowrap" data-s="form"><input type="text" lang="nl" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer in Dutch" placeholder="In Dutch…">${mic ? '<button type="button" data-s="mic" aria-label="Speak your answer">🎤</button>' : ''}<button class="go">Say it</button></form><p class="msg"></p><button class="link" data-s="help">I’m stuck</button>`;
     }
-    const f = i && (st_.querySelector('input') || st_.querySelector('.go')); f && f.focus({ preventScroll: true });
+    foot(i);
+    const f = i && (el.querySelector('input') || el.querySelector('.go')); f && f.focus({ preventScroll: true });
+  }
+  function foot(i) {
+    const box = main.querySelector('.scenebox'), ft = box.querySelector('footer'), go_ = box.querySelector('.sbody > .go');
+    ft.innerHTML = '';
+    if (go_) ft.appendChild(go_);
+    if (i) ft.insertAdjacentHTML('beforeend', '<button class="link" data-s="back">← Back</button>');
   }
   function answered(reply, lead) {
-    const st_ = main.querySelector('.scenebox .stage');
+    const box = main.querySelector('.scenebox'), st_ = box.querySelector('.sbody');
+    box.querySelector('.pic').innerHTML = picture(reply[0]);
     P.answered = true;
     st_.innerHTML = `${lead ? `<p class="en" lang="nl">${esc(lead)}</p>` : ''}${line(reply)}${nextBtn_(P.i === P.sc.beats.length - 1 ? onward() : 'Continue')}`;
-    say(reply[1]); st_.querySelector('.go').focus({ preventScroll: true });
+    say(reply[1]); foot(P.i); box.querySelector('.go').focus({ preventScroll: true });
   }
   function judge(v) {
     const b = P.b, msg = main.querySelector('.scenebox .msg');
@@ -290,7 +313,7 @@
   function ending() {
     const box = main.querySelector('.scenebox'), c = clues(P.uid);
     box.querySelector('footer').innerHTML = '';
-    box.querySelector('.stage').innerHTML = `<p class="who">To be continued</p><p class="nl">${esc(P.ep.end)}</p><p class="en">Clues found: ${c.length} of ${P.ep.clues}. ${P.ep.over[trust(P.uid) >= 1 ? 0 : 1]}</p><button class="go" data-s="done">Continue</button>`;
+    box.querySelector('.sbody').innerHTML = `<p class="eyebrow">To be continued</p><p class="nl">${esc(P.ep.end)}</p><p class="en">Clues found: ${c.length} of ${P.ep.clues}. ${P.ep.over[trust(P.uid) >= 1 ? 0 : 1]}</p><button class="go" data-s="done">Continue</button>`;
   }
 
   document.addEventListener('click', e => {
@@ -302,7 +325,8 @@
     if (a === 'done') { const nu = units[units.findIndex(x => x.id === P.uid) + 1]; return nu && has(nu.id, 'read') ? open(nu.id, 'read') : go('home'); }
     if (a === 'back') { if (P.i > 0) { P.i--; stopVoice(); if (!P.i && G().pos) delete G().pos[P.uid + '.' + P.k]; show(); } return; }
     if (a === 'hear') return say(b.dataset.t);
-    if (a === 'en') { b.closest('.stage').querySelector('p.en[hidden]')?.removeAttribute('hidden'); return b.remove(); }
+    if (a === 'en') { b.closest('.card').querySelector('p.en[hidden]')?.removeAttribute('hidden'); return b.remove(); }
+    if (a === 'word') { b.closest('.card').querySelector('.gl').textContent = `${b.dataset.w} = ${meaning(b.dataset.w)}`; return; }
     if (a === 'gloss') { b.textContent = P.b.opts[b.dataset.j][1]; return; }
     if (a === 'pick') { const o = P.b.opts[b.dataset.j]; G().trust[P.uid + '.' + P.k] = o[2]; save(); return answered(o[3], 'You: ' + o[0]); }
     if (a === 'help') return stuck();

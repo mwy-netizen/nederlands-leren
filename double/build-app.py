@@ -65,6 +65,6 @@ s = re.sub(r'<title>[^<]*</title>', '<title>The Double · app</title>', s, count
 rep("'u1test', 'u1flyer', 'u1abc', 'checkpoint'", "'u1test', 'u1flyer', 'u1abc', 'checkpoint', 'story', 'scene'")
 
 tail = 'checkUnitGrammar();\nroute();\nif (!S.settings.onboarded) openSettings(true);'
-rep(tail, (root / 'double/unit1-app.js').read_text() + (root / 'double/unit2-app.js').read_text() + (root / 'double/unit3-app.js').read_text() + (root / 'double/story-app.js').read_text() + tail)
+rep(tail, (root / 'double/unit1-app.js').read_text() + (root / 'double/unit2-app.js').read_text() + (root / 'double/unit3-app.js').read_text() + (root / 'double/art-app.js').read_text() + (root / 'double/story-app.js').read_text() + tail)
 (root / 'double-app.html').write_text(s)
 print('double-app.html', len(s))
