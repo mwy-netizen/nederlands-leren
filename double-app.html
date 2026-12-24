@@ -7061,8 +7061,7 @@ const JUDGE = (() => {
       'You lock the door. The face in the mirror has been promoted to evidence.',
       { say: 'Tell the mirror your name.', model: 'Ik heet Metin.', ok: /^(ik ben|ik heet|mijn naam is) metin$/, then: ['Robin, through the door', 'Wat zeg je?', 'What did you say?'] },
       { say: 'Quick. Say that it is nothing.', model: 'Niets!', ok: /^(o |oh |nee |sorry )?(niets|niks|het is niets|het is niks|ik zeg niets)$/, then: ['Robin, through the door', 'Oké… Je praat tegen de spiegel.', 'Okay… You are talking to the mirror.'] },
-      'Rehearse properly. Quietly.'] },
-    g3: { name: 'The Coat', place: 'hall', when: 'The hall · 09:15', goal: 'Sharpen your grammar. You are about to be asked questions.', beats: [
+      'Rehearse properly. Quietly.',
       'Robin goes out for bread. You have perhaps ten minutes and a coat that is not yours.',
       'In the left pocket: a hospital pass. Your face. Your profession. Not your name.',
       { clue: ['pass', 'A. de Wit · verpleegkundige', 'Alex is a nurse too. One coincidence too many.'] },
@@ -7246,12 +7245,14 @@ const JUDGE = (() => {
     let el = document.getElementById('scene');
     if (!el) { el = document.createElement('div'); el.id = 'scene'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Story scene'); document.body.appendChild(el); document.body.style.overflow = 'hidden'; document.querySelector('.app').inert = true; }
     el.innerHTML = `<svg class="art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${BG[place] || ''}</svg>
-      <header><div><b>${esc(title)}</b><span>Episode ${ep.no} · ${esc(when)}</span></div><button class="sm" data-s="close">Skip</button></header><div class="stage" aria-live="polite"></div><footer></footer>`;
+      <header><div><b>${esc(title)}</b><span>Episode ${ep.no} · ${esc(when)}</span></div><button class="sm" data-s="close">Close</button></header><div class="stage" aria-live="polite"></div><footer></footer>`;
     return el;
   };
   function play(uid, k, then) {
     const ep = EPS[uid], sc = ep && ep.scenes[k]; if (!sc) return then && then();
-    P = { uid, k, ep, sc, i: 0, then };
+    // closed halfway: carry on from the same screen
+    P = { uid, k, ep, sc, i: (G().pos || {})[uid + '.' + k] || 0, then };
+    if (P.i >= sc.beats.length) P.i = 0;
     frame(ep, sc.name, sc.when, sc.place); show();
   }
   const line = ([who, nl, en]) => `<p class="who">${esc(who)}</p><p class="nl" lang="nl">${esc(nl)}</p><div class="row"><button class="sm" data-s="hear" data-t="${esc(nl)}">▶ Hear it</button><button class="link" data-s="en">Show English</button></div><p class="en" hidden>${esc(en)}</p>`;
@@ -7260,7 +7261,7 @@ const JUDGE = (() => {
     const { sc, i } = P, el = document.getElementById('scene'), st_ = el.querySelector('.stage'), ft = el.querySelector('footer');
     let b = sc.beats[i]; if (b && b.trustIf != null) b = trust(b.ep || P.uid) >= b.trustIf ? b.hi : b.lo;
     Object.assign(P, { b, tries: 0, answered: false });
-    ft.innerHTML = `<div class="dots">${sc.beats.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>`;
+    ft.innerHTML = `<button class="sm" data-s="back" ${i ? '' : 'style="visibility:hidden"'}>← Back</button><div class="dots">${sc.beats.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>`;
     const last = i === sc.beats.length - 1, label = !last ? 'Continue' : P.k === 'finale' ? 'End of episode' : 'Start the lesson';
     if (typeof b === 'string') st_.innerHTML = `<p class="narr">${esc(b)}</p>${last ? `<p class="who">Your aim</p><p class="en">${esc(sc.goal)}</p>` : ''}${nextBtn_(label)}`;
     else if (Array.isArray(b)) { st_.innerHTML = line(b) + nextBtn_(label); say(b[1]); }
@@ -7303,7 +7304,6 @@ const JUDGE = (() => {
     const ep = EPS[uid], c = clues(uid), seen = KEYS_.filter(k => G().seen[uid + '.' + k]);
     P = { uid, k: 'file', ep, then: null };
     const el = frame(ep, 'Dossier', ep.title, 'desk');
-    el.querySelector('header button').textContent = 'Close';
     el.querySelector('.stage').style.justifyContent = 'flex-start';
     el.querySelector('.stage').innerHTML = `<p class="who">Clues ${c.length}/${ep.clues}</p>${c.length ? c.map(x => `<div class="clue"><b lang="nl">${esc(x[1])}</b><p class="en">${esc(x[2])}</p></div>`).join('') : '<p class="en">Nothing yet. Start the first step.</p>'}
       ${seen.length ? `<p class="who">Replay a scene</p><div class="row">${seen.map(k => `<button class="sm" data-s="replay" data-k="${k}">${esc(ep.scenes[k].name)}</button>`).join('')}</div>` : ''}`;
@@ -7313,8 +7313,10 @@ const JUDGE = (() => {
     const b = e.target.closest('[data-s]'); if (!b || b.tagName === 'FORM') return;
     const a = b.dataset.s;
     if (a === 'dossier') return dossier(b.dataset.u);
+    if (a === 'story') return play(b.dataset.u, b.dataset.k);
     if (!P) return;
-    if (a === 'close') { if (P.sc && P.k !== 'file') { G().seen[P.uid + '.' + P.k] = 1; save(); } return close(); }
+    if (a === 'close') { if (P.sc && P.k !== 'file') { G().seen[P.uid + '.' + P.k] = 1; (G().pos = G().pos || {})[P.uid + '.' + P.k] = P.i; save(); } return close(); }
+    if (a === 'back') { if (P.i > 0) { P.i--; stopVoice(); show(); } return; }
     if (a === 'replay') return play(P.uid, b.dataset.k);
     if (a === 'hear') return say(b.dataset.t);
     if (a === 'en') { b.closest('.stage').querySelector('p.en[hidden]')?.removeAttribute('hidden'); return b.remove(); }
@@ -7329,7 +7331,7 @@ const JUDGE = (() => {
     }
     if (a === 'next') {
       if (++P.i < P.sc.beats.length) return show();
-      G().seen[P.uid + '.' + P.k] = 1; save();
+      G().seen[P.uid + '.' + P.k] = 1; if (G().pos) delete G().pos[P.uid + '.' + P.k]; save();
       return P.k === 'finale' ? ending() : close();
     }
   });
@@ -7341,6 +7343,15 @@ const JUDGE = (() => {
   const ustep = A.ustep;
   A.ustep = b => { const uid = st.unit, k = b.dataset.k; ustep(b); if (EPS[uid] && EPS[uid].scenes[k] && !G().seen[uid + '.' + k] && st.uk === k) play(uid, k); };
 
+  // a way back into the scene from every lesson step that has one
+  const bar = flowBar;
+  flowBar = function () {
+    bar.apply(this, arguments);
+    const f = $('#flowbar'), ep = EPS[st.unit];
+    if (!f || f.hidden || !ep || !ep.scenes[st.uk]) return;
+    f.querySelector('.row')?.insertAdjacentHTML('afterbegin', `<button class="ghost sm" data-s="story" data-u="${st.unit}" data-k="${st.uk}">▶ Story</button>`);
+  };
+
   // the case bar on the home page, and each finale once its test is done
   const home = V.home;
   V.home = () => {
@@ -7351,7 +7362,7 @@ const JUDGE = (() => {
     const nx = uSteps(u).find(x => !stepDone(u, x.k)), sc = ep.scenes[nx && nx.k] || (nx ? ep.scenes.read : ep.scenes.finale);
     const over = !!G().seen[id + '.finale'];
     main.querySelector('h1')?.insertAdjacentHTML('afterend', `<div class="casebar"><div><b>The Double ${ep.no} · ${over ? 'complete' : esc(sc.name)}</b><p>${over ? 'To be continued.' : esc(sc.goal)}</p></div>
-      <div class="row">${done.test && !over ? `<button data-a="finale" data-u="${id}">▶ ${esc(ep.scenes.finale.name)}</button>` : ''}${Object.keys(EPS).filter(k => G().seen[k + '.finale'] && k !== id).map(k => `<button data-s="dossier" data-u="${k}">Episode ${EPS[k].no}</button>`).join('')}<button data-s="dossier" data-u="${id}">Dossier · ${clues(id).length}</button></div></div>`);
+      <div class="row">${done.test && !over ? `<button data-a="finale" data-u="${id}">▶ ${esc(ep.scenes.finale.name)}</button>` : ''}${Object.keys(EPS).filter(k => G().seen[k + '.finale'] && k !== id).map(k => `<button data-s="dossier" data-u="${k}">Episode ${EPS[k].no}</button>`).join('')}${!over && nx && ep.scenes[nx.k] && G().seen[id + '.' + nx.k] ? `<button data-s="story" data-u="${id}" data-k="${nx.k}">▶ Scene</button>` : ''}<button data-s="dossier" data-u="${id}">Dossier · ${clues(id).length}</button></div></div>`);
   };
   V.course = V.home;
   A.finale = b => play(b.dataset.u, 'finale', () => V.home());
