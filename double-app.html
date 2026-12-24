@@ -7349,7 +7349,8 @@ const JUDGE = (() => {
     bar.apply(this, arguments);
     const f = $('#flowbar'), ep = EPS[st.unit];
     if (!f || f.hidden || !ep || !ep.scenes[st.uk]) return;
-    f.querySelector('.row')?.insertAdjacentHTML('afterbegin', `<button class="ghost sm" data-s="story" data-u="${st.unit}" data-k="${st.uk}">▶ Story</button>`);
+    // its own child of the bar: the row with "Course" is hidden on phones
+    f.querySelector('.row')?.insertAdjacentHTML('beforebegin', `<button class="ghost sm" data-s="story" data-u="${st.unit}" data-k="${st.uk}" style="flex:none;margin-left:auto">▶ Story</button>`);
   };
 
   // the case bar on the home page, and each finale once its test is done
